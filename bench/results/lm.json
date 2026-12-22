@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-22T02:43:14.241Z",
+  "model": "VANTA-S1",
+  "val": {
+    "path": "/home/runner/work/vanta/vanta/data/corpus/val.txt",
+    "bytes": 328989,
+    "uniform_bpb": 8,
+    "unigram_add1_bpb": 5.1711,
+    "unigram": {
+      "bpb": 5.1711,
+      "bytes": 328989,
+      "distinct": 96,
+      "alpha": 1
+    },
+    "vanta_s1_bpb": 2.793893,
+    "vanta_s1_bpb_source": "trainer metrics: lm.val_bpb"
+  },
+  "extracted": {
+    "val_bpb": 2.793893,
+    "params": 389926,
+    "steps": 1500,
+    "tokens_seen": 3072000,
+    "elapsed_sec": 560.358,
+    "train_loss": 1.871616
+  },
+  "trainer_metrics": {
+    "model": "VANTA-S1",
+    "config": {
+      "vocab": 256,
+      "d_model": 96,
+      "layers": 4,
+      "heads": 4,
+      "d_ff": 256,
+      "max_ctx": 192
+    },
+    "params": 389926,
+    "lm": {
+      "steps": 1500,
+      "batch_size": 16,
+      "seq_len": 128,
+      "tokens_seen": 3072000,
+      "train_loss": 1.871616,
+      "final_loss": 1.719259,
+      "val_nll": 632099.304264,
+      "val_bytes": 326400,
+      "val_bpb": 2.793893,
+      "elapsed_sec": 560.358,
+      "threads": 4,
+      "seed": 1337,
+      "lr": 0.003,
+      "warmup": 100,
+      "weight_decay": 0.01,
+      "grad_clip": 1,
+      "corpus_bytes": 6287069
+    },
+    "triage": {
+      "epochs": 20,
+      "batch_size": 16,
+      "lr": 0.002,
+      "steps": 940,
+      "n_train": 740,
+      "n_test": 60,
+      "train_accuracy": 1,
+      "test_accuracy": 0.95,
+      "macro_f1": 0.9475,
+      "labels": [
+        "sqli",
+        "xss",
+        "cmdi",
+        "path_traversal",
+        "insecure_deserialization",
+        "safe"
+      ],
+      "confusion": [
+        [
+          10,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          0,
+          1,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          10,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          10,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          10
+        ]
+      ],
+      "per_class": {
+        "sqli": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 10
+        },
+        "xss": {
+          "precision": 1,
+          "recall": 0.7,
+          "f1": 0.8235,
+          "support": 10
+        },
+        "cmdi": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 10
+        },
+        "path_traversal": {
+          "precision": 0.9091,
+          "recall": 1,
+          "f1": 0.9524,
+          "support": 10
+        },
+        "insecure_deserialization": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 10
+        },
+        "safe": {
+          "precision": 0.8333,
+          "recall": 1,
+          "f1": 0.9091,
+          "support": 10
+        }
+      },
+      "elapsed_sec": 160.685,
+      "seed": 1337,
+      "threads": 4
+    },
+    "cloud": {
+      "runner": "github-actions Linux X64 (GitHub Actions 1000000137)",
+      "runner_name": null,
+      "run_url": "https://github.com/Developer-source-open/vanta/actions/runs/50954498006",
+      "commit": "faf06eb7c95d45613ec50e1c314bc0000165a90e",
+      "started_at": "2026-12-22T02:30:30.306Z",
+      "completed_at": "2026-12-22T02:43:14.136Z"
+    }
+  },
+  "run_metadata": {
+    "path": "/home/runner/work/vanta/vanta/artifacts/run.json",
+    "data": {
+      "runner": "github-actions Linux X64 (GitHub Actions 1000000137)",
+      "started_at": "2026-12-22T02:30:30.306Z",
+      "completed_at": "2026-12-22T02:43:14.136Z",
+      "commit": "faf06eb7c95d45613ec50e1c314bc0000165a90e",
+      "run_url": "https://github.com/Developer-source-open/vanta/actions/runs/50954498006",
+      "workflow": "train-vanta-s1",
+      "inputs": {
+        "steps": "1500",
+        "cls_epochs": "20",
+        "cls_lr": "0.002",
+        "seed": "1337",
+        "threads": "0"
+      }
+    }
+  },
+  "delta_vs_unigram": 2.3772,
+  "notes": [
+    "bits-per-byte on the same held-out val.txt; lower is better",
+    "unigram baseline is add-1 smoothed over 256 byte values",
+    "this is a tiny from-scratch model; bpb is not comparable to frontier model benchmarks"
+  ],
+  "command": "node bench/run_lm_eval.mjs --metrics artifacts/metrics.json --val data/corpus/val.txt --out bench/results/lm.json"
+}

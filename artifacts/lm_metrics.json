@@ -1,0 +1,24 @@
+{
+  "model": "VANTA-S1",
+  "config": {"vocab":256,"d_model":96,"layers":4,"heads":4,"d_ff":256,"max_ctx":192},
+  "params": 389344,
+  "lm": {
+    "steps": 1500,
+    "batch_size": 16,
+    "seq_len": 128,
+    "tokens_seen": 3072000,
+    "train_loss": 1.871616,
+    "final_loss": 1.719259,
+    "val_nll": 632099.304264,
+    "val_bytes": 326400,
+    "val_bpb": 2.793893,
+    "elapsed_sec": 560.358,
+    "threads": 4,
+    "seed": 1337,
+    "lr": 0.003,
+    "warmup": 100,
+    "weight_decay": 0.01,
+    "grad_clip": 1,
+    "corpus_bytes": 6287069
+  }
+}
