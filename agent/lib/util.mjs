@@ -90,9 +90,39 @@ export function parseNativeToolCall(text) {
     args[key] = NUMERIC_TOOL_ARGS.has(key) && /^-?\d+$/.test(trimmed) ? Number(trimmed) : value;
   };
   const body = match[2].replace(/<\|tool_arg:value\|</g, "<|tool_arg:value|><");
+  const valueTag = "<|tool_arg:value|>";
+  const ends = ["<|tool_arg:end|>", "<|tool_arg:start|>", "<|tool_call:end|>", "</tool_call>"];
+  const defaultOrder = tool === "write_file"
+    ? ["content", "path"]
+    : tool === "run_command"
+      ? ["command"]
+      : tool === "read_file"
+        ? ["path"]
+        : ["content", "command", "pattern", "path", "code"];
+  let cursor = 0;
+  while (cursor < body.length) {
+    const valueIdx = body.indexOf(valueTag, cursor);
+    if (valueIdx === -1) break;
+    const prefix = body.slice(cursor, valueIdx);
+    const startIdx = prefix.lastIndexOf("<|tool_arg:start|>");
+    let name = null;
+    if (startIdx !== -1) {
+      const head = prefix.slice(startIdx + "<|tool_arg:start|>".length);
+      const nameMatch = /^\s*(?:name=")?([a-zA-Z_][a-zA-Z0-9_]*)/.exec(head);
+      if (nameMatch) name = nameMatch[1];
+    }
+    const valueStart = valueIdx + valueTag.length;
+    let valueEnd = body.length;
+    for (const marker of ends) {
+      const idx = body.indexOf(marker, valueStart);
+      if (idx !== -1 && idx < valueEnd) valueEnd = idx;
+    }
+    const value = body.slice(valueStart, valueEnd).replace(/^<\|tool_arg:value\|>/, "");
+    if (!name) name = defaultOrder.find((key) => args[key] === undefined) || "content";
+    setArg(name, value);
+    cursor = valueEnd < body.length ? valueEnd : body.length;
+  }
   let arg;
-  const argRe = /<\|tool_arg:start\|>\s*(?:name=")?([a-zA-Z_][a-zA-Z0-9_]*)[^>]*?<\|tool_arg:value\|>([\s\S]*?)(?:<\|tool_arg:end\|>|<\|tool_call:end\|>|<\/tool_call>|$)/g;
-  while ((arg = argRe.exec(body)) !== null) setArg(arg[1], arg[2].replace(/^<\|tool_arg:value\|>/, ""));
   {
     const pairRe = /<\|([a-zA-Z_][a-zA-Z0-9_]*)\|>([\s\S]*?)<\|\1\|>/g;
     while ((arg = pairRe.exec(body)) !== null) setArg(arg[1], arg[2]);
@@ -155,6 +185,9 @@ export function parseAgentReply(obj) {
     if (typeof inner === "string" && inner.trim()) {
       return withFindings({ kind: "final", thought: typeof obj.thought === "string" ? obj.thought : "", final: inner });
     }
+  }
+  if (findings && findings.length > 0) {
+    return { kind: "final", thought: typeof obj.thought === "string" ? obj.thought : "", final: "", findings };
   }
   const rawAction = obj.action && typeof obj.action === "object" && !Array.isArray(obj.action)
     ? obj.action

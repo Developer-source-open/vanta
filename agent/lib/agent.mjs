@@ -15,6 +15,7 @@ function formatFinalAnswer(text, findings) {
     const fix = String(f.fix ?? "").trim();
     return `- ${file}:${line} ${cwe}${evidence ? ` — ${evidence}` : ""}${fix ? ` Fix: ${fix}` : ""}`;
   }).join("\n");
+  if (!body) return `### Findings\n${lines}`;
   const allPresent = findings.every((f) => {
     const cwe = String(f.cwe ?? "").trim().toUpperCase();
     const file = String(f.file ?? "").trim();
@@ -306,7 +307,7 @@ export async function runAgent({
         raw: truncate(text, 4000),
         finalization: true,
       });
-      if (reply.kind === "final" && reply.final) {
+      if (reply.kind === "final") {
         final = formatFinalAnswer(reply.final, reply.findings);
         status = "completed";
       } else if (reply.kind === "invalid") {
