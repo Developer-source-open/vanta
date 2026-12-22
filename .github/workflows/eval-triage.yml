@@ -1,0 +1,100 @@
+name: eval-triage
+
+on:
+  workflow_dispatch:
+    inputs:
+      own_url:
+        description: "VANTA Cloud base URL passed as --own-url"
+        required: true
+        default: "https://vanta-security-gold.vercel.app"
+      base_url:
+        description: "OpenAI-compatible base URL for the routed model"
+        required: true
+        default: "https://ai-gateway.kilo.ai/api/v1"
+      model:
+        description: "Routed model id"
+        required: true
+        default: "upstage/solar-mini-4-5-free"
+      fallback:
+        description: "Comma-separated fallback model ids"
+        required: true
+        default: "upstage/solar-mini-4-5-free"
+      delay_ms:
+        description: "Pause between routed model calls (ms)"
+        required: true
+        default: "1500"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eval-triage
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OWN_URL: ${{ inputs.own_url }}
+      BASE_URL: ${{ inputs.base_url }}
+      MODEL: ${{ inputs.model }}
+      FALLBACK: ${{ inputs.fallback }}
+      DELAY_MS: ${{ inputs.delay_ms }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run triage eval
+        run: |
+          mkdir -p bench/results
+          set -o pipefail
+          node bench/run_triage_eval.mjs \
+            --own-url "$OWN_URL" --base-url "$BASE_URL" \
+            --model "$MODEL" --fallback "$FALLBACK" --delay-ms "$DELAY_MS" \
+            2>&1 | tee bench/results/triage.log
+          test -s bench/results/triage.json
+
+      - name: Rebuild bench data
+        run: node scripts/build_bench.mjs
+
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: triage-eval-result
+          path: |
+            bench/results/triage.json
+            bench/results/triage.log
+            cloud/data/bench.json
+          if-no-files-found: warn
+
+      - name: Commit results
+        run: |
+          git config user.name "vanta-cloud-trainer"
+          git config user.email "vanta-cloud-trainer@users.noreply.github.com"
+          git add bench/results/triage.json bench/results/triage.log cloud/data/bench.json
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            OWN=$(node -p 'require("./bench/results/triage.json").models.own.accuracy')
+            ROUTED=$(node -p 'require("./bench/results/triage.json").models.frontier.accuracy')
+            git commit -m "Triage eval: own ${OWN}, routed ${ROUTED}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ -s bench/results/triage.json ]; then
+            node -e '
+              const r = require(require("path").resolve(process.env.GITHUB_WORKSPACE, "bench/results/triage.json"));
+              console.log("| model | accuracy | macro F1 |");
+              console.log("| --- | --- | --- |");
+              for (const [k, v] of Object.entries(r.models || {})) {
+                console.log(`| ${k} | ${v.accuracy} | ${v.macro_f1} |`);
+              }
+            ' >> "$GITHUB_STEP_SUMMARY"
+          fi
