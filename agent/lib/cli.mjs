@@ -205,7 +205,7 @@ async function dispatch({ command, args, flags, env, cwd, out, err, fetchImpl })
         err,
         skillNames: ["authorized-security-review"],
         allowedTools: REVIEW_TOOLS,
-        maxSteps: clampSteps(flags["max-steps"], 6),
+        maxSteps: clampSteps(flags["max-steps"], 4),
       });
     }
 
@@ -225,7 +225,7 @@ async function dispatch({ command, args, flags, env, cwd, out, err, fetchImpl })
         err,
         skillNames: ["agentic-rust-tdd"],
         allowedTools: ALL_TOOLS,
-        maxSteps: clampSteps(flags["max-steps"], 12),
+        maxSteps: clampSteps(flags["max-steps"], 6),
       });
     }
 

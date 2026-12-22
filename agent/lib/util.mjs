@@ -79,28 +79,31 @@ const NUMERIC_TOOL_ARGS = new Set(["depth", "max_bytes", "timeout_ms", "tokens"]
  */
 export function parseNativeToolCall(text) {
   if (typeof text !== "string") return null;
-  const match = /<\|tool_call:start\|>\s*name="([^"]+)"([\s\S]*?)<\|tool_call:end\|>/.exec(text);
+  const match = /<\|tool_call:start\|>\s*name="?([a-zA-Z_][a-zA-Z0-9_]*)"?([\s\S]*?)(?:<\|tool_call:end\|>|<\/tool_call>|$)/.exec(text);
   if (!match) return null;
-  const tool = match[1].trim().replace(/[^a-zA-Z0-9_].*$/, "");
-  if (!tool) return null;
+  const tool = match[1];
   const args = {};
-  const setArg = (name, value) => {
+  const setArg = (name, value, onlyIfMissing = false) => {
     const key = String(name || "").trim();
-    if (!key) return;
+    if (!key || (onlyIfMissing && args[key] !== undefined)) return;
     const trimmed = String(value).trim();
     args[key] = NUMERIC_TOOL_ARGS.has(key) && /^-?\d+$/.test(trimmed) ? Number(trimmed) : value;
   };
-  const body = match[2];
-  const argRe = /<\|tool_arg:start\|>\s*name="([^"]+)"[^>]*?<\|tool_arg:value\|>([\s\S]*?)<\|tool_arg:end\|>/g;
+  const body = match[2].replace(/<\|tool_arg:value\|</g, "<|tool_arg:value|><");
   let arg;
-  while ((arg = argRe.exec(body)) !== null) setArg(arg[1], arg[2]);
-  if (Object.keys(args).length === 0) {
+  const argRe = /<\|tool_arg:start\|>\s*(?:name=")?([a-zA-Z_][a-zA-Z0-9_]*)[^>]*?<\|tool_arg:value\|>([\s\S]*?)(?:<\|tool_arg:end\|>|<\|tool_call:end\|>|<\/tool_call>|$)/g;
+  while ((arg = argRe.exec(body)) !== null) setArg(arg[1], arg[2].replace(/^<\|tool_arg:value\|>/, ""));
+  {
     const pairRe = /<\|([a-zA-Z_][a-zA-Z0-9_]*)\|>([\s\S]*?)<\|\1\|>/g;
     while ((arg = pairRe.exec(body)) !== null) setArg(arg[1], arg[2]);
   }
   if (Object.keys(args).length === 0) {
     const tagRe = /<arg_key>\s*([^<]+?)\s*<\/arg_key>\s*<arg_value>([\s\S]*?)<\/arg_value>/g;
     while ((arg = tagRe.exec(body)) !== null) setArg(arg[1], arg[2]);
+  }
+  const altPairRe = /<\|([a-zA-Z_][a-zA-Z0-9_]*)"?>([\s\S]*?)<\|([a-zA-Z_][a-zA-Z0-9_]*)_end\|>/g;
+  while ((arg = altPairRe.exec(body)) !== null) {
+    if (arg[1] === arg[3]) setArg(arg[1], arg[2], true);
   }
   return { kind: "action", thought: "", tool, args };
 }
@@ -140,13 +143,17 @@ export function salvageFinalReply(text) {
 /** Normalize a parsed reply into a final answer, an action, or invalid. */
 export function parseAgentReply(obj) {
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { kind: "invalid" };
+  const findings = Array.isArray(obj.findings)
+    ? obj.findings.filter((f) => f && typeof f === "object" && !Array.isArray(f))
+    : null;
+  const withFindings = (reply) => (findings ? { ...reply, findings } : reply);
   if (typeof obj.final === "string") {
-    return { kind: "final", thought: typeof obj.thought === "string" ? obj.thought : "", final: obj.final };
+    return withFindings({ kind: "final", thought: typeof obj.thought === "string" ? obj.thought : "", final: obj.final });
   }
   if (obj.final && typeof obj.final === "object" && !Array.isArray(obj.final)) {
     const inner = obj.final.final ?? obj.final.text ?? obj.final.thought;
     if (typeof inner === "string" && inner.trim()) {
-      return { kind: "final", thought: typeof obj.thought === "string" ? obj.thought : "", final: inner };
+      return withFindings({ kind: "final", thought: typeof obj.thought === "string" ? obj.thought : "", final: inner });
     }
   }
   const rawAction = obj.action && typeof obj.action === "object" && !Array.isArray(obj.action)

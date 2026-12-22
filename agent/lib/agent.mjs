@@ -4,6 +4,26 @@ import { fileURLToPath } from "node:url";
 import { ALL_TOOLS, describeTools } from "./tools.mjs";
 import { extractJsonObject, parseAgentReply, parseNativeToolCall, salvageFinalReply, truncate } from "./util.mjs";
 
+function formatFinalAnswer(text, findings) {
+  const body = String(text || "").trim();
+  if (!Array.isArray(findings) || findings.length === 0) return text;
+  const lines = findings.map((f) => {
+    const file = String(f.file ?? "").trim();
+    const line = f.line === undefined || f.line === null || f.line === "" ? "" : String(f.line);
+    const cwe = String(f.cwe ?? "").trim().toUpperCase();
+    const evidence = String(f.evidence ?? "").trim();
+    const fix = String(f.fix ?? "").trim();
+    return `- ${file}:${line} ${cwe}${evidence ? ` — ${evidence}` : ""}${fix ? ` Fix: ${fix}` : ""}`;
+  }).join("\n");
+  const allPresent = findings.every((f) => {
+    const cwe = String(f.cwe ?? "").trim().toUpperCase();
+    const file = String(f.file ?? "").trim();
+    const loc = f.line === undefined || f.line === null || f.line === "" ? file : `${file}:${f.line}`;
+    return (!cwe || body.toUpperCase().includes(cwe)) && (!file || body.includes(loc));
+  });
+  return allPresent ? body : `${body}\n\n### Findings\n${lines}`;
+}
+
 function looksLikeFinalProse(text) {
   const s = String(text || "").trim();
   if (s.length < 40) return false;
@@ -47,18 +67,17 @@ function stableCallKey(tool, args) {
 const MODE_GUIDE = {
   review: `Mode: security review (read-only).
 - Apply the authorized-security-review skill.
-- Read the target files first, directly with read_file. Call list_files once only if you do not know the file names. Do not repeat list_files or search after you have the file contents.
+- Read the target files directly with read_file. Call list_files once only if you do not know the file names. Do not call search, triage_code or other tools.
 - Trace attacker-controlled inputs to sensitive sinks. Check framework mitigations and upstream validation before you flag anything.
 - Report only HIGH-confidence findings. For each finding give the CWE id (for example CWE-89 or CWE-78), the file name and line number (as file:line), severity, concrete evidence and a fix. If nothing qualifies, write "No high-confidence vulnerabilities identified."
-- Do not modify files or run commands. As soon as you have read the target files, stop calling tools and send your final JSON answer with the report.`,
+- Do not modify files or run commands. As soon as you have read the target files, stop calling tools and send one final JSON answer: {"thought":"<brief reasoning>","findings":[{"file":"<basename>","line":<number>,"cwe":"CWE-<id>","evidence":"<short>","fix":"<short>"}],"final":"<report as markdown>"}. Put every high-confidence finding in findings; use an empty findings array when there are none.`,
   code: `Mode: agentic coding.
-- Work inside the authorized workspace. Read task.md and the target file before you edit. Keep changes small and make every change serve the task.
-- Follow the task.md spec exactly. Keep the existing tests and their names. Do not add tests whose expected result is not stated in task.md; if one of your own tests disagrees with task.md, fix the test, not the implementation.
-- For Rust code, apply the agentic-rust-tdd skill: write a failing test first, run it and see it fail, implement the smallest fix, rerun it. If the workspace has no Cargo.toml, use \`rustc --edition 2021 --test src/lib.rs\` as the acceptance check and skip cargo commands.
-- After a failed command, read the error and change your approach. Do not repeat the same failing call unchanged. Commands already run in the workspace root, so do not prefix them with cd to the workspace.
-- Before your final answer, check every rule in task.md (order, repeats, edge cases, overflow) against the code and the acceptance command output.
-- When the task is done (the tests pass), stop calling tools and send your final JSON answer immediately.
-- Your final answer lists the changed files, the exact checks you ran with their results, and any open risk.`,
+- Work inside the authorized workspace. Read task.md and the target file before you edit.
+- Follow the task.md spec exactly. Keep the existing tests and their names. Do not add new tests. Do not add dependencies.
+- This workspace already has its test suite: skip the RED/GREEN test-writing cycle and any formatting or lint gates in the skill. Do not add tests whose expected result is not stated in task.md.
+- Implement the complete specification in one write_file pass, covering every rule in task.md (order, repeats, edge cases, overflow). Then run the acceptance command exactly: \`rustc --edition 2021 --test src/lib.rs\` with run_command. Do not run cargo, rustfmt, clippy or cleanup commands. Do not prefix commands with cd.
+- If the acceptance command fails, read the error, fix src/lib.rs with write_file and run the acceptance command again. Do not repeat the same failing call unchanged.
+- As soon as the acceptance command passes, stop calling tools and send the final JSON answer immediately: {"thought":"...","final":"<changed files, exact check you ran, result, open risk>"}.`,
   re: `Mode: static reverse engineering (read-only).`,
 };
 
@@ -180,7 +199,7 @@ export async function runAgent({
     stepsDetail.push(record);
 
     if (reply.kind === "final") {
-      final = reply.final;
+      final = formatFinalAnswer(reply.final, reply.findings);
       status = "completed";
       messages.push({ role: "assistant", content: text });
       break;
@@ -288,7 +307,7 @@ export async function runAgent({
         finalization: true,
       });
       if (reply.kind === "final" && reply.final) {
-        final = reply.final;
+        final = formatFinalAnswer(reply.final, reply.findings);
         status = "completed";
       } else if (reply.kind === "invalid") {
         const salvaged = salvageFinalReply(text);

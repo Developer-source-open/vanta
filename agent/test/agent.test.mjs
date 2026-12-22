@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { loadScope } from "../lib/scope.mjs";
-import { createTools, READ_ONLY_TOOLS, ALL_TOOLS } from "../lib/tools.mjs";
+import { createTools, READ_ONLY_TOOLS, REVIEW_TOOLS, ALL_TOOLS } from "../lib/tools.mjs";
 import { runAgent, loadSkillBodies, buildSystemPrompt } from "../lib/agent.mjs";
 import { extractJsonObject, parseAgentReply, parseNativeToolCall } from "../lib/util.mjs";
 
@@ -204,6 +204,32 @@ test("transient provider errors are retried within the step", async (t) => {
   assert.equal(result.final, "Recovered after 503");
   assert.equal(calls.length, 2);
   assert.equal(result.steps, 1);
+});
+
+test("native tool markup variants parse path and malformed tool_arg fields", () => {
+  const alt = parseNativeToolCall('<|tool_call:start|>name="write_file"\n<|path">src/lib.rs<|path_end|>\n<|tool_arg:start|>name="content" string="true"<|tool_arg:value|>fn x() {}</tool_call>');
+  assert.equal(alt.tool, "write_file");
+  assert.equal(alt.args.path, "src/lib.rs");
+  assert.equal(alt.args.content, "fn x() {}");
+  const malformed = parseNativeToolCall('<|tool_call:start|>name="run_command"\n<|tool_arg:start|>command" string="true"<|tool_arg:value|>rustc --test src/lib.rs<|tool_arg:end|>\n<|tool_arg:start|>timeout_ms<|tool_arg:value|>30000<|tool_arg:end|>\n<|tool_call:end|>');
+  assert.deepEqual(malformed.args, { command: "rustc --test src/lib.rs", timeout_ms: 30000 });
+  const spaced = parseNativeToolCall('<|tool_call:start|>name="read_file"\n<|tool_arg:start|>name="path" string="true"<|tool_arg:value|>task.md<|tool_arg:end|>\n</tool_call>');
+  assert.deepEqual(spaced.args, { path: "task.md" });
+});
+
+test("review findings array is rendered with CWE id and file:line in the final output", async (t) => {
+  const { scope } = makeWorkspace(t);
+  const provider = scripted([
+    JSON.stringify({
+      thought: "report",
+      final: "Found a command injection in app.py.",
+      findings: [{ file: "app.py", line: 7, cwe: "cwe-78", evidence: "shell=True with request data", fix: "pass an argv list" }],
+    }),
+  ]);
+  const tools = createTools({ scope });
+  const result = await runAgent({ mode: "review", task: "t", workspace: scope.workspace, scope, provider, tools, allowedTools: REVIEW_TOOLS, maxSteps: 2 });
+  assert.equal(result.status, "completed");
+  assert.match(result.final, /app\.py:7 CWE-78/);
 });
 
 test("truncated final JSON is salvaged and a plain-text finalization reply is accepted", async (t) => {
