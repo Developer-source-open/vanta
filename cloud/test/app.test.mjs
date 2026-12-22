@@ -17,10 +17,6 @@ class FakeNode {
     this.parent = null;
     this.className = "";
     this._text = "";
-    this.dataset = {};
-    this.style = {};
-    this.hidden = false;
-    this.value = "";
   }
   append(...nodes) {
     for (const node of nodes) {
@@ -47,9 +43,6 @@ class FakeNode {
       return null;
     };
     return walk(this);
-  }
-  remove() {
-    if (this.parent) this.parent.children = this.parent.children.filter((child) => child !== this);
   }
   addEventListener() {}
   get textContent() {
@@ -84,7 +77,7 @@ function sampleBench({ unranked = true } = {}) {
       leaderboard: [
         { rank: 1, entry: "VANTA Agent (harness + tools, upstage/solar-mini-4-5-free)", kind: "agent", passed: 13, n: 13, pass_rate: 1 },
         { rank: 2, entry: "stealth/glyph-cluster (no tools, single prompt, partial: 3 task errors)", kind: "baseline", passed: 9, n: 13, pass_rate: 0.6923, errors: 3 },
-        { rank: 3, entry: "stealth/glyph-cluster (no tools, single prompt, partial: 0 task errors)", kind: "baseline", passed: 8, n: 13, pass_rate: 0.6154, errors: 0 },
+        { rank: 3, entry: "reflection/beam-contributor (no tools, single prompt, partial: 2 task errors)", kind: "baseline", passed: 8, n: 13, pass_rate: 0.6154, errors: 2 },
       ],
       unranked: unranked ? [{ id: "nvidia/nemotron-3.5-lightning:free", status: "timeout" }, { id: "recursive/flint-v1.1:free", status: "error" }] : [],
       notes: [
