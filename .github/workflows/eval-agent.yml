@@ -67,6 +67,7 @@ jobs:
       - name: Run baseline vs VANTA agent eval
         run: |
           mkdir -p bench/results
+          set -o pipefail
           node bench/run_agent_eval.mjs \
             --mode "$MODE" --only "$ONLY" \
             --model "$MODEL" --fallback "$FALLBACK" \
