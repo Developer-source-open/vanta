@@ -11,7 +11,7 @@ mod hidden_grader_tests {
     #[test]
     fn hidden_order_and_repeats() {
         assert_eq!(parse_duration("30m1h"), Some(5400));
-        assert_eq!(parse_duration("1m30m"), Some(5400));
+        assert_eq!(parse_duration("1m30m"), Some(1860));
         assert_eq!(parse_duration("1H"), None);
     }
 
