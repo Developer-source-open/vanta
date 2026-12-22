@@ -13,11 +13,11 @@ export const LABELS = Object.freeze([
 
 export const DEFAULT_CONFIG = Object.freeze({
   vocab: 256,
-  d_model: 96,
-  layers: 4,
-  heads: 4,
-  d_ff: 256,
-  max_ctx: 192
+  d_model: 192,
+  layers: 6,
+  heads: 6,
+  d_ff: 512,
+  max_ctx: 256
 });
 
 const RMS_EPS = 1e-5;

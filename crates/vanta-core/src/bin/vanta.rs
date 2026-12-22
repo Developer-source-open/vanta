@@ -16,7 +16,7 @@ const HELP: &str = "VANTA-S1 core CLI
 Usage:
   vanta train --corpus <train.txt> --val <val.txt> --out <ckpt.bin>
       [--steps N] [--seed S] [--threads T] [--log-every K] [--metrics <json>]
-      [--d 96] [--layers 4] [--heads 4] [--ff 256] [--max-ctx 192] [--seq 128]
+      [--d 192] [--layers 6] [--heads 6] [--ff 512] [--max-ctx 256] [--seq 128]
       [--batch 16] [--lr 0.003] [--warmup 100] [--wd 0.01]
   vanta train-cls --model <lm.bin> --train <train.jsonl> --test <test.jsonl> --out <ckpt.bin>
       [--epochs 30] [--batch 16] [--lr 0.001] [--seed S] [--threads T] [--metrics <json>]
@@ -311,8 +311,8 @@ fn parity_prompts() -> Vec<String> {
         "fn check_path(input: &str) -> bool {".to_string(),
         "SELECT * FROM users WHERE name = '".to_string(),
         "authorized security review:\n- ".to_string(),
-        // Longer than max_ctx (192) to pin the long-prompt truncation rule shared with JS.
-        "fn check_path(input: &str) -> bool { return input.contains(\"..\"); }\n".repeat(4),
+        // Longer than max_ctx (256) to pin the long-prompt truncation rule shared with JS.
+        "fn check_path(input: &str) -> bool { return input.contains(\"..\"); }\n".repeat(6),
     ]
 }
 
@@ -567,6 +567,6 @@ mod tests {
         let prompts = parity_prompts();
         assert!(prompts.len() >= 5);
         assert!(prompts.iter().all(|p| !p.is_empty()));
-        assert!(prompts.iter().any(|p| p.len() > 192));
+        assert!(prompts.iter().any(|p| p.len() > 256));
     }
 }

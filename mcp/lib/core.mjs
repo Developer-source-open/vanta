@@ -178,7 +178,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        code: { type: "string", description: "Code snippet to classify (1..2000 bytes, first 192 bytes are read)." }
+        code: { type: "string", description: "Code snippet to classify (1..2000 bytes, first 256 bytes are read)." }
       },
       required: ["code"],
       additionalProperties: false

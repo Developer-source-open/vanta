@@ -50,8 +50,8 @@
           </div>
           <dl class="spec">
             <div><dt>Tokenizer</dt><dd>byte-level, 256</dd></div>
-            <div><dt>Backbone</dt><dd>4 layers, 96 wide, 4 heads</dd></div>
-            <div><dt>Context</dt><dd>192 bytes</dd></div>
+            <div><dt>Backbone</dt><dd>6 layers, 192 wide, 6 heads</dd></div>
+            <div><dt>Context</dt><dd>256 bytes</dd></div>
             <div><dt>Triage classes</dt><dd>6</dd></div>
             <div><dt>Refusal layer</dt><dd>none by design</dd></div>
             <div><dt>Trainer</dt><dd>vanta-core, Rust</dd></div>
@@ -138,9 +138,9 @@
             <h3>Architecture</h3>
             <dl class="kv">
               <div><dt>Tokenizer</dt><dd>byte-level, 256 tokens</dd></div>
-              <div><dt>Layers</dt><dd>4 pre-norm blocks</dd></div>
-              <div><dt>Width and heads</dt><dd>d_model 96, 4 heads, d_ff 256</dd></div>
-              <div><dt>Context</dt><dd>192 bytes; language model trained at 128</dd></div>
+              <div><dt>Layers</dt><dd>6 pre-norm blocks</dd></div>
+              <div><dt>Width and heads</dt><dd>d_model 192, 6 heads, d_ff 512</dd></div>
+              <div><dt>Context</dt><dd>256 bytes; language model trained at 128</dd></div>
               <div><dt>Heads</dt><dd>tied LM head plus 6-class triage head</dd></div>
               <div><dt>Class order</dt><dd class="mono">sqli, xss, cmdi, path_traversal, insecure_deserialization, safe</dd></div>
               <div><dt>Safety layer</dt><dd>none; the base model is uncensored by construction</dd></div>

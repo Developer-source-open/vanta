@@ -33,11 +33,11 @@ impl Default for Config {
     fn default() -> Self {
         Config {
             vocab: 256,
-            d_model: 96,
-            layers: 4,
-            heads: 4,
-            d_ff: 256,
-            max_ctx: 192,
+            d_model: 192,
+            layers: 6,
+            heads: 6,
+            d_ff: 512,
+            max_ctx: 256,
         }
     }
 }

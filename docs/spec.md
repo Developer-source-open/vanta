@@ -38,7 +38,7 @@ vanta/
 
 ## VANTA-S1 architecture (pinned)
 
-Config defaults: `vocab=256, d_model=96, layers=4, heads=4, d_ff=256, max_ctx=192, lm_seq=128`.
+Config defaults: `vocab=256, d_model=192, layers=6, heads=6, d_ff=512, max_ctx=256, lm_seq=128` (2,170,566 params with the triage head).
 Byte-level tokenizer (token id = byte value). Learned positional embeddings `[max_ctx][d]`.
 
 Per layer, pre-norm residual blocks:
@@ -69,7 +69,7 @@ Linear layouts: `y[o] = sum_i x[i] * W[o*in + i] + b[o]` (row-major `[out][in]`)
 
 - Init: normal(0, 0.02) for matrices and embeddings; 1.0 for norm gains; 0 for biases; residual output projections (`wo`, `w2`) scaled by `1/sqrt(2*layers)`.
 - AdamW: lr 3e-3, betas (0.9, 0.95), eps 1e-8, weight decay 0.01 (applied only to embeddings and matrices, not norms or biases), global grad-norm clip 1.0, warmup 100 steps, cosine decay to 10% lr. Batch 16 sequences x `lm_seq=128` bytes. Default seed 1337. Production cloud run: 1500 steps, 4 threads.
-- Classifier stage: init from LM checkpoint, add classifier head (small normal init; params total 389,926), train all params with lr 2e-3 for 20 epochs over `data/triage/train.jsonl`, batch 16, same AdamW/clip. Save combined checkpoint with `has_cls=1`.
+- Classifier stage: init from LM checkpoint, add classifier head (small normal init; params total 2,170,566), train all params with lr 2e-3 for 20 epochs over `data/triage/train.jsonl`, batch 16, same AdamW/clip. Save combined checkpoint with `has_cls=1`.
 - Metrics: LM val bits-per-byte `nll / (ln(2) * bytes)`; triage accuracy and macro-F1.
 
 ### CLI subcommands (`cargo run --release -p vanta-core -- <cmd>`)
@@ -91,7 +91,7 @@ Linear layouts: `y[o] = sum_i x[i] * W[o*in + i] + b[o]` (row-major `[out][in]`)
   "tensors": { "tok_emb":"<base64 f32le>", ... , "cls_w":"...", "cls_b":"..." } }
 ```
 
-`parity.json`: `{ "generate":[{"bytes":[...],"prompt":"...","greedy":[...],"next_logits"?:[...]}], "triage":[{"text":"...","probs":[...],"label":"..."}] }`. Every generate entry carries its UTF-8 prompt `bytes`; at least one prompt is longer than `max_ctx` (192) to pin the long-prompt truncation rule shared by Rust (`Model::generate`) and JS (`generate`): keep the most recent bytes while leaving room for the requested new tokens (`room = max(1, max_ctx - tokens)`), and never exceed `max_ctx` in context.
+`parity.json`: `{ "generate":[{"bytes":[...],"prompt":"...","greedy":[...],"next_logits"?:[...]}], "triage":[{"text":"...","probs":[...],"label":"..."}] }`. Every generate entry carries its UTF-8 prompt `bytes`; at least one prompt is longer than `max_ctx` (256) to pin the long-prompt truncation rule shared by Rust (`Model::generate`) and JS (`generate`): keep the most recent bytes while leaving room for the requested new tokens (`room = max(1, max_ctx - tokens)`), and never exceed `max_ctx` in context.
 
 ## VANTA Agent
 

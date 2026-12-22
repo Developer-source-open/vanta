@@ -32,7 +32,7 @@ const need = {
   "bench/results/triage.json": (d) => typeof d.models?.own?.accuracy === "number" && !d.models.own.skipped,
   "bench/results/agent.json": (d) => typeof d.summary?.baseline?.pass_rate === "number" && typeof d.summary?.agent?.pass_rate === "number",
   "cloud/data/bench.json": (d) => typeof d.lm?.val_bpb === "number" && typeof d.triage?.own?.accuracy === "number" && d.published?.length > 0,
-  "cloud/data/metrics.json": (d) => d.params === 389926 && typeof d.lm?.val_bpb === "number"
+  "cloud/data/metrics.json": (d) => d.params === 2170566 && typeof d.lm?.val_bpb === "number"
 };
 for (const [file, check] of Object.entries(need)) {
   const data = JSON.parse(fs.readFileSync(file, "utf8"));
