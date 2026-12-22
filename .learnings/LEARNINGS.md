@@ -36,6 +36,14 @@ Entries captured while building and testing VANTA on 2026-12-22 (self-improvemen
 
 - `graphify update vanta` built `graphify-out/graph.json` (891 nodes, 1,734 edges, 66 communities). Top god nodes: `Model` (30 edges), `dispatch()` (18), `Config` (17), `train_lm()` (17), `Args` (16), `train_classifier()` (16), `loadWeights()` (15), `cmd_train()` (14), `cmd_train_cls()` (14), `sendJson()` (13) - matching the Rust core, MCP dispatch and cloud HTTP seam.
 
+## LRN-009: headroom-ai was evaluated, not added to the product
+
+- `uv run --with headroom-ai` installed 0.42.0 and `compress(messages, query=...)` ran on a 34,800-char simulated tool log with an embedded error line. Result: `CompressResult`, chars 34,800 -> 34,800 (ratio 1.0) on that repetitive sample, error line preserved; ONNX detection fell back to pure Python. Not adopted because VANTA's tool outputs are already size-capped (12 KB) and no token reduction was measured here.
+
+## LRN-010: route selection was an arena of parallel candidates
+
+- Five candidate reasoning models were probed on the same agent tasks (`deepseek-r2:free`, `deepseek-v4:free`, `kimi-k4:free`, `Qwen3.6-27B`, `DeepSeek-V4.1-Flash-1017`, `upstage/solar-mini-4-5-free`). OVHcloud-backed candidates hit immediate 429; GrexLabs free candidates hit 503 or guardrail refusals; DeepSeek-v4 was slow (~108 s/task). `upstage/solar-mini-4-5-free` was the reliable base, and retry-on-refusal/503 behavior from the losing candidates was grafted into the agent loop.
+
 ## LRN-008: REA static JS analysis works on the static scorecard
 
 - `npx -y rea-agents@latest analyze-javascript-application cloud/public --semantic-analysis structure-only --format json --detail summary --evidence_output /tmp/vanta-rea-evidence.json` exited 0 and produced an immutable application Evidence JSON (35,505 bytes) for the scorecard app. Note: `--token-limit` is rejected with `--format json` (UNSUPPORTED_OUTPUT_COMBINATION); use `--detail summary --evidence_output` instead.
