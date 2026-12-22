@@ -70,6 +70,18 @@ The VANTA Agent ranks **#1 overall** on this suite and is the only mode to pass 
 
 The coding, review, RE and data tasks are written for this project; the RE artifacts and incident dumps are synthetic fixtures. This is not SWE-bench, Cybench, Sec-ACE or CyberBench, and it does not compare VANTA to frontier labs.
 
+#### Model comparison on the same 13-task suite (`bench/results/compare.json`)
+
+GitHub Actions runs [51154739170](https://github.com/Developer-source-open/vanta/actions/runs/51154739170) and [51166986342](https://github.com/Developer-source-open/vanta/actions/runs/51166986342) (workflow `eval-compare.yml`) run the same no-tools single-prompt baseline for strong models on the free Kilo Gateway routes.
+
+| Rank | Entry | Passed | Coding | Review | RE | Data |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | VANTA Agent (harness + tools, `upstage/solar-mini-4-5-free`) | **13/13** | 5/5 | 4/4 | 2/2 | 2/2 |
+| 2 | `stealth/glyph-cluster` (no tools; partial: 3 task errors) | 9/13 | 5/5 | 4/4 | 0/2 | 0/2 |
+| 3 | `reflection/beam-contributor` (no tools; partial: 2 task errors) | 8/13 | 4/5 | 4/4 | 0/2 | 0/2 |
+
+`nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free` and `nvidia/nemotron-3.5-lightning:free` timed out on the free routes, and `recursive/flint-v1.1:free` requires a sign-up; they are listed as unranked. Frontier-lab flagships (Claude, GPT, Gemini) need a paid API key (the gateway returns HTTP 401 `PAID_MODEL_AUTH_REQUIRED` for anonymous callers), so they are not tested. Add the repository secret `FRONTIER_API_KEY` and dispatch `eval-compare.yml` with a provider base URL and model ids to add rows. This compares strong single-prompt models with the tool-using VANTA Agent; it is not a frontier-lab comparison, and it does not show that VANTA is #1 against frontier labs.
+
 ### Published context for released models
 
 `bench/published_benchmarks.md` lists sourced numbers, for example: SWE-bench Verified top released 83.5% (Claude Opus 4.7, Epoch AI own runs, data 11 Dec 2026); Cybench official board top 65.4% (Muse Spark, pass@1 all 40) while lab system cards report 92.9-96% on different subsets/trials; Sec-ACE best live exploitation 86.9% (GPT-6 Cyber) and best defense 76.6% (Claude Opus 5.5); ANSSI/PEReN CTF 67% (Claude Opus 4.8); CyberBench v1.1 top 80.36% (Wonder). Unreleased models: no public data.

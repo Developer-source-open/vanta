@@ -130,7 +130,9 @@ const bench = {
               }))
             : [],
           unranked: Array.isArray(compare.models)
-            ? compare.models.filter((m) => m.status !== "ok").map((m) => ({ id: m.id, base_url: m.base_url, status: m.status }))
+            ? compare.models
+                .filter((m) => m.status !== "ok" && m.status !== "partial")
+                .map((m) => ({ id: m.id, base_url: m.base_url, status: m.status }))
             : [],
           notes: Array.isArray(compare.notes) ? compare.notes : []
         }

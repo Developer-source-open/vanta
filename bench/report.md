@@ -49,6 +49,20 @@ Source: `bench/results/agent.json`, GitHub Actions run [51149090679](https://git
 
 The VANTA Agent ranks #1 overall on this self-written suite and passes every RE and data-breach task; it ties the baseline on security review. The baseline misses coding-05 and fails all RE/data tasks (3/4 required JSON fields matched in each; it misses only the SHA-256 and writes an all-zero or empty-string hash). Coding grading compiles and runs hidden Rust tests; review grading requires the CWE id plus file and line within +-2; RE and data grading checks exact JSON fields (kind, sha256, url, token, path, line). RE artifacts and incident dumps are synthetic fixtures. Earlier runs of the same suite scored 12/13 for the agent (once failing coding-05 at 8 steps, once failing review-02 before the findings-JSON schema reminder). This is a small self-written suite and not comparable to SWE-bench, Cybench, Sec-ACE or CyberBench.
 
+### 4. Model comparison on the same 13-task suite (no-tools baseline for other models)
+
+Source: `bench/results/compare.json`, GitHub Actions runs 51154739170 and [51166986342](https://github.com/Developer-source-open/vanta/actions/runs/51166986342) (workflow `eval-compare.yml`; direct Kilo Gateway, `--fallback none`). Other entries get one model call with no tools, using the same baseline prompts as section 3. The VANTA Agent row is the shipped run 51149090679 from `bench/results/agent.json`.
+
+| Rank | Entry | Passed | Pass rate | Coding | Review | RE | Data |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | VANTA Agent (harness + tools, `upstage/solar-mini-4-5-free`) | **13/13** | 100% | 5/5 | 4/4 | 2/2 | 2/2 |
+| 2 | `stealth/glyph-cluster` (no tools; partial: 3 task errors) | 9/13 | 69.2% | 5/5 | 4/4 | 0/2 | 0/2 |
+| 3 | `reflection/beam-contributor` (no tools; partial: 2 task errors) | 8/13 | 61.5% | 4/5 | 4/4 | 0/2 | 0/2 |
+
+Not ranked (no usable score): `nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free` and `nvidia/nemotron-3.5-lightning:free` hit the per-model time limit on the free routes (long reasoning, empty `finish_reason=length` replies); `recursive/flint-v1.1:free` answered with a sign-up wall. The free routes also returned "could not complete" errors on 2-3 tasks for the two ranked models, so those rows are marked partial and their error tasks count as not passed. Free routes may retain prompts; the suite uses only public synthetic fixtures.
+
+Frontier-lab flagships (Claude, GPT, Gemini) are not tested: the gateway lists them but returns HTTP 401 `PAID_MODEL_AUTH_REQUIRED` for anonymous callers, and no API key is configured. To add them, set the repository secret `FRONTIER_API_KEY` and dispatch `eval-compare.yml` with the provider `base_url` and model ids; rows merge into `bench/results/compare.json` by model id + base URL. Until then, this table does not show that VANTA is #1 against frontier labs.
+
 ## Published comparisons for released models
 
 Full table with sources, dates and caveats: [`published_benchmarks.md`](published_benchmarks.md) (mirrored into `cloud/data/bench.json` via `bench/published_rows.json`). Headline context (not comparable to VANTA-S1):
@@ -65,5 +79,6 @@ Full table with sources, dates and caveats: [`published_benchmarks.md`](publishe
 - VANTA-S1 is small (2.17M parameters) and CPU-trained. It cannot compete with frontier models, and nothing here shows it is "top 1" or better than any frontier system.
 - The triage training set is template-generated (740 items); the 60-item test set is hand-written with no shared text. Both cover the same six textbook patterns in short snippets, so scores do not show real-world security reasoning.
 - The agent suite is 13 self-written tasks with synthetic RE/data fixtures, the review grader is a text heuristic, and the free routed model added variance across reruns.
+- The model comparison ranks strong free-routed models in single-prompt mode against the tool-using VANTA Agent; it is not a frontier-lab comparison. Tested models that timed out or hit a sign-up wall are listed as unranked, not scored.
 - Published tables use different harnesses and splits; they are context, not a head-to-head comparison.
 - Unreleased models have no public benchmark numbers.
