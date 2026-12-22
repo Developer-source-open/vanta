@@ -1,0 +1,113 @@
+name: eval-compare
+
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "Comma-separated OpenAI-compatible model ids for the no-tools baseline"
+        required: true
+        default: "nvidia/nemotron-3-ultra-550b-a55b:free,stealth/glyph-cluster,reflection/beam-contributor,nvidia/nemotron-3.5-super-vl:free,nvidia/nemotron-3.5-lightning:free,recursive/flint-v1.1:free"
+      base_url:
+        description: "OpenAI-compatible base URL for the models"
+        required: true
+        default: "https://ai-gateway.kilo.ai/api/v1"
+      delay_ms:
+        description: "Delay between baseline model calls (ms)"
+        required: true
+        default: "1500"
+      model_timeout_ms:
+        description: "Max ms for one model run"
+        required: true
+        default: "780000"
+      commit:
+        description: "Commit merged bench/results/compare.json to main (true | false)"
+        required: true
+        default: "true"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eval-compare
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      MODELS: ${{ inputs.models }}
+      BASE_URL: ${{ inputs.base_url }}
+      DELAY_MS: ${{ inputs.delay_ms }}
+      MODEL_TIMEOUT_MS: ${{ inputs.model_timeout_ms }}
+      COMMIT: ${{ inputs.commit }}
+      EVAL_API_KEY: ${{ secrets.FRONTIER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Harness unit tests
+        run: node --test bench/test/*.test.mjs agent/test/*.test.mjs
+
+      - name: Run model comparison
+        run: |
+          mkdir -p bench/results
+          set -o pipefail
+          KEY_ARGS=()
+          if [ -n "${EVAL_API_KEY:-}" ]; then KEY_ARGS=(--api-key-env EVAL_API_KEY); fi
+          node bench/run_model_compare.mjs \
+            --models "$MODELS" \
+            --base-url "$BASE_URL" \
+            --out bench/results/compare.json \
+            --delay-ms "$DELAY_MS" \
+            --model-timeout-ms "$MODEL_TIMEOUT_MS" \
+            "${KEY_ARGS[@]}" \
+            2>&1 | tee bench/results/compare.log
+
+      - name: Rebuild bench data
+        if: success()
+        run: node scripts/build_bench.mjs
+
+      - name: Upload result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-compare-result
+          path: |
+            bench/results/compare.log
+            bench/results/compare.json
+          if-no-files-found: warn
+
+      - name: Commit comparison results
+        if: success() && inputs.commit == 'true'
+        run: |
+          git config user.name "vanta-cloud-trainer"
+          git config user.email "vanta-cloud-trainer@users.noreply.github.com"
+          git add bench/results/compare.json bench/results/compare.log cloud/data/bench.json
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            TOP=$(node -p 'const c=require("./bench/results/compare.json"); const r=c.leaderboard[0]; `${r.entry} ${r.passed}/${r.n}`' 2>/dev/null || echo "see compare.json")
+            git commit -m "Model compare: ${TOP}"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f bench/results/compare.json ]; then
+            node --input-type=module -e '
+              import fs from "node:fs";
+              import { renderMarkdown } from "./bench/run_model_compare.mjs";
+              console.log(renderMarkdown(JSON.parse(fs.readFileSync("bench/results/compare.json", "utf8"))));
+            ' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "no compare result file" >> "$GITHUB_STEP_SUMMARY"
+          fi
