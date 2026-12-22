@@ -138,6 +138,80 @@
       }
     ]
   },
+  "compare": {
+    "updated": "2026-12-22",
+    "protocol": "Other entries: one model call, no tools, same tasks and prompts as the shipped baseline (bench/run_agent_eval.mjs --mode baseline). VANTA Agent entry: shipped harness result from bench/results/agent.json on the same suite.",
+    "leaderboard": [
+      {
+        "rank": 1,
+        "entry": "VANTA Agent (harness + tools, upstage/solar-mini-4-5-free)",
+        "kind": "agent",
+        "model": "upstage/solar-mini-4-5-free",
+        "passed": 13,
+        "n": 13,
+        "pass_rate": 1,
+        "by_kind": {
+          "coding": {
+            "n": 5,
+            "passed": 5,
+            "pass_rate": 1
+          },
+          "review": {
+            "n": 4,
+            "passed": 4,
+            "pass_rate": 1
+          },
+          "re": {
+            "n": 2,
+            "passed": 2,
+            "pass_rate": 1
+          },
+          "data": {
+            "n": 2,
+            "passed": 2,
+            "pass_rate": 1
+          }
+        }
+      }
+    ],
+    "unranked": [
+      {
+        "id": "reflection/beam-contributor",
+        "base_url": "https://ai-gateway.kilo.ai/api/v1",
+        "status": "partial"
+      },
+      {
+        "id": "stealth/glyph-cluster",
+        "base_url": "https://ai-gateway.kilo.ai/api/v1",
+        "status": "partial"
+      },
+      {
+        "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "base_url": "https://ai-gateway.kilo.ai/api/v1",
+        "status": "timeout"
+      },
+      {
+        "id": "nvidia/nemotron-3.5-lightning:free",
+        "base_url": "https://ai-gateway.kilo.ai/api/v1",
+        "status": "error"
+      },
+      {
+        "id": "nvidia/nemotron-3.5-super-vl:free",
+        "base_url": "https://ai-gateway.kilo.ai/api/v1",
+        "status": "timeout"
+      },
+      {
+        "id": "recursive/flint-v1.1:free",
+        "base_url": "https://ai-gateway.kilo.ai/api/v1",
+        "status": "error"
+      }
+    ],
+    "notes": [
+      "Only models with status ok are ranked; rate_limited, timeout, partial and error rows stay in models and are listed as unranked.",
+      "Other entries use no tools. The VANTA Agent entry has a tool loop in coding mode and read-only tools in review and investigate modes, so this compares the shipped agent with strong single-prompt models, not with frontier-lab agent products.",
+      "Frontier-lab flagship models need a paid API key: set the repository secret FRONTIER_API_KEY and dispatch .github/workflows/eval-compare.yml with the provider base URL and model ids to add rows."
+    ]
+  },
   "published": [
     {
       "model": "Claude Opus 4.7",
