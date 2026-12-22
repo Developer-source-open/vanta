@@ -81,9 +81,9 @@
     },
     "vanta": {
       "model": "upstage/solar-mini-4-5-free",
-      "passed": 12,
+      "passed": 13,
       "total": 13,
-      "pass_rate": 0.9231,
+      "pass_rate": 1,
       "by_kind": {
         "coding": {
           "n": 5,
@@ -92,8 +92,8 @@
         },
         "review": {
           "n": 4,
-          "passed": 3,
-          "pass_rate": 0.75
+          "passed": 4,
+          "pass_rate": 1
         },
         "re": {
           "n": 2,
@@ -120,7 +120,7 @@
         "label": "Security review",
         "n": 4,
         "baseline_passed": 4,
-        "vanta_passed": 3
+        "vanta_passed": 4
       },
       {
         "kind": "data",
