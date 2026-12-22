@@ -3,14 +3,14 @@
   "updated": "2026-12-22",
   "lm": {
     "model": "VANTA-S1",
-    "val_bpb": 2.793893,
+    "val_bpb": 2.479993,
     "unigram_bpb": 5.1818,
     "uniform_bpb": 8,
     "n_val_bytes": 328989,
-    "params": 389926,
+    "params": 2170566,
     "tokens_seen": 3072000,
-    "train_seconds": 560.358,
-    "runner": "github-actions Linux X64 (GitHub Actions 1000000137)"
+    "train_seconds": 3086.846,
+    "runner": "github-actions Linux X64 (GitHub Actions 1000000152)"
   },
   "triage": {
     "n": 60,
@@ -24,17 +24,17 @@
     ],
     "own": {
       "model": "VANTA-S1 (own weights, live /api/triage)",
-      "accuracy": 0.95,
-      "macro_f1": 0.9475
+      "accuracy": 0.85,
+      "macro_f1": 0.851
     },
     "frontier": {
       "model": "upstage/solar-mini-4-5-free",
       "requested_models": [
         "upstage/solar-mini-4-5-free",
-        "deepseek/deepseek-v4:free"
+        "upstage/solar-mini-4-5-free"
       ],
-      "accuracy": 0.9833,
-      "macro_f1": 0.9833
+      "accuracy": 1,
+      "macro_f1": 1
     },
     "majority": {
       "label": "safe",
@@ -374,7 +374,7 @@
   ],
   "notes": [
     "All VANTA numbers are measured from bench/results/*.json; none are estimated.",
-    "VANTA-S1 is a ~0.4M-parameter model trained from scratch on CPU and is not comparable to the published frontier tables.",
+    "VANTA-S1 is a 2.17M-parameter model trained from scratch on CPU and is not comparable to the published frontier tables.",
     "Published rows quote released models from public sources with access dates; harnesses and subsets differ.",
     "Unreleased models have no public data and are not listed."
   ]
