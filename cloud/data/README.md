@@ -9,7 +9,7 @@ Exact export from `vanta export-js`:
 ```json
 {
   "model": "VANTA-S1",
-  "config": { "vocab": 256, "d_model": 96, "layers": 4, "heads": 4, "d_ff": 256, "max_ctx": 192 },
+  "config": { "vocab": 256, "d_model": 192, "layers": 6, "heads": 6, "d_ff": 512, "max_ctx": 256 },
   "labels": ["sqli", "xss", "cmdi", "path_traversal", "insecure_deserialization", "safe"],
   "has_cls": true,
   "dtype": "f32le",
@@ -46,7 +46,7 @@ Preferred shape (flat aliases are also accepted by the page):
 ```json
 {
   "model": "VANTA-S1",
-  "config": { "vocab": 256, "d_model": 96, "layers": 4, "heads": 4, "d_ff": 256, "max_ctx": 192 },
+  "config": { "vocab": 256, "d_model": 192, "layers": 6, "heads": 6, "d_ff": 512, "max_ctx": 256 },
   "params": 389926,
   "lm": { "steps": 1500, "tokens_seen": 3072000, "train_loss": 1.871616, "val_bpb": 2.793893, "elapsed_sec": 560.358, "seed": 1337 },
   "triage": { "epochs": 20, "train_accuracy": 1.0, "test_accuracy": 0.95, "macro_f1": 0.9475, "n_test": 60 },
