@@ -61,7 +61,7 @@ done
 HEALTH="$(curl -fsS -m 5 "http://127.0.0.1:$PORT/api/health")" || fail "local /api/health did not answer"
 echo "$HEALTH" | grep -q '"has_weights":true' || fail "local server has no weights"
 curl -fsS -m 5 -X POST "http://127.0.0.1:$PORT/api/triage" -H 'content-type: application/json' \
-  -d '{"code":"cur.execute(\"SELECT * FROM u WHERE name = \x27\" + name + \"\x27\")"}' | grep -q '"model":"VANTA-S1"' || fail "local /api/triage failed"
+  -d '{"code":"el.innerHTML = location.hash;"}' | grep -q '"model":"VANTA-S1"' || fail "local /api/triage failed"
 curl -fsS -m 5 -X POST "http://127.0.0.1:$PORT/api/generate" -H 'content-type: application/json' \
   -d '{"prompt":"fn main() {","tokens":8,"temperature":0.2}' | grep -q '"model":"VANTA-S1"' || fail "local /api/generate failed"
 curl -fsS -m 5 "http://127.0.0.1:$PORT/api/bench" | grep -q '"published"' || fail "local /api/bench failed"
@@ -87,7 +87,7 @@ for f in README.md docs/model-card.md docs/report.md docs/spec.md bench/report.m
 done
 grep -qi "not.*top 1\|not \"top 1\"\|cannot compete" README.md || fail "README limits statement missing"
 grep -qi "cannot compete\|not.*frontier" docs/model-card.md || fail "model card limits statement missing"
-grep -qi "not.*top 1\|unreleased models have no public" docs/report.md || fail "report limits statement missing"
+grep -qi "not.*top 1\|unreleased models have no public" docs/report.md || fail "limits statement missing"
 ok "docs present with limits statements"
 
 echo "FINISH-LINE PASS"
