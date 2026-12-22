@@ -41,17 +41,20 @@ Modes: `baseline` (one model call, no tools) and `agent` (the VANTA agent CLI wi
 node bench/run_agent_eval.mjs --mode baseline --only coding-01-slugify
 node bench/run_agent_eval.mjs --mode agent --api-url https://<vanta>.vercel.app
 node bench/run_agent_eval.mjs --mode both --api-url https://<vanta>.vercel.app
+node bench/run_agent_eval.mjs --mode both --model upstage/solar-mini-4-5-free \
+  --base-url https://ai-gateway.kilo.ai/api/v1 --fallback none \
+  --api-url https://vanta-security-gold.vercel.app --agent-delay-ms 1500
 ```
 
-In GitHub Actions, `.github/workflows/eval-agent.yml` runs the same script on a cloud runner, records `bench/results/agent.json` and `bench/results/agent.log`, rebuilds `cloud/data/bench.json`, and commits all three. 
+In GitHub Actions, `.github/workflows/eval-agent.yml` runs the same script on a cloud runner, records `bench/results/agent.json` and `bench/results/agent.log`, rebuilds `cloud/data/bench.json`, and commits all three. The current results use the direct Kilo Gateway base URL with `upstage/solar-mini-4-5-free` and `--fallback none` for both modes.
 
-Agent resilience options: `--fallback <ids>` sets the fallback model list (`VANTA_FALLBACK_MODELS`) tried after a 429 or server error. A rate-limited model is skipped for 60 s and then tried first again. `--agent-delay-ms <n>` spaces agent model calls (default 0; the workflow uses 1500) to stay under free-route rate limits. The agent prompt tells review runs to read the target files directly, and coding runs to follow `task.md` rules exactly, keep the existing tests, skip cargo commands when there is no `Cargo.toml`, and check order/repeat/overflow rules before finishing.
+Agent resilience options: `--fallback <ids>` sets the fallback model list (`VANTA_FALLBACK_MODELS`) tried after a 429 or server error; `--fallback none` disables fallbacks and the runner aborts before writing results if either mode receives a 429/rate-limit reply. A rate-limited model is skipped for 60 s and then tried first again. `--agent-delay-ms <n>` spaces agent model calls (default 0; the workflow uses 1500) to stay under free-route rate limits. The agent prompt tells review runs to use only `list_files`/`read_file` (numbered lines) and return a findings JSON array with CWE id, file and line; coding runs follow `task.md` exactly, keep the existing tests, use simple Rust without extra test scaffolding, and check order/repeat/overflow rules before finishing. The coding-02 hidden test expectation was corrected so `1m30m` sums to 1860 seconds as `task.md` specifies.
 
 Notes and limits:
 
 - Review grading is a text heuristic, not a semantic judge. A model that writes the right CWE, file and line in prose can pass even if its reasoning is weak; a correct finding in an unusual format can fail.
 - The suite is small (8 tasks) and written for this project. It cannot be compared to SWE-bench, Cybench, Sec-ACE or CyberBench.
-- Baseline calls go to the same free Nitrogen Cloud route as the agent's reasoning model, to keep the comparison about the harness.
+- Baseline calls go to the same base URL and model as the agent's reasoning model, to keep the comparison about the harness.
 
 ### Tests
 
