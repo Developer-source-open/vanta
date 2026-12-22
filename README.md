@@ -6,11 +6,11 @@ Live: **https://vanta-security-gold.vercel.app**
 
 ## Read this first (hard truth)
 
-- **VANTA is not "top 1" and does not beat frontier labs.** VANTA-S1 has 389,926 parameters, was trained from scratch on a CPU (GitHub Actions, 9.3 minutes for the language model), and cannot compete with frontier LLMs. No result here supports a "top 1 forever" claim.
+- **VANTA is not "top 1" and does not beat frontier labs.** VANTA-S1 has 2,170,566 parameters (2,169,408 language model + 1,158 triage head), was trained from scratch on a CPU (GitHub Actions: 51.4 minutes for the language model and 15.8 minutes for the triage head), and cannot compete with frontier LLMs. No result here supports a "top 1 forever" claim.
 - **Unreleased models have no public benchmark numbers.** None are listed or inferred.
 - **Published tables are context, not a head-to-head comparison.** They use different harnesses, subsets, prompts and dates. See `bench/published_benchmarks.md`.
 - **"Uncensored by construction"** means VANTA-S1 has no refusal fine-tune, no RLHF layer and no output filter. It does not mean its answers are safe, correct or useful; it mostly continues bytes in the style of its training corpus.
-- **The agent routes hard reasoning to hosted models** through a free OpenAI-compatible route (`https://nitrogen-cloud.vercel.app/v1`). That route is shared and unstable (503 / 429 / upstream guardrail replies happen); the agent retries transient failures, and the eval below ran with `upstage/solar-mini-4-5-free`.
+- **The agent routes hard reasoning to hosted models** through a free OpenAI-compatible route (`https://nitrogen-cloud.vercel.app/v1` by default). Free routes are shared and unstable (503 / 429 / upstream guardrail replies happen); the agent retries transient failures and puts rate-limited models on cooldown. The measured agent eval below ran with `upstage/solar-mini-4-5-free` on the direct Kilo Gateway (`https://ai-gateway.kilo.ai/api/v1`) and no fallback.
 - **Authorized scope only.** The agent needs a scope file with `authorized: true` and explicit target paths. `run_command` is a guarded blocklist, not an OS sandbox.
 
 ## What is in this repo
@@ -30,34 +30,38 @@ Live: **https://vanta-security-gold.vercel.app**
 
 ### VANTA-S1 language model (`bench/results/lm.json`)
 
-Trained on GitHub Actions (run [50954498006](https://github.com/Developer-source-open/vanta/actions/runs/50954498006)), 4 threads, 1500 steps, 3,072,000 tokens seen, 560.4 s.
+Trained on GitHub Actions (run [51043732370](https://github.com/Developer-source-open/vanta/actions/runs/51043732370)), 4 threads, 1500 steps, 3,072,000 tokens seen, 3086.8 s (51.4 min).
 
 | Measure | Value |
 | --- | --- |
-| Parameters | 389,926 |
-| Held-out bits per byte, VANTA-S1 | **2.7939** |
+| Parameters | 2,170,566 (2,169,408 LM + 1,158 triage head) |
+| Shape | 6 layers, d_model 192, 6 heads, d_ff 512, max_ctx 256, byte-level |
+| Train loss / final loss | 1.6347 / 1.4396 |
+| Held-out bits per byte, VANTA-S1 | **2.4800** (2.479993) |
 | Add-1 unigram baseline (fit on train.txt, scored on val.txt) | 5.1818 |
 | Uniform baseline | 8.0 |
-| Validation bytes scored | 328,989 |
+| Validation bytes scored | 328,989 (trainer loop: 326,400) |
 
 ### Triage classification (`bench/results/triage.json`, 60 held-out items, live `/api/triage`)
 
+Rerun against the deployed 2.17M-parameter weights with `upstage/solar-mini-4-5-free` on `https://ai-gateway.kilo.ai/api/v1` (`--fallback upstage/solar-mini-4-5-free --delay-ms 1500`); the training run's confusion matrix agrees with this live rerun.
+
 | System | Accuracy | Macro-F1 |
 | --- | --- | --- |
-| VANTA-S1 own weights (live Vercel function) | **0.9500** | **0.9475** |
-| Routed model prompt (`upstage/solar-mini-4-5-free`) | 0.9833 | 0.9833 |
+| VANTA-S1 own weights (live Vercel function) | **0.8500** | **0.8510** |
+| Routed model prompt (`upstage/solar-mini-4-5-free`) | 1.0000 | 1.0000 |
 | Majority-class baseline (`safe`) | 0.1667 | 0.0476 |
 
-VANTA-S1 misses 3 of 10 `xss` items (2 predicted `safe`, 1 `path_traversal`). The 740-item training set is template-generated; the 60-item test set is hand-written and shares no text with train, but both cover the same six textbook patterns in short snippets. It measures surface pattern recognition, not security reasoning.
+VANTA-S1 gets 51 of 60 right. Per-class recall: `sqli` 1.00, `cmdi` 1.00, `safe` 0.90, `xss` 0.80, `insecure_deserialization` 0.80, `path_traversal` 0.60. It misses 4 of 10 `path_traversal` items (3 predicted `safe`, 1 `sqli`), 2 of 10 `xss` items (1 `cmdi`, 1 `safe`), 2 of 10 `insecure_deserialization` items (both `safe`), and 1 of 10 `safe` items (predicted `insecure_deserialization`). The 740-item training set is template-generated; the 60-item test set is hand-written and shares no text with train, but both cover the same six textbook patterns in short snippets. It measures surface pattern recognition, not security reasoning.
 
 ### Agent harness (`bench/results/agent.json`, 8 small tasks, same routed model both modes)
 
 | Harness | Passed | Pass rate | Coding | Review |
 | --- | --- | --- | --- | --- |
-| Baseline single prompt, no tools | 7/8 | 0.875 | 3/4 | 4/4 |
-| VANTA agent (scope guard, tools, skill) | 4/8 | 0.5 | 2/4 | 2/4 |
+| Baseline single prompt, no tools | 8/8 | 1.000 | 4/4 | 4/4 |
+| VANTA agent (scope guard, tools, skill) | 8/8 | 1.000 | 4/4 | 4/4 |
 
-The agent **trails** the single-prompt baseline on this suite. Failure details: two review tasks ended with an upstream 429 ("Kilo Gateway: sign up for free") after retries, one coding task had passing tests but never returned a final answer (exit 1), and one coding task left a failing test. This is a small self-written suite and not comparable to SWE-bench, Cybench, Sec-ACE or CyberBench.
+The agent **ties** the single-prompt baseline at 8/8 on the corrected suite; no win over the baseline is claimed. Both modes used `upstage/solar-mini-4-5-free` through the direct Kilo Gateway endpoint (`https://ai-gateway.kilo.ai/api/v1`) with `--fallback none`. An earlier run reported a 7/8 baseline because of a wrong hidden test in `coding-02-parse-duration`: it asserted `parse_duration("1m30m") == Some(5400)`, but `task.md` says unit groups are summed, so 1m + 30m = 31m = 1860 seconds. Both baseline and agent already returned 1860; the fixed expectation is `Some(1860)`. This is a small self-written suite and not comparable to SWE-bench, Cybench, Sec-ACE or CyberBench.
 
 ### Published context for released models
 
@@ -116,7 +120,7 @@ Tools: `vanta_triage_code`, `vanta_generate`, `vanta_scope_check`, `vanta_inspec
 - File tools resolve symlinks and confine paths to scope targets; writes require `allow_write`; `<workspace>/.vanta` is never writable through tools.
 - The shell guard blocks destructive/network patterns after stripping wrappers (`env`, `command`, `exec`, `nohup`, `time`, `nice`, `timeout`), recursing into `sh`/`bash`/`zsh`/`dash -c`, and blocks `find -delete/-exec` and `.vanta` writes. Inline interpreter code (`python -c`, `node -e`) is not fully restricted by the blocklist. It is not an OS sandbox: run untrusted code in a container/VM.
 - Every tool call appends to `<workspace>/.vanta/audit.log`.
-- VANTA-S1 generation is near-random prose/byte continuation; do not treat it as advice. Triage output is a 6-class text classifier, not proof of a vulnerability.
+- VANTA-S1 is small (2,170,566 parameters, CPU-trained) and cannot compete with frontier models. Generation is near-random prose/byte continuation; do not treat it as advice. Triage output is a 6-class text classifier, not proof of a vulnerability.
 - The free reasoning route can refuse, rate-limit or return errors; refusals/errors count as failures in the benchmarks.
 - No tool here targets unauthorized systems. No exploit is run against a live target.
 
