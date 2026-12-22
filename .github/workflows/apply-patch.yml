@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - "patch/**"
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -16,7 +17,8 @@ jobs:
       - name: Apply patch
         run: |
           set -euo pipefail
-          cat patch/fix-*.b64 | base64 -d | gunzip > /tmp/fix.patch
+          test -d patch
+          cat patch/fix-*.b64 | gunzip > /tmp/fix.patch
           git apply --index --whitespace=nowarn /tmp/fix.patch
           git rm -r --quiet patch
           git config user.name "vanta-eval-bot"
