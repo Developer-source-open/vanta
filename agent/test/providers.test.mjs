@@ -49,6 +49,7 @@ test("getConfig reads defaults and env overrides", () => {
     VANTA_API_URL: "https://vanta.example/",
     VANTA_TIMEOUT_MS: "1234",
     VANTA_MAX_TOKENS: "777",
+    VANTA_TEMPERATURE: "0",
     VANTA_REQUEST_DELAY_MS: "1500",
   });
   assert.equal(custom.baseUrl, "https://route.example/v1");
@@ -60,6 +61,8 @@ test("getConfig reads defaults and env overrides", () => {
   assert.equal(custom.apiUrl, "https://vanta.example");
   assert.equal(custom.timeoutMs, 1234);
   assert.equal(custom.maxTokens, 777);
+  assert.equal(custom.temperature, 0);
+  assert.equal(defaults.temperature, 0.2);
   assert.equal(custom.requestDelayMs, 1500);
   assert.equal(defaults.requestDelayMs, 0);
 });

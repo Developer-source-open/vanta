@@ -22,6 +22,7 @@ export function getConfig(env = process.env) {
   const timeout = Number(env.VANTA_TIMEOUT_MS);
   const maxTokens = Number(env.VANTA_MAX_TOKENS);
   const requestDelay = Number(env.VANTA_REQUEST_DELAY_MS);
+  const temperature = Number(env.VANTA_TEMPERATURE);
   return {
     baseUrl: trimUrl(env.VANTA_BASE_URL) || DEFAULT_BASE_URL,
     model: (env.VANTA_MODEL || "").trim() || DEFAULT_MODEL,
@@ -35,6 +36,7 @@ export function getConfig(env = process.env) {
     timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : 90000,
     requestDelayMs: Number.isFinite(requestDelay) && requestDelay > 0 ? requestDelay : 0,
     maxTokens: Number.isFinite(maxTokens) && maxTokens > 0 ? maxTokens : 2048,
+    temperature: Number.isFinite(temperature) && temperature >= 0 ? temperature : 0.2,
   };
 }
 
@@ -200,6 +202,7 @@ export function createProvider(
             model: candidate,
             messages,
             maxTokens: config.maxTokens,
+            temperature: config.temperature,
             timeoutMs: config.timeoutMs,
             fetchImpl,
             sleep,

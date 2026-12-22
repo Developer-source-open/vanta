@@ -181,6 +181,30 @@ test("transient provider errors are retried within the step", async (t) => {
   assert.equal(result.steps, 1);
 });
 
+test("a repeated identical tool call is not executed twice and triggers finalization", async (t) => {
+  const { ws, scope } = makeWorkspace(t);
+  const readApp = JSON.stringify({ thought: "read", action: { tool: "read_file", args: { path: "app.py" } } });
+  const provider = scripted([readApp, readApp, finalReply("Done after duplicate warning.")]);
+  const tools = createTools({ scope });
+  const result = await runAgent({
+    mode: "review",
+    task: "Review app.py",
+    workspace: scope.workspace,
+    scope,
+    provider,
+    tools,
+    allowedTools: READ_ONLY_TOOLS,
+    maxSteps: 5,
+  });
+  assert.equal(result.status, "completed");
+  assert.equal(result.final, "Done after duplicate warning.");
+  assert.equal(result.steps_detail[1].duplicate, true);
+  assert.match(result.steps_detail[1].reflection, /duplicate call/);
+  assert.match(provider.calls[2].at(-1).content, /duplicate call/);
+  const audit = fs.readFileSync(path.join(ws, ".vanta", "audit.log"), "utf8");
+  assert.equal((audit.match(/"tool":"read_file","allowed":true/g) || []).length, 1);
+});
+
 test("max steps stops a looping agent", async (t) => {
   const { scope } = makeWorkspace(t);
   const provider = scripted([JSON.stringify({ thought: "loop", action: { tool: "list_files", args: {} } })]);

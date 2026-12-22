@@ -10,7 +10,7 @@ import {
   getRemote,
   ProviderError,
 } from "./providers.mjs";
-import { createTools, READ_ONLY_TOOLS, ALL_TOOLS } from "./tools.mjs";
+import { createTools, READ_ONLY_TOOLS, REVIEW_TOOLS, ALL_TOOLS } from "./tools.mjs";
 import { runAgent, loadSkillBodies, skillsDirFromEnv } from "./agent.mjs";
 import { UsageError } from "./util.mjs";
 
@@ -204,8 +204,8 @@ async function dispatch({ command, args, flags, env, cwd, out, err, fetchImpl })
         out,
         err,
         skillNames: ["authorized-security-review"],
-        allowedTools: READ_ONLY_TOOLS,
-        maxSteps: clampSteps(flags["max-steps"], 10),
+        allowedTools: REVIEW_TOOLS,
+        maxSteps: clampSteps(flags["max-steps"], 6),
       });
     }
 

@@ -11,6 +11,7 @@ const SKIP_DIRS = new Set([
 ]);
 
 export const READ_ONLY_TOOLS = ["list_files", "read_file", "search", "inspect_binary", "triage_code"];
+export const REVIEW_TOOLS = ["list_files", "read_file", "search"];
 export const ALL_TOOLS = ["list_files", "read_file", "write_file", "run_command", "search", "inspect_binary", "triage_code"];
 
 export const TOOL_HELP = {

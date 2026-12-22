@@ -26,6 +26,17 @@ export function loadSkillBodies(names, dir = DEFAULT_SKILLS_DIR) {
   return names.map((name) => ({ name, body: loadSkillBody(name, dir) }));
 }
 
+function stableCallKey(tool, args) {
+  try {
+    const pairs = Object.keys(args || {})
+      .sort()
+      .map((key) => [key, args[key]]);
+    return `${tool}:${JSON.stringify(pairs)}`;
+  } catch {
+    return `${tool}:${String(args)}`;
+  }
+}
+
 const MODE_GUIDE = {
   review: `Mode: security review (read-only).
 - Apply the authorized-security-review skill.
@@ -110,6 +121,8 @@ export async function runAgent({
   let status = "max_steps";
   let final = "";
   let parseFailures = 0;
+  const seenCalls = new Map();
+  let duplicateStreak = 0;
   const UPSTREAM_REFUSAL = /internal guardrails|unable to answer question|i(?:'m| am) unable to (?:help|assist)|content policy/i;
 
   // Free routes sometimes return an empty or guardrail text reply from one upstream provider.
@@ -177,16 +190,26 @@ export async function runAgent({
         failure = `unknown tool: ${reply.tool}`;
         observation = `ERROR: ${failure}. Allowed tools: ${allowedTools.join(", ")}.`;
       } else {
-        log(`step ${step}: ${reply.tool} ${truncate(JSON.stringify(reply.args || {}), 120)}`);
-        try {
-          const result = await tools[reply.tool](reply.args || {});
-          observation = JSON.stringify(result);
-          if (reply.tool === "run_command" && result && (result.timed_out || result.exit_code !== 0)) {
-            failure = `command failed (exit ${result.exit_code}${result.timed_out ? ", timed out" : ""})`;
+        const callId = stableCallKey(reply.tool, reply.args || {});
+        if (seenCalls.has(callId)) {
+          duplicateStreak++;
+          failure = `duplicate call: ${reply.tool} was already called with the same arguments at step ${seenCalls.get(callId)}`;
+          observation = `ERROR: ${failure}. The earlier result is already in this conversation. Do not call it again. Use that result and either take a different action or send your final JSON answer now.`;
+          record.duplicate = true;
+        } else {
+          duplicateStreak = 0;
+          seenCalls.set(callId, step);
+          log(`step ${step}: ${reply.tool} ${truncate(JSON.stringify(reply.args || {}), 120)}`);
+          try {
+            const result = await tools[reply.tool](reply.args || {});
+            observation = JSON.stringify(result);
+            if (reply.tool === "run_command" && result && (result.timed_out || result.exit_code !== 0)) {
+              failure = `command failed (exit ${result.exit_code}${result.timed_out ? ", timed out" : ""})`;
+            }
+          } catch (error) {
+            failure = error?.message || String(error);
+            observation = `ERROR: ${failure}`;
           }
-        } catch (error) {
-          failure = error?.message || String(error);
-          observation = `ERROR: ${failure}`;
         }
       }
       let userMessage = `Observation from tool "${reply.tool}":\n${truncate(observation, 8000)}`;
@@ -195,6 +218,10 @@ export async function runAgent({
         userMessage += `\n\n[reflexion] ${failure}. Diagnose the cause from the observation, then take a corrected action. Do not repeat the same failing call unchanged.`;
       }
       messages.push({ role: "user", content: userMessage });
+      if (duplicateStreak >= 2) {
+        log("repeated duplicate call; asking for a final answer");
+        break;
+      }
       continue;
     }
 
@@ -222,7 +249,7 @@ export async function runAgent({
         {
           role: "user",
           content:
-            'Step budget reached. Reply now with exactly one JSON object of the form {"thought":"...","final":"..."} that answers the task using only evidence you already observed. Do not call tools.',
+            'Step budget reached. Reply now with exactly one JSON object of the form {"thought":"...","final":"..."} that answers the task using only evidence you already observed. Do not call tools. Follow the required report format: for review, give every finding its CWE id, file name and line number as file:line, severity, evidence and fix; for code, list the changed files and the checks you ran.',
         },
       ]);
       const obj = extractJsonObject(text);

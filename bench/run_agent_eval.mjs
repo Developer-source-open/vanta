@@ -233,6 +233,33 @@ async function baselineReview(task, workRoot) {
   }
 }
 
+async function readTranscript(ws) {
+  try {
+    const dir = path.join(ws, ".vanta", "runs");
+    const files = (await readdir(dir)).filter((f) => f.endsWith(".json")).sort();
+    if (!files.length) return null;
+    const t = JSON.parse(await readFile(path.join(dir, files[files.length - 1]), "utf8"));
+    return {
+      status: t.status,
+      final_excerpt: String(t.final || "").slice(0, 2000),
+      steps: (t.steps || []).map((s) => ({
+        step: s.step,
+        model: s.model || null,
+        reply: s.reply,
+        tool: s.tool || null,
+        thought: String(s.thought || "").slice(0, 300),
+        raw: String(s.raw || "").slice(0, 1200),
+        reflection: s.reflection || undefined,
+        error: s.error || undefined,
+        duplicate: s.duplicate || undefined,
+        finalization: s.finalization || undefined,
+      })),
+    };
+  } catch {
+    return null;
+  }
+}
+
 function agentEnv(task) {
   return {
     VANTA_TASK: task.taskText,
@@ -267,6 +294,7 @@ async function agentCoding(task, workRoot) {
     });
     const grade = await gradeRustWorkspace(ws, task.hiddenPath);
     const pass = grade.pass && run.code === 0;
+    const transcript = await readTranscript(ws);
     return {
       ...base,
       pass,
@@ -276,6 +304,7 @@ async function agentCoding(task, workRoot) {
       timed_out: Boolean(run.killed),
       grade_stage: grade.stage,
       agent_output_excerpt: `${run.stdout || ""}\n${run.stderr || ""}`.slice(-1500),
+      agent_transcript: transcript,
       test_output: grade.pass ? "" : `${grade.stdout || ""}\n${grade.stderr || ""}`.slice(-1500),
     };
   } catch (e) {
@@ -301,6 +330,7 @@ async function agentReview(task, workRoot) {
     const output = `${run.stdout || ""}\n${run.stderr || ""}`;
     const grade = gradeReviewOutput(output, task.expected);
     const pass = grade.pass && run.code === 0;
+    const transcript = await readTranscript(ws);
     return {
       ...base,
       pass,
@@ -310,6 +340,7 @@ async function agentReview(task, workRoot) {
       timed_out: Boolean(run.killed),
       review_grade: grade,
       agent_output_excerpt: output.slice(-1500),
+      agent_transcript: transcript,
     };
   } catch (e) {
     return { ...base, pass: false, detail: `error: ${String(e.message || e).slice(0, 500)}`, duration_ms: Date.now() - t0 };
