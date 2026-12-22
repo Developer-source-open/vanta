@@ -228,7 +228,12 @@ function benchBlocks(bench) {
       const mode = r.kind === "agent" ? "VANTA harness + tools" : "Single prompt, no tools";
       return [r.entry || r.id || "—", pct(rate) || "—", tasks, mode];
     });
-    blocks.push({ title: "Model comparison on the VANTA 13-task suite", columns: ["Entry", "Pass rate", "Passed", "Mode"], rows, numeric: [1, 2] });
+    const unranked = Array.isArray(cmp.unranked) ? cmp.unranked : [];
+    const notes = Array.isArray(cmp.notes) ? cmp.notes : [];
+    const unrankedText = unranked.length ? `Unranked (no usable score): ${unranked.map((u) => `${u.id} (${u.status})`).join(", ")}. ` : "";
+    const keyNote = notes.find((t) => typeof t === "string" && /Frontier-lab/i.test(t)) || "";
+    const note = unrankedText || keyNote ? `${unrankedText}${keyNote}`.trim() : null;
+    blocks.push({ title: "Model comparison on the VANTA 13-task suite", columns: ["Entry", "Pass rate", "Passed", "Mode"], rows, numeric: [1, 2], note });
   }
   return blocks;
 }
@@ -241,7 +246,10 @@ function renderResults(bench) {
     host.append(el("p", "empty", bench && bench.pending ? "Measured results are not loaded yet." : "No measured results loaded yet."));
     return;
   }
-  for (const block of blocks) host.append(tableBlock(block.title, block.columns, block.rows, block.numeric));
+  for (const block of blocks) {
+    host.append(tableBlock(block.title, block.columns, block.rows, block.numeric));
+    if (block.note) host.append(el("p", "note", block.note));
+  }
   if (bench && typeof bench.updated === "string") host.append(el("p", "note", `Results file updated ${bench.updated}`));
 }
 

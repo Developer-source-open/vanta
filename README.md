@@ -77,8 +77,11 @@ GitHub Actions runs [51154739170](https://github.com/Developer-source-open/vanta
 | Rank | Entry | Passed | Coding | Review | RE | Data |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | VANTA Agent (harness + tools, `upstage/solar-mini-4-5-free`) | **13/13** | 5/5 | 4/4 | 2/2 | 2/2 |
-| 2 | `stealth/glyph-cluster` (no tools; partial: 3 task errors) | 9/13 | 5/5 | 4/4 | 0/2 | 0/2 |
-| 3 | `reflection/beam-contributor` (no tools; partial: 2 task errors) | 8/13 | 4/5 | 4/4 | 0/2 | 0/2 |
+| 2 | `stealth/glyph-cluster` (no tools, single prompt; partial: 3 task errors) | 9/13 | 5/5 | 4/4 | 0/2 | 0/2 |
+| 3 | `upstage/solar-mini-4-5-free` (no tools, single prompt; same model as VANTA Agent) | 8/13 | 4/5 | 4/4 | 0/2 | 0/2 |
+| 4 | `reflection/beam-contributor` (no tools, single prompt; partial: 2 task errors) | 8/13 | 4/5 | 4/4 | 0/2 | 0/2 |
+
+The same model without the VANTA harness scores 8/13 (rank 3), so the harness adds 5 tasks on this suite. Rows with the same score rank clean runs ahead of partial runs.
 
 `nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free` and `nvidia/nemotron-3.5-lightning:free` timed out on the free routes, and `recursive/flint-v1.1:free` requires a sign-up; they are listed as unranked. Frontier-lab flagships (Claude, GPT, Gemini) need a paid API key (the gateway returns HTTP 401 `PAID_MODEL_AUTH_REQUIRED` for anonymous callers), so they are not tested. Add the repository secret `FRONTIER_API_KEY` and dispatch `eval-compare.yml` with a provider base URL and model ids to add rows. This compares strong single-prompt models with the tool-using VANTA Agent; it is not a frontier-lab comparison, and it does not show that VANTA is #1 against frontier labs.
 

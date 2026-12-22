@@ -138,6 +138,45 @@ test("buildCompare replaces a row with the same model key and keeps different ba
   assert.equal(compare.reference_agent, null);
 });
 
+test("buildCompare adds the shipped same-model baseline and ranks clean runs ahead of partial ties", () => {
+  const refFull = {
+    ...AGENT_REF,
+    summary: {
+      ...AGENT_REF.summary,
+      baseline: {
+        n: 13,
+        passed: 8,
+        pass_rate: 0.6154,
+        by_kind: {
+          coding: { n: 5, passed: 4, pass_rate: 0.8 },
+          review: { n: 4, passed: 4, pass_rate: 1 },
+          re: { n: 2, passed: 0, pass_rate: 0 },
+          data: { n: 2, passed: 0, pass_rate: 0 },
+        },
+      },
+    },
+  };
+  const partial = entryFromEvalResult({
+    id: "reflection/beam-contributor",
+    baseUrl: "https://gw/v1",
+    result: fakeEvalResult({ coding: 4, review: 4, errorTasks: ["re-1", "re-2"] }),
+  });
+  assert.equal(partial.status, "partial");
+  const compare = buildCompare({ runs: [partial], agentRef: refFull, updated: "2026-12-22" });
+  assert.deepEqual(
+    compare.leaderboard.map((r) => [r.rank, r.kind, r.passed, r.errors ?? 0]),
+    [
+      [1, "agent", 13, 0],
+      [2, "baseline", 8, 0],
+      [3, "baseline", 8, 2],
+    ],
+  );
+  assert.equal(compare.leaderboard[1].entry, "upstage/solar-mini-4-5-free (no tools, single prompt; same model as VANTA Agent)");
+  const md = renderMarkdown(compare);
+  assert.match(md, /\| 2 \| upstage\/solar-mini-4-5-free \(no tools, single prompt; same model as VANTA Agent\) \| 8\/13 \| 61\.5% \| 4\/5 \| 4\/4 \| 0\/2 \| 0\/2 \|/);
+  assert.match(md, /\| 3 \| reflection\/beam-contributor \(no tools, single prompt, partial: 2 task errors\) \| 8\/13 \|/);
+});
+
 test("renderMarkdown prints the ranked table and unranked notes", () => {
   const ok = entryFromEvalResult({ id: "big/model", baseUrl: "https://gw/v1", result: fakeEvalResult({ coding: 5, review: 4 }) });
   const failed = { key: modelKey("paid/frontier", "https://paid/v1"), id: "paid/frontier", base_url: "https://paid/v1", status: "error", n: 13, passed: 0, pass_rate: 0, error: "HTTP 401 PAID_MODEL_AUTH_REQUIRED" };

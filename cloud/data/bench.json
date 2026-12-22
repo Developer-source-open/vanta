@@ -140,7 +140,7 @@
   },
   "compare": {
     "updated": "2026-12-22",
-    "protocol": "Other entries: one model call, no tools, same tasks and prompts as the shipped baseline (bench/run_agent_eval.mjs --mode baseline). VANTA Agent entry: shipped harness result from bench/results/agent.json on the same suite.",
+    "protocol": "Other entries: one model call, no tools, same tasks and prompts as the shipped baseline (bench/run_agent_eval.mjs --mode baseline). VANTA Agent and same-model baseline entries: shipped result from bench/results/agent.json on the same suite.",
     "leaderboard": [
       {
         "rank": 1,
@@ -206,6 +206,37 @@
       },
       {
         "rank": 3,
+        "entry": "upstage/solar-mini-4-5-free (no tools, single prompt; same model as VANTA Agent)",
+        "kind": "baseline",
+        "model": "upstage/solar-mini-4-5-free",
+        "passed": 8,
+        "n": 13,
+        "pass_rate": 0.6154,
+        "by_kind": {
+          "coding": {
+            "n": 5,
+            "passed": 4,
+            "pass_rate": 0.8
+          },
+          "review": {
+            "n": 4,
+            "passed": 4,
+            "pass_rate": 1
+          },
+          "re": {
+            "n": 2,
+            "passed": 0,
+            "pass_rate": 0
+          },
+          "data": {
+            "n": 2,
+            "passed": 0,
+            "pass_rate": 0
+          }
+        }
+      },
+      {
+        "rank": 4,
         "entry": "reflection/beam-contributor (no tools, single prompt, partial: 2 task errors)",
         "kind": "baseline",
         "model": "reflection/beam-contributor",
@@ -260,7 +291,7 @@
     ],
     "notes": [
       "Models with status ok or partial are ranked; partial rows show how many tasks errored and count those tasks as not passed. rate_limited, timeout and error rows (no usable score) stay in models and are listed as unranked.",
-      "Other entries use no tools. The VANTA Agent entry has a tool loop in coding mode and read-only tools in review and investigate modes, so this compares the shipped agent with strong single-prompt models, not with frontier-lab agent products.",
+      "Other entries use no tools. The VANTA Agent entry has a tool loop in coding mode and read-only tools in review and investigate modes, so this compares the shipped agent with strong single-prompt models, not with frontier-lab agent products. Rows with the same score rank clean runs (no task errors) ahead of partial runs.",
       "Frontier-lab flagship models need a paid API key: set the repository secret FRONTIER_API_KEY and dispatch .github/workflows/eval-compare.yml with the provider base URL and model ids to add rows."
     ]
   },

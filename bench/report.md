@@ -51,13 +51,16 @@ The VANTA Agent ranks #1 overall on this self-written suite and passes every RE 
 
 ### 4. Model comparison on the same 13-task suite (no-tools baseline for other models)
 
-Source: `bench/results/compare.json`, GitHub Actions runs 51154739170 and [51166986342](https://github.com/Developer-source-open/vanta/actions/runs/51166986342) (workflow `eval-compare.yml`; direct Kilo Gateway, `--fallback none`). Other entries get one model call with no tools, using the same baseline prompts as section 3. The VANTA Agent row is the shipped run 51149090679 from `bench/results/agent.json`.
+Source: `bench/results/compare.json`, GitHub Actions runs 51154739170 and [51166986342](https://github.com/Developer-source-open/vanta/actions/runs/51166986342) (workflow `eval-compare.yml`; direct Kilo Gateway, `--fallback none`). Other entries get one model call with no tools, using the same baseline prompts as section 3. The VANTA Agent row is the shipped run 51149090679 from `bench/results/agent.json`, and the same-model no-tools baseline row (8/13) comes from the same file. Rows with the same score rank clean runs ahead of partial runs.
 
 | Rank | Entry | Passed | Pass rate | Coding | Review | RE | Data |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | VANTA Agent (harness + tools, `upstage/solar-mini-4-5-free`) | **13/13** | 100% | 5/5 | 4/4 | 2/2 | 2/2 |
-| 2 | `stealth/glyph-cluster` (no tools; partial: 3 task errors) | 9/13 | 69.2% | 5/5 | 4/4 | 0/2 | 0/2 |
-| 3 | `reflection/beam-contributor` (no tools; partial: 2 task errors) | 8/13 | 61.5% | 4/5 | 4/4 | 0/2 | 0/2 |
+| 2 | `stealth/glyph-cluster` (no tools, single prompt; partial: 3 task errors) | 9/13 | 69.2% | 5/5 | 4/4 | 0/2 | 0/2 |
+| 3 | `upstage/solar-mini-4-5-free` (no tools, single prompt; same model as VANTA Agent) | 8/13 | 61.5% | 4/5 | 4/4 | 0/2 | 0/2 |
+| 4 | `reflection/beam-contributor` (no tools, single prompt; partial: 2 task errors) | 8/13 | 61.5% | 4/5 | 4/4 | 0/2 | 0/2 |
+
+The same model without the VANTA harness scores 8/13, so the harness adds 5 tasks on this suite.
 
 Not ranked (no usable score): `nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free` and `nvidia/nemotron-3.5-lightning:free` hit the per-model time limit on the free routes (long reasoning, empty `finish_reason=length` replies); `recursive/flint-v1.1:free` answered with a sign-up wall. The free routes also returned "could not complete" errors on 2-3 tasks for the two ranked models, so those rows are marked partial and their error tasks count as not passed. Free routes may retain prompts; the suite uses only public synthetic fixtures.
 

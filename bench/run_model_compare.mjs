@@ -41,6 +41,11 @@ export function modelKey(id, baseUrl) {
   return `${id}@${String(baseUrl || "").trim().replace(/\/+$/, "")}`;
 }
 
+/** Only rows with a usable score (ok or partial) are ranked. */
+export function isRankedModel(m) {
+  return Boolean(m) && (m.status === "ok" || m.status === "partial");
+}
+
 /** Turn one run_agent_eval.mjs baseline result into a comparison model row. */
 export function entryFromEvalResult({ id, baseUrl, result }) {
   const tasks = (result?.tasks || []).map((t) => {
@@ -96,19 +101,34 @@ export function buildCompare({ existing = null, runs = [], agentRef = null, upda
   );
   const ranked = [];
   const ref = agentRef?.summary?.agent;
+  const agentModel = agentRef?.config?.model || null;
   if (ref && typeof ref.passed === "number" && typeof ref.n === "number" && ref.n > 0) {
     ranked.push({
-      entry: `VANTA Agent (harness + tools, ${agentRef?.config?.model || "routed model"})`,
+      entry: `VANTA Agent (harness + tools, ${agentModel || "routed model"})`,
       kind: "agent",
-      model: agentRef?.config?.model || null,
+      model: agentModel,
       passed: ref.passed,
       n: ref.n,
       pass_rate: ref.pass_rate ?? round4(ref.passed / ref.n),
       by_kind: ref.by_kind || {},
     });
   }
+  const base = agentRef?.summary?.baseline;
+  if (base && typeof base.passed === "number" && typeof base.n === "number" && base.n > 0) {
+    ranked.push({
+      entry: `${agentModel || "routed model"} (no tools, single prompt; same model as VANTA Agent)`,
+      kind: "baseline",
+      status: "ok",
+      errors: 0,
+      model: agentModel,
+      passed: base.passed,
+      n: base.n,
+      pass_rate: base.pass_rate ?? round4(base.passed / base.n),
+      by_kind: base.by_kind || {},
+    });
+  }
   for (const m of models) {
-    if (m.status !== "ok" && m.status !== "partial") continue;
+    if (!isRankedModel(m)) continue;
     const responded = Array.isArray(m.responded_models) && m.responded_models.length ? m.responded_models.join(", ") : m.id;
     const partialNote = m.status === "partial" ? `, partial: ${m.errors} task errors` : "";
     ranked.push({
@@ -127,6 +147,7 @@ export function buildCompare({ existing = null, runs = [], agentRef = null, upda
     (a, b) =>
       b.passed - a.passed ||
       (b.pass_rate ?? 0) - (a.pass_rate ?? 0) ||
+      (a.errors ?? 0) - (b.errors ?? 0) ||
       (a.kind === b.kind ? 0 : a.kind === "agent" ? -1 : 1) ||
       a.entry.localeCompare(b.entry),
   );
@@ -137,7 +158,7 @@ export function buildCompare({ existing = null, runs = [], agentRef = null, upda
     updated,
     suite: { n: suiteN, areas: KINDS },
     protocol:
-      "Other entries: one model call, no tools, same tasks and prompts as the shipped baseline (bench/run_agent_eval.mjs --mode baseline). VANTA Agent entry: shipped harness result from bench/results/agent.json on the same suite.",
+      "Other entries: one model call, no tools, same tasks and prompts as the shipped baseline (bench/run_agent_eval.mjs --mode baseline). VANTA Agent and same-model baseline entries: shipped result from bench/results/agent.json on the same suite.",
     reference_agent: ref
       ? {
           model: agentRef?.config?.model || null,
@@ -152,7 +173,7 @@ export function buildCompare({ existing = null, runs = [], agentRef = null, upda
     leaderboard,
     notes: [
       "Models with status ok or partial are ranked; partial rows show how many tasks errored and count those tasks as not passed. rate_limited, timeout and error rows (no usable score) stay in models and are listed as unranked.",
-      "Other entries use no tools. The VANTA Agent entry has a tool loop in coding mode and read-only tools in review and investigate modes, so this compares the shipped agent with strong single-prompt models, not with frontier-lab agent products.",
+      "Other entries use no tools. The VANTA Agent entry has a tool loop in coding mode and read-only tools in review and investigate modes, so this compares the shipped agent with strong single-prompt models, not with frontier-lab agent products. Rows with the same score rank clean runs (no task errors) ahead of partial runs.",
       "Frontier-lab flagship models need a paid API key: set the repository secret FRONTIER_API_KEY and dispatch .github/workflows/eval-compare.yml with the provider base URL and model ids to add rows.",
     ],
   };
@@ -180,7 +201,7 @@ export function renderMarkdown(compare) {
       `| ${r.rank} | ${r.entry} | ${r.passed}/${r.n} | ${pctText(r.pass_rate)} | ${kindCell(r, "coding")} | ${kindCell(r, "review")} | ${kindCell(r, "re")} | ${kindCell(r, "data")} |`,
     );
   }
-  const unranked = (compare?.models || []).filter((m) => m.status !== "ok" && m.status !== "partial");
+  const unranked = (compare?.models || []).filter((m) => !isRankedModel(m));
   if (unranked.length) {
     lines.push("", "Unranked (not counted as a score):");
     for (const m of unranked) {

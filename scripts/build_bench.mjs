@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isRankedModel } from "../bench/run_model_compare.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -131,7 +132,7 @@ const bench = {
             : [],
           unranked: Array.isArray(compare.models)
             ? compare.models
-                .filter((m) => m.status !== "ok" && m.status !== "partial")
+                .filter((m) => !isRankedModel(m))
                 .map((m) => ({ id: m.id, base_url: m.base_url, status: m.status }))
             : [],
           notes: Array.isArray(compare.notes) ? compare.notes : []
