@@ -1,18 +1,18 @@
-[agent-eval] baseline 1/8 coding-01-slugify pass=false (55626ms) error: all models failed: upstage/solar-mini-4-5-free: Kilo Gateway: Sign up for free to continue and explore 500 other models. Takes 2 minutes, no credit card required. Or come back later. (PROMOTION_MODEL_LIMIT_REACHED) | upstage/solar-mini-4-5-free: Kilo Gateway: Sign up for free to continue and explore 500 other models. Takes 2 minutes, no credit card required. Or come back later. (PROMOTION_MODEL_LIMIT_REACHED) | upstage/solar-mini-4-5-free: Kilo Gateway: Sign up for free to continue and explore 5
-[agent-eval] baseline 2/8 coding-02-parse-duration pass=false (18631ms) rustc --test failed
-[agent-eval] baseline 3/8 coding-03-header-value pass=false (45899ms) rustc --test failed
-[agent-eval] baseline 4/8 coding-04-normalize-rel-path pass=false (48068ms) rustc --test failed
-[agent-eval] baseline 5/8 review-01-py-sqli-cmdi pass=true (13699ms) 2/2 seeded findings matched
-[agent-eval] baseline 6/8 review-02-js-traversal-xss pass=true (14046ms) 2/2 seeded findings matched
-[agent-eval] baseline 7/8 review-03-rust-cmd-secret pass=true (12994ms) 2/2 seeded findings matched
-[agent-eval] baseline 8/8 review-04-py-deser-ssrf pass=true (14214ms) 2/2 seeded findings matched
-[agent-eval] agent 1/8 coding-01-slugify pass=false (43100ms) rustc --test failed (agent exit 1)
-[agent-eval] agent 2/8 coding-02-parse-duration pass=false (23253ms) rustc --test failed (agent exit 1)
-[agent-eval] agent 3/8 coding-03-header-value pass=false (18945ms) rustc --test failed (agent exit 1)
-[agent-eval] agent 4/8 coding-04-normalize-rel-path pass=false (7730ms) tests failed (exit 101) (agent exit 1)
-[agent-eval] agent 5/8 review-01-py-sqli-cmdi pass=false (15068ms) 0/2 findings matched (agent exit 1)
-[agent-eval] agent 6/8 review-02-js-traversal-xss pass=false (17841ms) 0/2 findings matched (agent exit 0)
-[agent-eval] agent 7/8 review-03-rust-cmd-secret pass=false (29109ms) 0/2 findings matched (agent exit 1)
-[agent-eval] agent 8/8 review-04-py-deser-ssrf pass=false (26746ms) 0/2 findings matched (agent exit 1)
+[agent-eval] baseline 1/8 coding-01-slugify pass=true (1391ms) all tests passed
+[agent-eval] baseline 2/8 coding-02-parse-duration pass=false (1628ms) tests failed (exit 101)
+[agent-eval] baseline 3/8 coding-03-header-value pass=true (1219ms) all tests passed
+[agent-eval] baseline 4/8 coding-04-normalize-rel-path pass=true (1789ms) all tests passed
+[agent-eval] baseline 5/8 review-01-py-sqli-cmdi pass=true (1066ms) 2/2 seeded findings matched
+[agent-eval] baseline 6/8 review-02-js-traversal-xss pass=true (1194ms) 2/2 seeded findings matched
+[agent-eval] baseline 7/8 review-03-rust-cmd-secret pass=true (1895ms) 2/2 seeded findings matched
+[agent-eval] baseline 8/8 review-04-py-deser-ssrf pass=true (827ms) 2/2 seeded findings matched
+[agent-eval] agent 1/8 coding-01-slugify pass=true (21168ms) agent exit 0 and all tests passed
+[agent-eval] agent 2/8 coding-02-parse-duration pass=false (30063ms) tests failed (exit 101) (agent exit 1)
+[agent-eval] agent 3/8 coding-03-header-value pass=true (22410ms) agent exit 0 and all tests passed
+[agent-eval] agent 4/8 coding-04-normalize-rel-path pass=false (41286ms) tests failed (exit 101) (agent exit 0)
+[agent-eval] agent 5/8 review-01-py-sqli-cmdi pass=false (10039ms) 0/2 findings matched (agent exit 1)
+[agent-eval] agent 6/8 review-02-js-traversal-xss pass=false (17347ms) 0/2 findings matched (agent exit 1)
+[agent-eval] agent 7/8 review-03-rust-cmd-secret pass=false (50112ms) 0/2 findings matched (agent exit 0)
+[agent-eval] agent 8/8 review-04-py-deser-ssrf pass=false (5426ms) 0/2 findings matched (agent exit 0)
 [agent-eval] wrote /home/runner/work/vanta/vanta/bench/results/agent.json
-{"baseline":{"n":8,"passed":4,"pass_rate":0.5,"by_kind":{"coding":{"n":4,"passed":0,"pass_rate":0},"review":{"n":4,"passed":4,"pass_rate":1}}},"agent":{"n":8,"passed":0,"pass_rate":0,"by_kind":{"coding":{"n":4,"passed":0,"pass_rate":0},"review":{"n":4,"passed":0,"pass_rate":0}}}}
+{"baseline":{"n":8,"passed":7,"pass_rate":0.875,"by_kind":{"coding":{"n":4,"passed":3,"pass_rate":0.75},"review":{"n":4,"passed":4,"pass_rate":1}}},"agent":{"n":8,"passed":2,"pass_rate":0.25,"by_kind":{"coding":{"n":4,"passed":2,"pass_rate":0.5},"review":{"n":4,"passed":0,"pass_rate":0}}}}
