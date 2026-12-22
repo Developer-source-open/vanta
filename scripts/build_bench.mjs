@@ -98,7 +98,7 @@ const bench = {
   published,
   notes: [
     "All VANTA numbers are measured from bench/results/*.json; none are estimated.",
-    "VANTA-S1 is a ~0.4M-parameter model trained from scratch on CPU and is not comparable to the published frontier tables.",
+    "VANTA-S1 is a 2.17M-parameter model trained from scratch on CPU and is not comparable to the published frontier tables.",
     "Published rows quote released models from public sources with access dates; harnesses and subsets differ.",
     "Unreleased models have no public data and are not listed."
   ]

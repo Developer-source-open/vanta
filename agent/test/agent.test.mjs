@@ -215,6 +215,8 @@ test("native tool markup variants parse path and malformed tool_arg fields", () 
   assert.deepEqual(malformed.args, { command: "rustc --test src/lib.rs", timeout_ms: 30000 });
   const spaced = parseNativeToolCall('<|tool_call:start|>name="read_file"\n<|tool_arg:start|>name="path" string="true"<|tool_arg:value|>task.md<|tool_arg:end|>\n</tool_call>');
   assert.deepEqual(spaced.args, { path: "task.md" });
+  const bareContent = parseNativeToolCall('<|tool_call:start|>name="write_file"\n<|tool_arg:start|>name="path" string="true"<|tool_arg:value|>src/lib.rs<|tool_arg:end|>\n<|tool_arg:value|>pub fn f() {}\n<|tool_call:end|>');
+  assert.deepEqual(bareContent.args, { path: "src/lib.rs", content: "pub fn f() {}\n" });
 });
 
 test("review findings array is rendered with CWE id and file:line in the final output", async (t) => {

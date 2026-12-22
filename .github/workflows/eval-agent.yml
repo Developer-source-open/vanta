@@ -7,6 +7,10 @@ on:
         description: "Primary reasoning model"
         required: true
         default: "upstage/solar-mini-4-5-free"
+      base_url:
+        description: "OpenAI-compatible base URL for baseline and agent"
+        required: true
+        default: "https://ai-gateway.kilo.ai/api/v1"
       fallback:
         description: "Comma-separated fallback model ids"
         required: true
@@ -45,6 +49,7 @@ jobs:
     timeout-minutes: 30
     env:
       MODEL: ${{ inputs.model }}
+      BASE_URL: ${{ inputs.base_url }}
       FALLBACK: ${{ inputs.fallback }}
       API_URL: ${{ inputs.api_url }}
       MODE: ${{ inputs.mode }}
@@ -71,6 +76,7 @@ jobs:
           node bench/run_agent_eval.mjs \
             --mode "$MODE" --only "$ONLY" \
             --model "$MODEL" --fallback "$FALLBACK" \
+            --base-url "$BASE_URL" \
             --api-url "$API_URL" \
             --out "$OUT" \
             --agent-delay-ms "$AGENT_DELAY_MS" \

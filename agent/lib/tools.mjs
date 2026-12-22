@@ -16,7 +16,7 @@ export const ALL_TOOLS = ["list_files", "read_file", "write_file", "run_command"
 
 export const TOOL_HELP = {
   list_files: '{"path"?: string, "depth"?: number<=4} lists files under an allowed path',
-  read_file: '{"path": string, "max_bytes"?: number<=60000} reads a text file',
+  read_file: '{"path": string, "max_bytes"?: number<=60000} reads a text file; the result includes numbered lines with exact line numbers',
   write_file: '{"path": string, "content": string} writes a file (needs allow_write)',
   run_command: '{"command": string, "timeout_ms"?: number<=30000} runs a shell command in the workspace root, no cd needed (scope blocklist applies)',
   search: '{"pattern": string, "path"?: string} regex or substring search across workspace files',
@@ -239,12 +239,18 @@ export function createTools({ scope, ownApiUrl = "", fetchImpl = globalThis.fetc
         } finally {
           fs.closeSync(fd);
         }
+        const content = buf.subarray(0, read).toString("utf8");
+        const numbered = content
+          .split("\n")
+          .map((line, idx) => `${idx + 1}| ${line}`)
+          .join("\n");
         return {
           path: relativeTo(scope.workspace, abs),
           bytes_read: read,
           total_bytes: stat.size,
           truncated: read < stat.size,
-          content: buf.subarray(0, read).toString("utf8"),
+          content,
+          numbered,
         };
       });
     },

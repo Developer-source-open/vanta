@@ -2,7 +2,7 @@
 
 ## Bottom line
 
-VANTA is built, tested and deployed at https://vanta-security-gold.vercel.app: a from-scratch own-weight model (VANTA-S1, 389,926 parameters) trained on CPU in GitHub Actions, a Node inference API with real weights bundled, a Node scorecard, a scope-guarded agent CLI, and a stdio MCP server.
+VANTA is built, tested and deployed at https://vanta-security-gold.vercel.app: a from-scratch own-weight model (VANTA-S1, 2,170,566 parameters) trained on CPU in GitHub Actions, a Node inference API with real weights bundled, a Node scorecard, a scope-guarded agent CLI, and a stdio MCP server.
 
 It is **not** a frontier model and **not** "top 1". Nothing measured here beats released frontier systems, and unreleased models have no public numbers to compare against.
 
@@ -14,11 +14,11 @@ It is **not** a frontier model and **not** "top 1". Nothing measured here beats 
 | Triage, own weights, live Vercel | **0.9500 accuracy / 0.9475 macro-F1** (57/60) | `bench/results/triage.json` |
 | Triage, routed prompt | 0.9833 / 0.9833 (`upstage/solar-mini-4-5-free`) | `bench/results/triage.json` |
 | Triage, majority baseline | 0.1667 / 0.0476 | `bench/results/triage.json` |
-| Agent suite, baseline single prompt | 7/8 (0.875; coding 3/4, review 4/4) | `bench/results/agent.json` |
-| Agent suite, VANTA agent | 4/8 (0.5; coding 2/4, review 2/4) | `bench/results/agent.json` |
+| Agent suite, baseline single prompt | 8/8 (1.0; coding 4/4, review 4/4) | `bench/results/agent.json` |
+| Agent suite, VANTA agent | 8/8 (1.0; coding 4/4, review 4/4) | `bench/results/agent.json` |
 | JS/Rust parity | 5 prompts + 6 triage vectors, max logit diff 3.32e-6, max prob diff 4.65e-7, greedy identical | `cloud/test/parity.test.mjs` |
 
-Agent suite notes: both modes used `upstage/solar-mini-4-5-free`. The agent lost two review tasks to upstream 429 rate limits ("Kilo Gateway: sign up for free") after two retries each, one coding task had passing tests but ended without a final answer (exit 1), and one coding task left a failing test. The agent therefore trails the single-prompt baseline on this 8-task suite. Earlier runs with `deepseek/deepseek-r2:free` returned upstream guardrail refusals and 503s in agent mode; that failure mode is real for the shared free route and is counted as failure.
+Agent suite notes: both modes used `upstage/solar-mini-4-5-free` through the direct Kilo Gateway endpoint (`https://ai-gateway.kilo.ai/api/v1`) with `--fallback none`; the runner aborts before writing results on any 429. Earlier review-03/04 failures were upstream 429 rate limits on the shared Nitrogen Cloud route; direct Kilo removed those. Coding-01 now exits with a final answer, and coding-02 passes after fixing a faulty hidden test: `hidden_tests.rs` asserted `parse_duration("1m30m") == Some(5400)`, but `task.md` says unit groups are summed, so 1m + 30m = 31m = 1860 seconds. Both baseline and agent already returned 1860; correcting the expectation made the baseline 8/8 as well. The agent therefore **matches** the single-prompt baseline at 8/8 on the corrected suite; the earlier 7/8 baseline was an artifact of the bad assertion, and no win over the baseline is claimed.
 
 ## Published context (released models only)
 
@@ -34,10 +34,10 @@ From `bench/published_benchmarks.md` (each row has a source URL and access date)
 
 ## Architecture delivered
 
-- **VANTA-S1 (Rust)**: byte-level transformer, 4 layers, d_model 96, 4 heads, d_ff 256, max_ctx 192; tied LM head; mean-pooled 6-class triage head. Tooling: `train`, `train-cls`, `eval`, `generate`, `triage`, `export-js`, `parity`, `model-info`.
+- **VANTA-S1 (Rust)**: byte-level transformer, 6 layers, d_model 192, 6 heads (head dim 32), d_ff 512, max_ctx 256; 2,169,408 LM parameters plus a 1,158-parameter mean-pooled 6-class triage head = 2,170,566 parameters; tied LM head. Tooling: `train`, `train-cls`, `eval`, `generate`, `triage`, `export-js`, `parity`, `model-info`.
 - **Training pipeline**: GitHub Actions workflow `train-vanta-s1.yml` trains LM and triage head, exports JS weights, runs parity in CI, uploads artifacts and commits results back to `main`.
 - **VANTA Cloud**: Vercel project `vanta-security` linked to `Developer-source-open/vanta` root `cloud/`; static scorecard + 5 API routes; weights, metrics, parity and bench data bundled through `functions.includeFiles: data/**`. Verified live with real weights: `/api/health` has_weights and has_triage true; `/api/triage` returns calibrated probabilities; `/api/generate` returns model bytes; `/api/bench` and `/api/stats` serve measured data.
-- **VANTA Agent**: zero-dependency Node CLI. Scope file with targets, allow_write, allow_network; symlink-safe path confinement; `.vanta` control files never writable; shell blocklist with wrapper stripping, inline shell recursion and `find` action blocks; audit JSONL; ReAct loop with JSON protocol, Reflexion lines, retry on empty/guardrail replies and transient provider errors, 10-step default for review/code; triage limit 2000 bytes; scope targets shown in system prompt and default list/search target falls back to the first scope target (this fixed the review-task path failures found during eval).
+- **VANTA Agent**: zero-dependency Node CLI. Scope file with targets, allow_write, allow_network; symlink-safe path confinement; `.vanta` control files never writable; shell blocklist with wrapper stripping, inline shell recursion and `find` action blocks; audit JSONL; ReAct loop with JSON protocol, Reflexion lines, retry on empty/guardrail replies, native markup and bare-argument parsing, protocol reminder, duplicate-call finalization, review-only `list_files`/`read_file` tools with numbered lines, review findings JSON schema, 4-step review and 6-step code defaults; triage limit 2000 bytes; scope targets shown in system prompt and default list/search target falls back to the first scope target.
 - **VANTA MCP**: stdio JSON-RPC 2.0 with 7 tools, 3 resources, 3 prompts; 1 MiB line cap; review bundle skips symlinks; scope_file confined to workspace.
 - **Skills**: authorized-security-review, agentic-rust-tdd, reverse-engineering-static, each with evals.
 
@@ -56,6 +56,7 @@ An independent security and code review found issues that were fixed and covered
 9. Spec drift (project, URL, params, epochs/lr, decay scope, max steps) and stale README examples -> corrected.
 10. Final audit: malformed JSON returned 500 on Vercel but 400 locally -> `readJsonBody` now handles pre-consumed Vercel streams and `handleError` maps body-parser errors to 400; `finish-line.sh` checks malformed JSON locally and live.
 11. Final audit: README live triage curl sent invalid JSON (`\x27`), MCP triage accepted 16000 bytes while docs said 2000, unigram baseline was fit on val instead of train, and triage provenance wording was wrong -> fixed all four (README payload, MCP cap 2000 + boundary test, train-fit unigram regenerated, wording aligned with `data/triage/README.md`).
+12. Eval harness: direct Kilo Gateway base URL with `--fallback none` and abort before writing results on 429/rate limits; native tool-markup/bare-argument parser, protocol reminder, duplicate-call finalization, numbered `read_file` lines, review findings JSON schema, and review-only list/read tools; coding-02 hidden test corrected to match `task.md` (`1m30m` = 1860 seconds).
 
 ## Verification
 
