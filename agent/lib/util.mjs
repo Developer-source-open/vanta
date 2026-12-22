@@ -68,6 +68,34 @@ export function extractJsonObject(text) {
   return null;
 }
 
+const NUMERIC_TOOL_ARGS = new Set(["depth", "max_bytes", "timeout_ms", "tokens"]);
+
+/**
+ * Some models leak their native tool-call syntax into message content, for example:
+ *   <|tool_call:start|>name="read_file"
+ *   <|tool_arg:start|>name="path" string="true"<|tool_arg:value|>src/lib.rs<|tool_arg:end|>
+ *   <|tool_call:end|>
+ * Convert the first such call into an agent action. Returns null when none is found.
+ */
+export function parseNativeToolCall(text) {
+  if (typeof text !== "string") return null;
+  const match = /<\|tool_call:start\|>\s*name="([^"]+)"([\s\S]*?)<\|tool_call:end\|>/.exec(text);
+  if (!match) return null;
+  const tool = match[1].trim();
+  if (!tool) return null;
+  const args = {};
+  const argRe = /<\|tool_arg:start\|>\s*name="([^"]+)"[^>]*?<\|tool_arg:value\|>([\s\S]*?)<\|tool_arg:end\|>/g;
+  let arg;
+  while ((arg = argRe.exec(match[2])) !== null) {
+    const key = arg[1].trim();
+    if (!key) continue;
+    const value = arg[2];
+    const trimmed = value.trim();
+    args[key] = NUMERIC_TOOL_ARGS.has(key) && /^-?\d+$/.test(trimmed) ? Number(trimmed) : value;
+  }
+  return { kind: "action", thought: "", tool, args };
+}
+
 /** Normalize a parsed reply into a final answer, an action, or invalid. */
 export function parseAgentReply(obj) {
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { kind: "invalid" };

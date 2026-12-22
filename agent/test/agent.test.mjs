@@ -6,7 +6,7 @@ import path from "node:path";
 import { loadScope } from "../lib/scope.mjs";
 import { createTools, READ_ONLY_TOOLS, ALL_TOOLS } from "../lib/tools.mjs";
 import { runAgent, loadSkillBodies, buildSystemPrompt } from "../lib/agent.mjs";
-import { extractJsonObject, parseAgentReply } from "../lib/util.mjs";
+import { extractJsonObject, parseAgentReply, parseNativeToolCall } from "../lib/util.mjs";
 
 function makeWorkspace(t, { allowWrite = true, allowNetwork = false } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vanta-agent-"));
@@ -54,6 +54,37 @@ test("extractJsonObject finds objects in prose and fences; parseAgentReply norma
   });
   assert.equal(parseAgentReply({ thought: "x" }).kind, "invalid");
   assert.equal(parseAgentReply({ thought: "x", final: "" }).kind, "final");
+});
+
+test("parseNativeToolCall converts leaked native tool syntax into an action", () => {
+  const leaked = [
+    '<|tool_call:start|>name="read_file"',
+    '<|tool_arg:start|>name="path" string="true"<|tool_arg:value|>src/lib.rs<|tool_arg:end|>',
+    '<|tool_call:end|>',
+  ].join("\n");
+  assert.deepEqual(parseNativeToolCall(leaked), {
+    kind: "action",
+    thought: "",
+    tool: "read_file",
+    args: { path: "src/lib.rs" },
+  });
+  const numeric = '<|tool_call:start|>name="list_files"\n<|tool_arg:start|>name="depth" number="true"<|tool_arg:value|>3<|tool_arg:end|>\n<|tool_call:end|>';
+  assert.deepEqual(parseNativeToolCall(numeric).args, { depth: 3 });
+  assert.equal(parseNativeToolCall("no tool call here"), null);
+  assert.equal(parseNativeToolCall("{invalid json"), null);
+});
+
+test("a leaked native tool call runs as an action without a correction step", async (t) => {
+  const { scope } = makeWorkspace(t);
+  const leaked = '<|tool_call:start|>name="read_file"\n<|tool_arg:start|>name="path" string="true"<|tool_arg:value|>app.py<|tool_arg:end|>\n<|tool_call:end|>';
+  const provider = scripted([leaked, finalReply("Read app.py and finished.")]);
+  const tools = createTools({ scope });
+  const result = await runAgent({ mode: "review", task: "t", workspace: scope.workspace, scope, provider, tools, maxSteps: 4 });
+  assert.equal(result.status, "completed");
+  assert.equal(result.steps, 2);
+  assert.equal(result.steps_detail[0].tool, "read_file");
+  assert.equal(provider.calls.length, 2);
+  assert.match(provider.calls[1].at(-1).content, /subprocess\.check_output/);
 });
 
 test("system prompt carries skill body, protocol and tool list", () => {

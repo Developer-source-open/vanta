@@ -31,6 +31,7 @@ triage, review, code and re need an authorized scope file at .vanta/scope.json:
 Environment:
   VANTA_BASE_URL           OpenAI-compatible base URL (default: https://nitrogen-cloud.vercel.app/v1)
   VANTA_MODEL              reasoning model id (default: deepseek/deepseek-v4:free)
+  VANTA_FALLBACK_MODELS    comma-separated model ids tried after a rate limit or server error
   VANTA_UNCENSORED_MODEL   model id used by ask --uncensored
   VANTA_API_KEY            optional bearer token for the route
   VANTA_API_URL            VANTA Cloud base URL for own-model /api/triage and /api/generate
@@ -138,6 +139,7 @@ async function doctor({ workspace, scopeFile, flags, env, out, fetchImpl }) {
   const found = names.filter((name) => fs.existsSync(path.join(dir, name, "SKILL.md")));
   out(`skills: ${found.length}/${names.length} found in ${dir}${found.length ? ` (${found.join(", ")})` : ""}`);
   out(`route: ${cfg.baseUrl} model=${cfg.model}`);
+  out(`fallbacks: ${cfg.fallbackModels.length ? cfg.fallbackModels.join(", ") : "(none)"}`);
   out(`uncensored route: ${cfg.uncensoredModel}`);
   out(`own model API: ${cfg.apiUrl || "(not set: export VANTA_API_URL)"}`);
   if (flags.check) {
@@ -189,7 +191,7 @@ async function dispatch({ command, args, flags, env, cwd, out, err, fetchImpl })
       if (!target) throw new UsageError("review needs a path: vanta review <path>");
       const scope = loadScope(workspace, scopeFile);
       scope.checkRead(target);
-      const task = `Perform an authorized security review of "${target}" inside this workspace. Read the files, trace attacker-controlled inputs to sensitive sinks, and report only high-confidence findings. For each finding include the CWE id (for example CWE-89 or CWE-78), the file name and line number as file:line, severity, evidence and a fix. If none are found, say so.`;
+      const task = `Perform an authorized security review of "${target}" inside this workspace. Read the target files directly with read_file (call list_files once only if you need the file names). Trace attacker-controlled inputs to sensitive sinks, and report only high-confidence findings. For each finding include the CWE id (for example CWE-89 or CWE-78), the file name and line number as file:line, severity, evidence and a fix. If none are found, say so. Send your final answer as soon as you have read the target files.`;
       return runMode({
         mode: "review",
         task,
@@ -223,7 +225,7 @@ async function dispatch({ command, args, flags, env, cwd, out, err, fetchImpl })
         err,
         skillNames: ["agentic-rust-tdd"],
         allowedTools: ALL_TOOLS,
-        maxSteps: clampSteps(flags["max-steps"], 10),
+        maxSteps: clampSteps(flags["max-steps"], 12),
       });
     }
 

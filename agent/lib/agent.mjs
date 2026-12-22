@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ALL_TOOLS, describeTools } from "./tools.mjs";
-import { extractJsonObject, parseAgentReply, truncate } from "./util.mjs";
+import { extractJsonObject, parseAgentReply, parseNativeToolCall, truncate } from "./util.mjs";
 
 const LIB_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SKILLS_DIR = path.resolve(LIB_DIR, "../../skills");
@@ -29,14 +29,17 @@ export function loadSkillBodies(names, dir = DEFAULT_SKILLS_DIR) {
 const MODE_GUIDE = {
   review: `Mode: security review (read-only).
 - Apply the authorized-security-review skill.
-- Inspect the target files with list_files, read_file and search. Trace attacker-controlled inputs to sensitive sinks. Check framework mitigations and upstream validation before you flag anything.
+- Read the target files first, directly with read_file. Call list_files once only if you do not know the file names. Do not repeat list_files or search after you have the file contents.
+- Trace attacker-controlled inputs to sensitive sinks. Check framework mitigations and upstream validation before you flag anything.
 - Report only HIGH-confidence findings. For each finding give the CWE id (for example CWE-89 or CWE-78), the file name and line number (as file:line), severity, concrete evidence and a fix. If nothing qualifies, write "No high-confidence vulnerabilities identified."
-- Do not modify files or run commands. Read the target files, then stop calling tools and send your final JSON answer with the report.`,
+- Do not modify files or run commands. As soon as you have read the target files, stop calling tools and send your final JSON answer with the report.`,
   code: `Mode: agentic coding.
-- Work inside the authorized workspace. Read files before you edit. Keep changes small and make every change serve the task.
-- For Rust code, apply the agentic-rust-tdd skill: write a failing test first, run it and see it fail, implement the smallest fix, rerun it, then run the full gate (cargo fmt --all --check, cargo clippy --all-targets -- -D warnings, cargo test).
+- Work inside the authorized workspace. Read task.md and the target file before you edit. Keep changes small and make every change serve the task.
+- Follow the task.md spec exactly. Keep the existing tests and their names. Do not add tests whose expected result is not stated in task.md; if one of your own tests disagrees with task.md, fix the test, not the implementation.
+- For Rust code, apply the agentic-rust-tdd skill: write a failing test first, run it and see it fail, implement the smallest fix, rerun it. If the workspace has no Cargo.toml, use \`rustc --edition 2021 --test src/lib.rs\` as the acceptance check and skip cargo commands.
 - After a failed command, read the error and change your approach. Do not repeat the same failing call unchanged. Commands already run in the workspace root, so do not prefix them with cd to the workspace.
-- When the task is done (the tests pass and the gate is clean), stop calling tools and send your final JSON answer immediately.
+- Before your final answer, check every rule in task.md (order, repeats, edge cases, overflow) against the code and the acceptance command output.
+- When the task is done (the tests pass), stop calling tools and send your final JSON answer immediately.
 - Your final answer lists the changed files, the exact checks you ran with their results, and any open risk.`,
   re: `Mode: static reverse engineering (read-only).`,
 };
@@ -111,14 +114,15 @@ export async function runAgent({
 
   // Free routes sometimes return an empty or guardrail text reply from one upstream provider.
   // Retry those before treating them as a protocol error; never retry a valid JSON reply.
-  async function callModel() {
+  async function callModel(requestMessages = messages) {
     let text = "";
     for (let attempt = 0; attempt < 3; attempt++) {
       let response;
       try {
-        response = await provider.chat(messages);
+        response = await provider.chat(requestMessages);
       } catch (error) {
         if (attempt < 2) {
+          provider.rotate?.();
           log(`provider error; retrying (${attempt + 1}/2): ${truncate(error?.message || String(error), 120)}`);
           await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
           continue;
@@ -126,23 +130,28 @@ export async function runAgent({
         throw error;
       }
       text = typeof response === "string" ? response : response?.text ?? "";
+      const usedModel = typeof response === "object" && response
+        ? response.requested_model || response.model || provider.activeModel || provider.model
+        : provider.activeModel || provider.model;
       const trimmed = String(text).trim();
-      if (trimmed && !UPSTREAM_REFUSAL.test(trimmed)) return text;
+      if (trimmed && !UPSTREAM_REFUSAL.test(trimmed)) return { text, model: usedModel || null };
       if (attempt < 2) {
+        provider.rotate?.();
         log(`upstream returned an empty or refusal reply; retrying (${attempt + 1}/2)`);
         await new Promise((resolve) => setTimeout(resolve, 300));
       }
     }
-    return text;
+    return { text, model: provider.activeModel || provider.model || null };
   }
 
   for (let step = 1; step <= limit; step++) {
-    log(`step ${step}/${limit}: calling ${provider.model || "model"}`);
-    const text = await callModel();
+    log(`step ${step}/${limit}: calling ${provider.activeModel || provider.model || "model"}`);
+    const { text, model: usedModel } = await callModel();
     const obj = extractJsonObject(text);
-    const reply = obj ? parseAgentReply(obj) : { kind: "invalid" };
+    const reply = obj ? parseAgentReply(obj) : parseNativeToolCall(text) || { kind: "invalid" };
     const record = {
       step,
+      model: usedModel,
       reply: reply.kind,
       thought: reply.thought || "",
       tool: reply.tool || null,
@@ -208,7 +217,7 @@ export async function runAgent({
     // One last call without tools: ask for a final answer from what was already observed.
     try {
       log("step budget reached; asking for a final answer");
-      const response = await provider.chat([
+      const { text, model: usedModel } = await callModel([
         ...messages,
         {
           role: "user",
@@ -216,11 +225,11 @@ export async function runAgent({
             'Step budget reached. Reply now with exactly one JSON object of the form {"thought":"...","final":"..."} that answers the task using only evidence you already observed. Do not call tools.',
         },
       ]);
-      const text = typeof response === "string" ? response : response?.text ?? "";
       const obj = extractJsonObject(text);
-      const reply = obj ? parseAgentReply(obj) : { kind: "invalid" };
+      const reply = obj ? parseAgentReply(obj) : parseNativeToolCall(text) || { kind: "invalid" };
       stepsDetail.push({
         step: limit + 1,
+        model: usedModel,
         reply: reply.kind,
         thought: reply.thought || "",
         tool: reply.tool || null,
@@ -253,6 +262,7 @@ export async function runAgent({
           task,
           mode,
           model: provider.model || null,
+          models: Array.isArray(provider.models) ? provider.models : null,
           workspace,
           started_at: startedAt,
           ended_at: endedAt,

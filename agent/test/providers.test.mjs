@@ -43,19 +43,25 @@ test("getConfig reads defaults and env overrides", () => {
   const custom = getConfig({
     VANTA_BASE_URL: "https://route.example/v1///",
     VANTA_MODEL: "custom/model",
+    VANTA_FALLBACK_MODELS: "backup/one, backup/two ,",
     VANTA_UNCENSORED_MODEL: "custom/unc",
     VANTA_API_KEY: " k ",
     VANTA_API_URL: "https://vanta.example/",
     VANTA_TIMEOUT_MS: "1234",
     VANTA_MAX_TOKENS: "777",
+    VANTA_REQUEST_DELAY_MS: "1500",
   });
   assert.equal(custom.baseUrl, "https://route.example/v1");
   assert.equal(custom.model, "custom/model");
+  assert.deepEqual(custom.fallbackModels, ["backup/one", "backup/two"]);
+  assert.deepEqual(defaults.fallbackModels, []);
   assert.equal(custom.uncensoredModel, "custom/unc");
   assert.equal(custom.apiKey, "k");
   assert.equal(custom.apiUrl, "https://vanta.example");
   assert.equal(custom.timeoutMs, 1234);
   assert.equal(custom.maxTokens, 777);
+  assert.equal(custom.requestDelayMs, 1500);
+  assert.equal(defaults.requestDelayMs, 0);
 });
 
 test("chatCompletion retries a 503 then succeeds and sends auth + model", async () => {
@@ -149,6 +155,30 @@ test("createProvider binds config model and forwards messages", async () => {
     assert.equal(reply.text, "pong");
     assert.equal(provider.model, "bound/model");
     assert.equal(seenModel, "bound/model");
+  });
+});
+
+test("createProvider rotates to a fallback model on 429 and returns to the primary", async () => {
+  const seen = [];
+  await withServer(async (req, res) => {
+    const body = JSON.parse(await readBody(req));
+    seen.push(body.model);
+    if (body.model === "primary/model") {
+      res.writeHead(429, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: { message: "rate limit reached" } }));
+      return;
+    }
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ choices: [{ message: { content: "from backup" } }] }));
+  }, async ({ base }) => {
+    const provider = createProvider({ ...getConfig({}), baseUrl: base, model: "primary/model", fallbackModels: ["backup/model"] });
+    assert.deepEqual(provider.models, ["primary/model", "backup/model"]);
+    assert.equal(provider.activeModel, "primary/model");
+    const reply = await provider.chat([{ role: "user", content: "ping" }]);
+    assert.equal(reply.text, "from backup");
+    assert.deepEqual(seen, ["primary/model", "backup/model"]);
+    assert.equal(provider.activeModel, "backup/model");
+    assert.equal(provider.rotate(), "primary/model");
   });
 });
 

@@ -43,6 +43,10 @@ node bench/run_agent_eval.mjs --mode agent --api-url https://<vanta>.vercel.app
 node bench/run_agent_eval.mjs --mode both --api-url https://<vanta>.vercel.app
 ```
 
+In GitHub Actions, `.github/workflows/eval-agent.yml` runs the same script on a cloud runner, records `bench/results/agent.json` and `bench/results/agent.log`, rebuilds `cloud/data/bench.json`, and commits all three. 
+
+Agent resilience options: `--fallback <ids>` sets the fallback model list (`VANTA_FALLBACK_MODELS`) tried after a 429 or server error. A rate-limited model is skipped for 60 s and then tried first again. `--agent-delay-ms <n>` spaces agent model calls (default 0; the workflow uses 1500) to stay under free-route rate limits. The agent prompt tells review runs to read the target files directly, and coding runs to follow `task.md` rules exactly, keep the existing tests, skip cargo commands when there is no `Cargo.toml`, and check order/repeat/overflow rules before finishing.
+
 Notes and limits:
 
 - Review grading is a text heuristic, not a semantic judge. A model that writes the right CWE, file and line in prose can pass even if its reasoning is weak; a correct finding in an unusual format can fail.

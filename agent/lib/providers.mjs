@@ -21,13 +21,19 @@ function trimUrl(value) {
 export function getConfig(env = process.env) {
   const timeout = Number(env.VANTA_TIMEOUT_MS);
   const maxTokens = Number(env.VANTA_MAX_TOKENS);
+  const requestDelay = Number(env.VANTA_REQUEST_DELAY_MS);
   return {
     baseUrl: trimUrl(env.VANTA_BASE_URL) || DEFAULT_BASE_URL,
     model: (env.VANTA_MODEL || "").trim() || DEFAULT_MODEL,
+    fallbackModels: (env.VANTA_FALLBACK_MODELS || "")
+      .split(",")
+      .map((name) => name.trim())
+      .filter(Boolean),
     uncensoredModel: (env.VANTA_UNCENSORED_MODEL || "").trim() || DEFAULT_UNCENSORED_MODEL,
     apiKey: (env.VANTA_API_KEY || "").trim(),
     apiUrl: trimUrl(env.VANTA_API_URL),
     timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : 90000,
+    requestDelayMs: Number.isFinite(requestDelay) && requestDelay > 0 ? requestDelay : 0,
     maxTokens: Number.isFinite(maxTokens) && maxTokens > 0 ? maxTokens : 2048,
   };
 }
@@ -125,6 +131,7 @@ export async function chatCompletion({
     return {
       text,
       model: typeof data.model === "string" && data.model ? data.model : model,
+      requested_model: model,
       finish_reason: finishReason,
       usage: data.usage || null,
     };
@@ -132,24 +139,83 @@ export async function chatCompletion({
   throw lastError || new ProviderError("provider request failed");
 }
 
-/** Build a { model, chat(messages, overrides) } object for the agent loop. */
-export function createProvider(config, { fetchImpl = globalThis.fetch, sleep = defaultSleep, modelOverride = null } = {}) {
-  const model = modelOverride || config.model;
+function isRetryableProviderError(error) {
+  if (!(error instanceof ProviderError)) return false;
+  if (error.status === null || error.status === undefined) return true;
+  return error.status === 429 || error.status >= 500;
+}
+
+/**
+ * Build a { model, models, activeModel, rotate, chat(messages, overrides) } object for the agent loop.
+ * A model that returns 429 is put on cooldown and skipped until the cooldown ends, then retried first again.
+ * Optional request pacing (config.requestDelayMs) spaces calls to stay below free-route rate limits.
+ */
+export function createProvider(
+  config,
+  {
+    fetchImpl = globalThis.fetch,
+    sleep = defaultSleep,
+    modelOverride = null,
+    now = () => Date.now(),
+    rateLimitCooldownMs = 60000,
+    rotateCooldownMs = 30000,
+  } = {},
+) {
+  const primary = modelOverride || config.model;
+  const fallbacks = Array.isArray(config.fallbackModels) ? config.fallbackModels : [];
+  const models = [...new Set([primary, ...fallbacks].filter(Boolean))];
+  const cooldowns = new Map();
+  const readyModels = () => {
+    const t = now();
+    const ready = models.filter((name) => (cooldowns.get(name) || 0) <= t);
+    return ready.length ? ready : models;
+  };
+  let lastCallAt = 0;
   return {
-    model,
+    model: primary,
+    models,
     config,
+    get activeModel() {
+      return readyModels()[0] || primary;
+    },
+    rotate() {
+      const current = readyModels()[0];
+      if (current) cooldowns.set(current, now() + rotateCooldownMs);
+      return readyModels()[0] || primary;
+    },
     async chat(messages, overrides = {}) {
-      return chatCompletion({
-        baseUrl: config.baseUrl,
-        apiKey: config.apiKey,
-        model,
-        messages,
-        maxTokens: config.maxTokens,
-        timeoutMs: config.timeoutMs,
-        fetchImpl,
-        sleep,
-        ...overrides,
-      });
+      const delay = Number(config.requestDelayMs) || 0;
+      if (delay > 0 && lastCallAt > 0) {
+        const wait = delay - (now() - lastCallAt);
+        if (wait > 0) await sleep(wait);
+      }
+      lastCallAt = now();
+      const ordered = readyModels();
+      let lastError = null;
+      for (const candidate of ordered) {
+        try {
+          const result = await chatCompletion({
+            baseUrl: config.baseUrl,
+            apiKey: config.apiKey,
+            model: candidate,
+            messages,
+            maxTokens: config.maxTokens,
+            timeoutMs: config.timeoutMs,
+            fetchImpl,
+            sleep,
+            ...overrides,
+            model: candidate,
+            retries: 0,
+          });
+          cooldowns.delete(candidate);
+          return result;
+        } catch (error) {
+          lastError = error;
+          if (!isRetryableProviderError(error)) throw error;
+          if (error.status === 429) cooldowns.set(candidate, now() + rateLimitCooldownMs);
+        }
+      }
+      throw lastError || new ProviderError("provider request failed");
     },
   };
 }

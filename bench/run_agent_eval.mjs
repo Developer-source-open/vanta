@@ -38,6 +38,7 @@ const HELP = [
   "  --agent-code-cmd <shell>       override agent coding command (cwd=workspace, VANTA_TASK env set)",
   "  --agent-review-cmd <shell>     override agent review command (cwd=workspace, code/ contains files)",
   "  --agent-timeout-ms <n>         per-agent-run timeout (default 300000)",
+  "  --agent-delay-ms <n>           pace agent model calls at least n ms apart (default 0)",
   "  --keep-temp                    keep temp workspaces",
   "  --help",
 ].join("\n");
@@ -67,6 +68,7 @@ const agentReviewCmdOverride = asString(argValue(args, "--agent-review-cmd"));
 const agentTimeoutMs = Number(asString(argValue(args, "--agent-timeout-ms")) ?? 300000) || 300000;
 const keepTemp = hasFlag(args, "--keep-temp");
 const delayMs = Number(asString(argValue(args, "--delay-ms")) ?? 300) || 0;
+const agentDelayMs = Number(asString(argValue(args, "--agent-delay-ms")) ?? 0) || 0;
 
 const quote = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 
@@ -236,6 +238,8 @@ function agentEnv(task) {
     VANTA_TASK: task.taskText,
     VANTA_WORKSPACE: ".",
     VANTA_MODEL: model,
+    VANTA_FALLBACK_MODELS: fallbackModels.join(","),
+    VANTA_REQUEST_DELAY_MS: String(agentDelayMs),
     VANTA_BASE_URL: baseUrl,
     ...(apiUrl ? { VANTA_API_URL: apiUrl } : {}),
   };
@@ -395,6 +399,7 @@ async function main() {
       agent_entry: agentEntry,
       agent_available: agentAvailable,
       agent_timeout_ms: agentTimeoutMs,
+      agent_request_delay_ms: agentDelayMs,
     },
     summary,
     tasks: results,
