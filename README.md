@@ -40,11 +40,11 @@ Trained on GitHub Actions (run [51043732370](https://github.com/Developer-source
 | Held-out bits per byte, VANTA-S1 | **2.4800** (2.479993) |
 | Add-1 unigram baseline (fit on train.txt, scored on val.txt) | 5.1818 |
 | Uniform baseline | 8.0 |
-| Validation bytes scored | 328,989 (trainer loop: 326,400) |
+| Validation bytes (split / scored by trainer loop) | 328,989 / 326,400 |
 
 ### Triage classification (`bench/results/triage.json`, 60 held-out items, live `/api/triage`)
 
-Rerun against the deployed 2.17M-parameter weights with `upstage/solar-mini-4-5-free` on `https://ai-gateway.kilo.ai/api/v1` (`--fallback upstage/solar-mini-4-5-free --delay-ms 1500`); the training run's confusion matrix agrees with this live rerun.
+Rerun against the deployed 2.17M-parameter weights with `upstage/solar-mini-4-5-free` on `https://ai-gateway.kilo.ai/api/v1` (`--fallback upstage/solar-mini-4-5-free --delay-ms 1500`) in GitHub Actions run [51076007262](https://github.com/Developer-source-open/vanta/actions/runs/51076007262) (workflow `eval-triage.yml`); the training run's confusion matrix agrees with this live rerun.
 
 | System | Accuracy | Macro-F1 |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ VANTA-S1 gets 51 of 60 right. Per-class recall: `sqli` 1.00, `cmdi` 1.00, `safe`
 | Baseline single prompt, no tools | 8/8 | 1.000 | 4/4 | 4/4 |
 | VANTA agent (scope guard, tools, skill) | 8/8 | 1.000 | 4/4 | 4/4 |
 
-The agent **ties** the single-prompt baseline at 8/8 on the corrected suite; no win over the baseline is claimed. Both modes used `upstage/solar-mini-4-5-free` through the direct Kilo Gateway endpoint (`https://ai-gateway.kilo.ai/api/v1`) with `--fallback none`. An earlier run reported a 7/8 baseline because of a wrong hidden test in `coding-02-parse-duration`: it asserted `parse_duration("1m30m") == Some(5400)`, but `task.md` says unit groups are summed, so 1m + 30m = 31m = 1860 seconds. Both baseline and agent already returned 1860; the fixed expectation is `Some(1860)`. This is a small self-written suite and not comparable to SWE-bench, Cybench, Sec-ACE or CyberBench.
+The agent **ties** the single-prompt baseline at 8/8 on the corrected suite; no win over the baseline is claimed. Both modes used `upstage/solar-mini-4-5-free` through the direct Kilo Gateway endpoint (`https://ai-gateway.kilo.ai/api/v1`) with `--fallback none` (GitHub Actions run [51046089372](https://github.com/Developer-source-open/vanta/actions/runs/51046089372), workflow `eval-agent.yml`). An earlier run reported a 7/8 baseline because of a wrong hidden test in `coding-02-parse-duration`: it asserted `parse_duration("1m30m") == Some(5400)`, but `task.md` says unit groups are summed, so 1m + 30m = 31m = 1860 seconds. Both baseline and agent already returned 1860; the fixed expectation is `Some(1860)`. This is a small self-written suite and not comparable to SWE-bench, Cybench, Sec-ACE or CyberBench.
 
 ### Published context for released models
 

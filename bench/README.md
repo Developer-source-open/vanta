@@ -28,7 +28,7 @@ node bench/run_triage_eval.mjs --own-url https://vanta-security-gold.vercel.app 
   --fallback upstage/solar-mini-4-5-free --delay-ms 1500
 ```
 
-Results: majority 0.1667 / 0.0476, routed prompt 1.0000 / 1.0000, own VANTA-S1 0.8500 / 0.8510 (51/60, macro-F1 0.8510).
+Results: majority 0.1667 / 0.0476, routed prompt 1.0000 / 1.0000, own VANTA-S1 0.8500 / 0.8510 (51/60, macro-F1 0.8510). In GitHub Actions, `.github/workflows/eval-triage.yml` runs this command from `workflow_dispatch` inputs, rebuilds `cloud/data/bench.json`, uploads the result and commits `bench/results/triage.json`, `bench/results/triage.log` and `cloud/data/bench.json`. The shipped triage results come from run [51076007262](https://github.com/Developer-source-open/vanta/actions/runs/51076007262).
 
 ### LM eval: `node bench/run_lm_eval.mjs`
 
