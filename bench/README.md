@@ -20,9 +20,19 @@ node bench/run_triage_eval.mjs --own-url https://<vanta>.vercel.app
 node bench/run_triage_eval.mjs --help
 ```
 
+The shipped `bench/results/triage.json` and `bench/results/triage.log` come from the live rerun against the deployed 2.17M-parameter weights with `upstage/solar-mini-4-5-free` on the direct Kilo Gateway:
+
+```sh
+node bench/run_triage_eval.mjs --own-url https://vanta-security-gold.vercel.app \
+  --base-url https://ai-gateway.kilo.ai/api/v1 --model upstage/solar-mini-4-5-free \
+  --fallback upstage/solar-mini-4-5-free --delay-ms 1500
+```
+
+Results: majority 0.1667 / 0.0476, routed prompt 1.0000 / 1.0000, own VANTA-S1 0.8500 / 0.8510 (51/60, macro-F1 0.8510).
+
 ### LM eval: `node bench/run_lm_eval.mjs`
 
-Reads `vanta/artifacts/metrics.json` (written by the Rust trainer) and computes real baselines on the same `data/corpus/val.txt`: uniform 8.0 bpb and add-1 unigram bpb (unigram counts fit on `data/corpus/train.txt`, scored on `val.txt`; falls back to fitting on `val.txt` when no train file exists). Output: `bench/results/lm.json`.
+Reads `vanta/artifacts/metrics.json` (written by the Rust trainer) and computes real baselines on the same `data/corpus/val.txt`: uniform 8.0 bpb and add-1 unigram bpb (unigram counts fit on `data/corpus/train.txt`, scored on `val.txt`; falls back to fitting on `val.txt` when no train file exists). Output: `bench/results/lm.json`. The shipped run is GitHub Actions run 51043732370: 1500 steps, 3,072,000 tokens, 3086.8 s; VANTA-S1 2.479993 bpb vs add-1 unigram 5.1818 and uniform 8.0.
 
 ```sh
 node bench/run_lm_eval.mjs
@@ -67,7 +77,7 @@ Unit tests cover label extraction, metrics, review matching and bpb; integration
 ## Results files
 
 - `results/lm.json`: held-out bpb of VANTA-S1 vs unigram/uniform baselines.
-- `results/triage.json`: majority vs frontier route vs VANTA-S1 on the 60-item test set.
+- `results/triage.json` and `results/triage.log`: majority vs routed prompt vs VANTA-S1 on the 60-item test set (live `/api/triage`, 0.8500 accuracy / 0.8510 macro-F1 for own weights).
 - `results/agent.json`: baseline vs VANTA agent on the 8-task suite.
 - `published_benchmarks.md`: sourced public numbers for released models.
 - `report.md`: synthesis with limits.

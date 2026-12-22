@@ -114,9 +114,9 @@ CyberSecEval (Meta PurpleLlama) is a **suite** of tasks (insecure code generatio
 
 ## Why none of this is comparable to VANTA-S1
 
-VANTA-S1 is a ~0.4M-parameter model trained from scratch on CPU in this project. Its only measured results are:
+VANTA-S1 is a 2.17M-parameter model trained from scratch on CPU in this project. Its only measured results are:
 
-- bits-per-byte on a held-out security/RE/code text split, and
-- accuracy on a 60-item synthetic, hand-written triage set with 6 labels.
+- 2.4800 bits-per-byte on a held-out security/RE/code text split, and
+- 0.8500 accuracy / 0.8510 macro-F1 on a 60-item synthetic, hand-written triage set with 6 labels.
 
 It has no tool use by itself, was never run on SWE-bench Verified, Cybench, Sec-ACE, CyberBench or CyberSecEval, and cannot be placed in any table above. The VANTA Agent harness (which routes hard reasoning to hosted models and adds tools) is also not comparable to the agent harnesses in these tables: its eval covers 8 small tasks written for this project. Use the published tables to see what frontier systems do, and read VANTA's own measured results as narrow engineering evidence only.
