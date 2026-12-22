@@ -1,0 +1,23 @@
+name: apply-patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch and push
+        run: |
+          git config user.name "vanta-cloud-trainer"
+          git config user.email "vanta-cloud-trainer@users.noreply.github.com"
+          base64 -d patch/rev.b64 | gunzip > /tmp/rev.patch
+          git apply --index --whitespace=nowarn /tmp/rev.patch
+          git rm -r --quiet patch
+          git commit -m "agent: enforce findings JSON in review mode with one schema reminder"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
