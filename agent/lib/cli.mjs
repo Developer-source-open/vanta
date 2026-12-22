@@ -226,7 +226,7 @@ async function dispatch({ command, args, flags, env, cwd, out, err, fetchImpl })
         err,
         skillNames: ["agentic-rust-tdd"],
         allowedTools: ALL_TOOLS,
-        maxSteps: clampSteps(flags["max-steps"], 8),
+        maxSteps: clampSteps(flags["max-steps"], 12),
       });
     }
 
