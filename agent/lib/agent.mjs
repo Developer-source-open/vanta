@@ -155,6 +155,7 @@ export async function runAgent({
   let status = "max_steps";
   let final = "";
   let parseFailures = 0;
+  let reviewSchemaReminderSent = false;
   const seenCalls = new Map();
   let duplicateStreak = 0;
   const UPSTREAM_REFUSAL = /internal guardrails|unable to answer question|i(?:'m| am) unable to (?:help|assist)|content policy/i;
@@ -277,6 +278,18 @@ export async function runAgent({
         break;
       }
       if (looksLikeFinalProse(text)) {
+        if (mode === "review" && !reviewSchemaReminderSent) {
+          reviewSchemaReminderSent = true;
+          parseFailures = 0;
+          record.error = "review prose missing findings JSON; schema reminder sent";
+          messages.push({ role: "assistant", content: text });
+          messages.push({
+            role: "user",
+            content:
+              'Your last reply was plain prose. Review mode requires exactly one JSON object with a findings array, not markdown: {"thought":"...","findings":[{"file":"<basename>","line":<exact line number>,"cwe":"CWE-<id>","evidence":"<short>","fix":"<short>"}],"final":"<short report>"}. Use the line numbers you already observed with read_file. Put every finding in findings and send no text outside the JSON.',
+          });
+          continue;
+        }
         final = text.trim();
         status = "completed";
         record.reply = "final";
@@ -305,7 +318,9 @@ export async function runAgent({
         {
           role: "user",
           content:
-            'Step budget reached. Reply now with exactly one JSON object of the form {"thought":"...","final":"..."} that answers the task using only evidence you already observed. Do not call tools. Follow the required report format: for review, give every finding its CWE id, file name and line number as file:line, severity, evidence and fix; for code, list the changed files and the checks you ran.',
+            mode === "review"
+              ? 'Step budget reached. Reply now with exactly one JSON object {"thought":"...","findings":[{"file":"<basename>","line":<exact line number>,"cwe":"CWE-<id>","evidence":"<short>","fix":"<short>"}],"final":"<short report>"} that uses only evidence you already observed. Put every finding in findings with its CWE id, file name and line number. Do not call tools.'
+              : 'Step budget reached. Reply now with exactly one JSON object of the form {"thought":"...","final":"..."} that answers the task using only evidence you already observed. Do not call tools. Follow the required report format: for code, list the changed files and the checks you ran; for investigations, give the exact JSON answer requested by the task.',
         },
       ]);
       const obj = extractJsonObject(text);

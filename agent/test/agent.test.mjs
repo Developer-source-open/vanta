@@ -262,6 +262,22 @@ test("truncated final JSON is salvaged and a plain-text finalization reply is ac
   assert.match(prose.final, /Final report/);
 });
 
+test("review prose final gets one schema reminder before acceptance", async (t) => {
+  const { scope } = makeWorkspace(t);
+  const prose = "## Security review of app.py\n\nPlain markdown report with no CWE id and no findings array, long enough to look final.";
+  const findings = JSON.stringify({
+    thought: "done",
+    findings: [{ file: "app.py", line: 7, cwe: "CWE-78", evidence: "shell=True", fix: "argv list" }],
+    final: "Report.",
+  });
+  const provider = scripted([prose, prose, findings]);
+  const tools = createTools({ scope });
+  const result = await runAgent({ mode: "review", task: "t", workspace: scope.workspace, scope, provider, tools, maxSteps: 4 });
+  assert.equal(result.status, "completed");
+  assert.match(result.final, /app\.py:7 CWE-78/);
+  assert.match(provider.calls[2].at(-1).content, /plain prose/);
+});
+
 test("a repeated identical tool call is not executed twice and triggers finalization", async (t) => {
   const { ws, scope } = makeWorkspace(t);
   const readApp = JSON.stringify({ thought: "read", action: { tool: "read_file", args: { path: "app.py" } } });
