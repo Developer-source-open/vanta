@@ -47,14 +47,14 @@
     "model": "upstage/solar-mini-4-5-free",
     "baseline": {
       "model": "upstage/solar-mini-4-5-free",
-      "passed": 7,
+      "passed": 4,
       "total": 8,
-      "pass_rate": 0.875,
+      "pass_rate": 0.5,
       "by_kind": {
         "coding": {
           "n": 4,
-          "passed": 3,
-          "pass_rate": 0.75
+          "passed": 0,
+          "pass_rate": 0
         },
         "review": {
           "n": 4,
