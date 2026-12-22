@@ -30,7 +30,6 @@
     "frontier": {
       "model": "upstage/solar-mini-4-5-free",
       "requested_models": [
-        "upstage/solar-mini-4-5-free",
         "upstage/solar-mini-4-5-free"
       ],
       "accuracy": 1,

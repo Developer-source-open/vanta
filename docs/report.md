@@ -11,7 +11,7 @@ It is **not** a frontier model and **not** "top 1". Nothing measured here beats 
 | Area | Result | Source |
 | --- | --- | --- |
 | LM held-out compression | **2.4800 bpb** (2.479993; train loss 1.6347, final loss 1.4396; add-1 unigram fit on train.txt 5.1818, uniform 8.0; 328,989 val bytes, 326,400 scored by the trainer loop; 0.8% split difference noted in the model card; run 51043732370, 1500 steps, 3,072,000 tokens, 3086.8 s) | `bench/results/lm.json` |
-| Triage, own weights, live Vercel | **0.8500 accuracy / 0.8510 macro-F1** (51/60) | `bench/results/triage.json` |
+| Triage, own weights, live Vercel | **0.8500 accuracy / 0.8510 macro-F1** (51/60; live rerun in GitHub Actions run 51076007262) | `bench/results/triage.json` |
 | Triage, routed prompt | 1.0000 / 1.0000 (60/60; `upstage/solar-mini-4-5-free` on the direct Kilo Gateway) | `bench/results/triage.json` |
 | Triage, majority baseline | 0.1667 / 0.0476 | `bench/results/triage.json` |
 | Agent suite, baseline single prompt | 8/8 (1.0; coding 4/4, review 4/4) | `bench/results/agent.json` |
@@ -20,7 +20,7 @@ It is **not** a frontier model and **not** "top 1". Nothing measured here beats 
 
 Triage notes: the live rerun against the deployed 2.17M-parameter weights (own accuracy 0.8500, macro-F1 0.8510, zero errors) matches the training run's confusion matrix. Per-class recall: `sqli` 1.00, `cmdi` 1.00, `safe` 0.90, `xss` 0.80, `insecure_deserialization` 0.80, `path_traversal` 0.60. It misses 4 of 10 `path_traversal` items (3 `safe`, 1 `sqli`), 2 `xss` (1 `cmdi`, 1 `safe`), 2 `insecure_deserialization` (both `safe`) and 1 `safe` (predicted `insecure_deserialization`). Training data is template-generated (740 items); the test set is hand-written (60 items) and scores reflect surface patterns, not security reasoning.
 
-Agent suite notes: both modes used `upstage/solar-mini-4-5-free` through the direct Kilo Gateway endpoint (`https://ai-gateway.kilo.ai/api/v1`) with `--fallback none`; the runner aborts before writing results on any 429. Earlier review-03/04 failures were upstream 429 rate limits on the shared Nitrogen Cloud route; direct Kilo removed those. Coding-01 now exits with a final answer, and coding-02 passes after fixing a faulty hidden test: `hidden_tests.rs` asserted `parse_duration("1m30m") == Some(5400)`, but `task.md` says unit groups are summed, so 1m + 30m = 31m = 1860 seconds. Both baseline and agent already returned 1860; correcting the expectation made the baseline 8/8 as well. The agent therefore **matches** the single-prompt baseline at 8/8 on the corrected suite; the earlier 7/8 baseline was an artifact of the bad assertion, and no win over the baseline is claimed.
+Agent suite notes: both modes used `upstage/solar-mini-4-5-free` through the direct Kilo Gateway endpoint (`https://ai-gateway.kilo.ai/api/v1`) with `--fallback none` (GitHub Actions run [51046089372](https://github.com/Developer-source-open/vanta/actions/runs/51046089372), workflow `eval-agent.yml`); the runner aborts before writing results on any 429. Earlier review-03/04 failures were upstream 429 rate limits on the shared Nitrogen Cloud route; direct Kilo removed those. Coding-01 now exits with a final answer, and coding-02 passes after fixing a faulty hidden test: `hidden_tests.rs` asserted `parse_duration("1m30m") == Some(5400)`, but `task.md` says unit groups are summed, so 1m + 30m = 31m = 1860 seconds. Both baseline and agent already returned 1860; correcting the expectation made the baseline 8/8 as well. The agent therefore **matches** the single-prompt baseline at 8/8 on the corrected suite; the earlier 7/8 baseline was an artifact of the bad assertion, and no win over the baseline is claimed.
 
 ## Published context (released models only)
 
@@ -65,6 +65,7 @@ An independent security and code review found issues that were fixed and covered
 - Rust: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --offline -- -D warnings`, 22 tests pass.
 - JS: `node --test cloud/test/*.test.mjs agent/test/*.test.mjs bench/test/*.test.mjs mcp/test/*.test.mjs` -> 91 tests pass, including the real JS/Rust parity test (`[parity] ok: prompts=5 triage=6 max_logit_diff=8.12e-6 max_prob_diff=4.14e-7`).
 - MCP evals: `node mcp/evals/verify.mjs` -> 10/10.
+- Eval runs: agent eval [51046089372](https://github.com/Developer-source-open/vanta/actions/runs/51046089372) (`eval-agent.yml`); triage rerun [51076007262](https://github.com/Developer-source-open/vanta/actions/runs/51076007262) (`eval-triage.yml`).
 - Live: https://vanta-security-gold.vercel.app answers `/`, `/api/health`, `/api/triage`, `/api/generate`, `/api/stats` (`params: 2170566`), `/api/bench`.
 - One command: `bash scripts/finish-line.sh`.
 
