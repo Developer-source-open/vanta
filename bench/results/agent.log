@@ -1,3 +1,18 @@
-[agent-eval] fatal: Error: primary model rate limited during baseline coding-01-slugify: error: all models failed: upstage/solar-mini-4-5-free: Kilo Gateway: Sign up for free to continue and explore 500 other models. Takes 2 minutes, no credit card required. Or come back later. (PROMOTION
-    at main (file:///home/runner/work/vanta/vanta/bench/run_agent_eval.mjs:402:17)
-    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[agent-eval] baseline 1/8 coding-01-slugify pass=true (1322ms) all tests passed
+[agent-eval] baseline 2/8 coding-02-parse-duration pass=false (1387ms) tests failed (exit 101)
+[agent-eval] baseline 3/8 coding-03-header-value pass=true (1104ms) all tests passed
+[agent-eval] baseline 4/8 coding-04-normalize-rel-path pass=true (1163ms) all tests passed
+[agent-eval] baseline 5/8 review-01-py-sqli-cmdi pass=true (1263ms) 2/2 seeded findings matched
+[agent-eval] baseline 6/8 review-02-js-traversal-xss pass=true (1108ms) 2/2 seeded findings matched
+[agent-eval] baseline 7/8 review-03-rust-cmd-secret pass=true (869ms) 2/2 seeded findings matched
+[agent-eval] baseline 8/8 review-04-py-deser-ssrf pass=true (3433ms) 2/2 seeded findings matched
+[agent-eval] agent 1/8 coding-01-slugify pass=true (7714ms) agent exit 0 and all tests passed
+[agent-eval] agent 2/8 coding-02-parse-duration pass=false (15315ms) tests failed (exit 101) (agent exit 0)
+[agent-eval] agent 3/8 coding-03-header-value pass=false (11700ms) tests failed (exit 101) (agent exit 0)
+[agent-eval] agent 4/8 coding-04-normalize-rel-path pass=false (14199ms) tests failed (exit 101) (agent exit 0)
+[agent-eval] agent 5/8 review-01-py-sqli-cmdi pass=false (7011ms) 0/2 findings matched (agent exit 0)
+[agent-eval] agent 6/8 review-02-js-traversal-xss pass=false (6136ms) 1/2 findings matched (agent exit 0)
+[agent-eval] agent 7/8 review-03-rust-cmd-secret pass=false (6188ms) 0/2 findings matched (agent exit 0)
+[agent-eval] agent 8/8 review-04-py-deser-ssrf pass=false (10390ms) 0/2 findings matched (agent exit 0)
+[agent-eval] wrote /home/runner/work/vanta/vanta/bench/results/agent.json
+{"baseline":{"n":8,"passed":7,"pass_rate":0.875,"by_kind":{"coding":{"n":4,"passed":3,"pass_rate":0.75},"review":{"n":4,"passed":4,"pass_rate":1}}},"agent":{"n":8,"passed":1,"pass_rate":0.125,"by_kind":{"coding":{"n":4,"passed":1,"pass_rate":0.25},"review":{"n":4,"passed":0,"pass_rate":0}}}}
