@@ -231,7 +231,7 @@ function benchBlocks(bench) {
     const unranked = Array.isArray(cmp.unranked) ? cmp.unranked : [];
     const notes = Array.isArray(cmp.notes) ? cmp.notes : [];
     const unrankedText = unranked.length ? `Unranked (no usable score): ${unranked.map((u) => `${u.id} (${u.status})`).join(", ")}. ` : "";
-    const keyNote = notes.find((t) => typeof t === "string" && /Frontier-lab/i.test(t)) || "";
+    const keyNote = notes.find((t) => typeof t === "string" && /FRONTIER_API_KEY|paid API key/i.test(t)) || "";
     const note = unrankedText || keyNote ? `${unrankedText}${keyNote}`.trim() : null;
     blocks.push({ title: "Model comparison on the VANTA 13-task suite", columns: ["Entry", "Pass rate", "Passed", "Mode"], rows, numeric: [1, 2], note });
   }
