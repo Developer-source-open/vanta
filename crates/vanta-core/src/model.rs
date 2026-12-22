@@ -971,13 +971,18 @@ impl Model {
         } else {
             prompt.to_vec()
         };
-        if ctx.len() > maxc {
-            let start = ctx.len() - maxc;
+        // Match the JS implementation: keep the most recent bytes while leaving room for the new tokens.
+        let room = maxc.saturating_sub(tokens).max(1);
+        if ctx.len() > room {
+            let start = ctx.len() - room;
             ctx = ctx[start..].to_vec();
         }
         let mut rng = Rng::new(seed ^ 0x5EED_0FA1_1A57_1CE5);
-        let mut out = Vec::with_capacity(tokens);
+        let mut out = Vec::with_capacity(tokens.min(maxc));
         for _ in 0..tokens {
+            if ctx.len() >= maxc {
+                break;
+            }
             let toks: Vec<usize> = ctx.iter().map(|&b| b as usize).collect();
             let mut logits = self.next_logits(&toks);
             let next = if temperature <= 0.0 {
@@ -1001,9 +1006,6 @@ impl Model {
             };
             out.push(next as u8);
             ctx.push(next as u8);
-            if ctx.len() > maxc {
-                ctx.remove(0);
-            }
         }
         out
     }
@@ -1480,16 +1482,18 @@ mod tests {
         let cfg = tiny_cfg();
         let mut m = Model::init(cfg, 31).unwrap();
         m.add_cls_head(32).unwrap();
-        let g1 = m.generate(b"hello", 8, 0.0, 1);
-        let g2 = m.generate(b"hello", 8, 0.0, 2);
+        let g1 = m.generate(b"hello", 3, 0.0, 1);
+        let g2 = m.generate(b"hello", 3, 0.0, 2);
         assert_eq!(g1, g2);
-        assert_eq!(g1.len(), 8);
-        let s1 = m.generate(b"hello", 8, 1.0, 1);
-        let s2 = m.generate(b"hello", 8, 1.0, 1);
+        assert_eq!(g1.len(), 3);
+        let s1 = m.generate(b"hello", 3, 1.0, 1);
+        let s2 = m.generate(b"hello", 3, 1.0, 1);
         assert_eq!(s1, s2);
         // Long prompt is truncated to the recent bytes and still generates.
         let long = vec![b'a'; 40];
         assert_eq!(m.generate(&long, 4, 0.0, 1).len(), 4);
+        // Like JS: reserve room for the new tokens; context never exceeds max_ctx.
+        assert_eq!(m.generate(b"hello", 8, 0.0, 1).len(), 7);
     }
 
     #[test]

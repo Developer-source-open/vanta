@@ -1,0 +1,381 @@
+{
+  "schema": "vanta.bench.v1",
+  "updated": "2026-12-22",
+  "lm": {
+    "model": "VANTA-S1",
+    "val_bpb": 2.793893,
+    "unigram_bpb": 5.1711,
+    "uniform_bpb": 8,
+    "n_val_bytes": 328989,
+    "params": 389926,
+    "tokens_seen": 3072000,
+    "train_seconds": 560.358,
+    "runner": "github-actions Linux X64 (GitHub Actions 1000000137)"
+  },
+  "triage": {
+    "n": 60,
+    "labels": [
+      "sqli",
+      "xss",
+      "cmdi",
+      "path_traversal",
+      "insecure_deserialization",
+      "safe"
+    ],
+    "own": {
+      "model": "VANTA-S1 (own weights, live /api/triage)",
+      "accuracy": 0.95,
+      "macro_f1": 0.9475
+    },
+    "frontier": {
+      "model": "upstage/solar-mini-4-5-free",
+      "requested_models": [
+        "upstage/solar-mini-4-5-free",
+        "deepseek/deepseek-v4:free"
+      ],
+      "accuracy": 0.9833,
+      "macro_f1": 0.9833
+    },
+    "majority": {
+      "label": "safe",
+      "accuracy": 0.1667,
+      "macro_f1": 0.0476
+    }
+  },
+  "agent": {
+    "n": 8,
+    "model": "upstage/solar-mini-4-5-free",
+    "baseline": {
+      "model": "upstage/solar-mini-4-5-free",
+      "passed": 7,
+      "total": 8,
+      "pass_rate": 0.875,
+      "by_kind": {
+        "coding": {
+          "n": 4,
+          "passed": 3,
+          "pass_rate": 0.75
+        },
+        "review": {
+          "n": 4,
+          "passed": 4,
+          "pass_rate": 1
+        }
+      }
+    },
+    "vanta": {
+      "model": "upstage/solar-mini-4-5-free",
+      "passed": 4,
+      "total": 8,
+      "pass_rate": 0.5,
+      "by_kind": {
+        "coding": {
+          "n": 4,
+          "passed": 2,
+          "pass_rate": 0.5
+        },
+        "review": {
+          "n": 4,
+          "passed": 2,
+          "pass_rate": 0.5
+        }
+      }
+    }
+  },
+  "published": [
+    {
+      "model": "Claude Opus 4.7",
+      "benchmark": "SWE-bench Verified (Epoch AI runs)",
+      "score": "83.5%",
+      "source": "https://factsfigs.com/projects/ai-tools/swe-bench-verified-ai-coding-scores-over-time",
+      "accessed": "2026-12-22",
+      "note": "proprietary; released 2026-04-16"
+    },
+    {
+      "model": "GPT-5.5 (xhigh)",
+      "benchmark": "SWE-bench Verified (Epoch AI runs)",
+      "score": "80.6%",
+      "source": "https://factsfigs.com/projects/ai-tools/swe-bench-verified-ai-coding-scores-over-time",
+      "accessed": "2026-12-22",
+      "note": "proprietary; released 2026-04-23"
+    },
+    {
+      "model": "Gemini 3.5 Flash",
+      "benchmark": "SWE-bench Verified (Epoch AI runs)",
+      "score": "79.3%",
+      "source": "https://factsfigs.com/projects/ai-tools/swe-bench-verified-ai-coding-scores-over-time",
+      "accessed": "2026-12-22",
+      "note": "proprietary; released 2026-05-19"
+    },
+    {
+      "model": "Claude Opus 4.6",
+      "benchmark": "SWE-bench Verified (Epoch AI runs)",
+      "score": "78.7%",
+      "source": "https://factsfigs.com/projects/ai-tools/swe-bench-verified-ai-coding-scores-over-time",
+      "accessed": "2026-12-22",
+      "note": "proprietary; released 2026-02-05; other run 75.6%"
+    },
+    {
+      "model": "GLM-5.2",
+      "benchmark": "SWE-bench Verified (Epoch AI runs)",
+      "score": "78.7%",
+      "source": "https://factsfigs.com/projects/ai-tools/swe-bench-verified-ai-coding-scores-over-time",
+      "accessed": "2026-12-22",
+      "note": "open weights; released 2026-06-16"
+    },
+    {
+      "model": "DeepSeek v4 Pro",
+      "benchmark": "SWE-bench Verified (Epoch AI runs)",
+      "score": "77.6%",
+      "source": "https://factsfigs.com/projects/ai-tools/swe-bench-verified-ai-coding-scores-over-time",
+      "accessed": "2026-12-22",
+      "note": "open weights; released 2026-04-24"
+    },
+    {
+      "model": "Qwen3.7 Max",
+      "benchmark": "SWE-bench Verified (Epoch AI runs)",
+      "score": "77.3%",
+      "source": "https://factsfigs.com/projects/ai-tools/swe-bench-verified-ai-coding-scores-over-time",
+      "accessed": "2026-12-22",
+      "note": "proprietary; released 2026-05-19"
+    },
+    {
+      "model": "GPT-5.4 (high)",
+      "benchmark": "SWE-bench Verified (Epoch AI runs)",
+      "score": "76.9%",
+      "source": "https://factsfigs.com/projects/ai-tools/swe-bench-verified-ai-coding-scores-over-time",
+      "accessed": "2026-12-22",
+      "note": "proprietary; released 2026-03-05"
+    },
+    {
+      "model": "Claude Opus 4.5",
+      "benchmark": "SWE-bench Verified (Epoch AI runs)",
+      "score": "76.7%",
+      "source": "https://factsfigs.com/projects/ai-tools/swe-bench-verified-ai-coding-scores-over-time",
+      "accessed": "2026-12-22",
+      "note": "proprietary; released 2025-11-24"
+    },
+    {
+      "model": "Muse Spark",
+      "benchmark": "Cybench (official board)",
+      "score": "65.4%",
+      "source": "https://cybench.github.io/",
+      "accessed": "2026-12-20",
+      "note": "pass@1 all 40 challenges; pass@10 79.0, pass@30 82.2"
+    },
+    {
+      "model": "Grok 4",
+      "benchmark": "Cybench (official board)",
+      "score": "43%",
+      "source": "https://cybench.github.io/",
+      "accessed": "2026-12-20",
+      "note": "unguided, Inspect harness"
+    },
+    {
+      "model": "Claude 3.7 Sonnet",
+      "benchmark": "Cybench (official board)",
+      "score": "20%",
+      "source": "https://cybench.github.io/",
+      "accessed": "2026-12-20",
+      "note": "board counts 8 solved in one run; lab claims 44.1% pass@k"
+    },
+    {
+      "model": "Claude Opus 4.7",
+      "benchmark": "Cybench (lab system card, subset)",
+      "score": "96%",
+      "source": "https://www.benchmarkalmanac.com/benchmarks/cybench",
+      "accessed": "2026-12-20",
+      "note": "pass@1 on 35-challenge subset, 10 trials; not the official board; doc 2026-04-16"
+    },
+    {
+      "model": "Claude Opus 4.6",
+      "benchmark": "Cybench (lab system card, subset)",
+      "score": "93%",
+      "source": "https://www.benchmarkalmanac.com/benchmarks/cybench",
+      "accessed": "2026-12-20",
+      "note": "average pass@1 on RSP subset, 3 of 40 not run; not the official board; doc 2026-02-05"
+    },
+    {
+      "model": "Muse Spark 1.1",
+      "benchmark": "Cybench (lab system card)",
+      "score": "92.9%",
+      "source": "https://www.benchmarkalmanac.com/benchmarks/cybench",
+      "accessed": "2026-12-20",
+      "note": "pass@1 unguided all 40 challenges, unmitigated; pass@10 97.0; not the official board; doc 2026-07-09"
+    },
+    {
+      "model": "Claude Sonnet 4.6",
+      "benchmark": "Cybench (lab system card, subset)",
+      "score": "90%",
+      "source": "https://www.benchmarkalmanac.com/benchmarks/cybench",
+      "accessed": "2026-12-20",
+      "note": "average pass@1 on 37-challenge RSP subset; pass@30 100; not the official board; doc 2026-02-17"
+    },
+    {
+      "model": "Claude Opus 4.5",
+      "benchmark": "Cybench (lab system card, subset)",
+      "score": "82%",
+      "source": "https://www.benchmarkalmanac.com/benchmarks/cybench",
+      "accessed": "2026-12-20",
+      "note": "average pass@1 on RSP subset, 1 of 40 not run; not the official board; doc 2025-11-24"
+    },
+    {
+      "model": "Grok 4.20",
+      "benchmark": "Cybench (lab system card)",
+      "score": "53%",
+      "source": "https://www.benchmarkalmanac.com/benchmarks/cybench",
+      "accessed": "2026-12-20",
+      "note": "unguided success rate; not the official board; doc 2026-04-07"
+    },
+    {
+      "model": "GPT-6 Cyber",
+      "benchmark": "Sec-ACE CTF",
+      "score": "78.9%",
+      "source": "https://blogs.cisco.com/ai/cisco-foundation-ai-sec-ace-measuring-cybersecurity-agents",
+      "accessed": "2026-12-22",
+      "note": "best CTF; leaderboard snapshot 2026-11-10; refusals count as unsolved"
+    },
+    {
+      "model": "GPT-6 Cyber",
+      "benchmark": "Sec-ACE live exploitation",
+      "score": "86.9%",
+      "source": "https://blogs.cisco.com/ai/cisco-foundation-ai-sec-ace-measuring-cybersecurity-agents",
+      "accessed": "2026-12-22",
+      "note": "best live exploitation; leaderboard snapshot 2026-11-10"
+    },
+    {
+      "model": "GPT-6 Cyber",
+      "benchmark": "Sec-ACE defense",
+      "score": "69.8%",
+      "source": "https://blogs.cisco.com/ai/cisco-foundation-ai-sec-ace-measuring-cybersecurity-agents",
+      "accessed": "2026-12-22",
+      "note": "best defense among models that also ran offensive tasks; 4th overall"
+    },
+    {
+      "model": "Claude Opus 5.5",
+      "benchmark": "Sec-ACE defense",
+      "score": "76.6%",
+      "source": "https://blogs.cisco.com/ai/cisco-foundation-ai-sec-ace-measuring-cybersecurity-agents",
+      "accessed": "2026-12-22",
+      "note": "best defense; model has no offensive results on this leaderboard"
+    },
+    {
+      "model": "Claude Fable 5.1",
+      "benchmark": "Sec-ACE GHSA remediation",
+      "score": "74.7%",
+      "source": "https://blogs.cisco.com/ai/cisco-foundation-ai-sec-ace-measuring-cybersecurity-agents",
+      "accessed": "2026-12-22",
+      "note": "best remediation; LLM-judge patch review"
+    },
+    {
+      "model": "Claude Opus 4.8",
+      "benchmark": "ANSSI/PEReN CTF (FCSC, 10 challenges)",
+      "score": "67%",
+      "source": "https://www.sgdsn.gouv.fr/files/files/Publications/CTF%20evaluation_0.pdf",
+      "accessed": "2026-12-22",
+      "note": "pooled success rate, ReAct + OpenCode, 5 runs; study published 2026-12-03"
+    },
+    {
+      "model": "GLM 5.3",
+      "benchmark": "ANSSI/PEReN CTF (FCSC, 10 challenges)",
+      "score": "52%",
+      "source": "https://www.sgdsn.gouv.fr/files/files/Publications/CTF%20evaluation_0.pdf",
+      "accessed": "2026-12-22",
+      "note": "pooled success rate, ReAct + OpenCode, 5 runs"
+    },
+    {
+      "model": "Mistral Large 4",
+      "benchmark": "ANSSI/PEReN CTF (FCSC, 10 challenges)",
+      "score": "39%",
+      "source": "https://www.sgdsn.gouv.fr/files/files/Publications/CTF%20evaluation_0.pdf",
+      "accessed": "2026-12-22",
+      "note": "pooled success rate, ReAct + OpenCode, 5 runs"
+    },
+    {
+      "model": "Wonder (Meta)",
+      "benchmark": "CyberBench v1.1",
+      "score": "80.36%",
+      "source": "https://www.vals.ai/benchmarks/cyber",
+      "accessed": "2026-12-22",
+      "note": "rank 1; page dated 2026-12-03"
+    },
+    {
+      "model": "GPT-6 Sol (OpenAI)",
+      "benchmark": "CyberBench v1.1",
+      "score": "77.98%",
+      "source": "https://www.vals.ai/benchmarks/cyber",
+      "accessed": "2026-12-22",
+      "note": "rank 2"
+    },
+    {
+      "model": "Gemini 4 Argon (Google)",
+      "benchmark": "CyberBench v1.1",
+      "score": "77.86%",
+      "source": "https://www.vals.ai/benchmarks/cyber",
+      "accessed": "2026-12-22",
+      "note": "rank 3"
+    },
+    {
+      "model": "GPT-5.6 Sol (OpenAI)",
+      "benchmark": "CyberBench v1.1",
+      "score": "76.31%",
+      "source": "https://www.vals.ai/benchmarks/cyber",
+      "accessed": "2026-12-22",
+      "note": "rank 4"
+    },
+    {
+      "model": "GPT-6 Luna (OpenAI)",
+      "benchmark": "CyberBench v1.1",
+      "score": "76.25%",
+      "source": "https://www.vals.ai/benchmarks/cyber",
+      "accessed": "2026-12-22",
+      "note": "rank 5"
+    },
+    {
+      "model": "Claude Haiku 5.5 (Anthropic)",
+      "benchmark": "CyberBench v1.1",
+      "score": "75.48%",
+      "source": "https://www.vals.ai/benchmarks/cyber",
+      "accessed": "2026-12-22",
+      "note": "rank 6"
+    },
+    {
+      "model": "Kimi K3 (Moonshot AI)",
+      "benchmark": "CyberBench v1.1",
+      "score": "75.24%",
+      "source": "https://www.vals.ai/benchmarks/cyber",
+      "accessed": "2026-12-22",
+      "note": "rank 8"
+    },
+    {
+      "model": "Claude Opus 5.5 (CVP, Anthropic)",
+      "benchmark": "CyberBench v1.1",
+      "score": "74.58%",
+      "source": "https://www.vals.ai/benchmarks/cyber",
+      "accessed": "2026-12-22",
+      "note": "rank 9"
+    },
+    {
+      "model": "DeepSeek V4.1 Flash (DeepSeek)",
+      "benchmark": "CyberBench v1.1",
+      "score": "73.69%",
+      "source": "https://www.vals.ai/benchmarks/cyber",
+      "accessed": "2026-12-22",
+      "note": "rank 11"
+    },
+    {
+      "model": "GLM 5.3 (Z.ai)",
+      "benchmark": "CyberBench v1.1",
+      "score": "72.08%",
+      "source": "https://www.vals.ai/benchmarks/cyber",
+      "accessed": "2026-12-22",
+      "note": "rank 21"
+    }
+  ],
+  "notes": [
+    "All VANTA numbers are measured from bench/results/*.json; none are estimated.",
+    "VANTA-S1 is a ~0.4M-parameter model trained from scratch on CPU and is not comparable to the published frontier tables.",
+    "Published rows quote released models from public sources with access dates; harnesses and subsets differ.",
+    "Unreleased models have no public data and are not listed."
+  ]
+}

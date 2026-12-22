@@ -88,6 +88,71 @@ function hasRecursiveForceRm(tokens) {
   return { recursive, force, dangerousTarget };
 }
 
+const SHELLS = new Set(["sh", "bash", "zsh", "dash", "ksh"]);
+
+/** Strip env assignments and transparent command wrappers so the real command name is checked. */
+function stripLeadingWrappers(tokens) {
+  let i = 0;
+  while (i < tokens.length) {
+    const raw = tokens[i];
+    if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(raw)) {
+      i++;
+      continue;
+    }
+    const name = path.basename(stripQuotes(raw));
+    if (name === "command" || name === "exec" || name === "time") {
+      i++;
+      while (i < tokens.length && tokens[i].startsWith("-")) i++;
+      continue;
+    }
+    if (name === "env") {
+      i++;
+      while (i < tokens.length && (tokens[i].startsWith("-") || /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[i]))) i++;
+      continue;
+    }
+    if (name === "nohup") {
+      i++;
+      continue;
+    }
+    if (name === "nice") {
+      i++;
+      while (i < tokens.length && (tokens[i].startsWith("-") || /^-?\d+$/.test(tokens[i]))) i++;
+      continue;
+    }
+    if (name === "timeout") {
+      i++;
+      while (i < tokens.length && tokens[i].startsWith("-")) i++;
+      if (i < tokens.length) i++;
+      continue;
+    }
+    break;
+  }
+  return tokens.slice(i);
+}
+
+/** If the tokens start with a shell running an inline -c payload, return that payload. */
+function shellPayload(tokens) {
+  if (tokens.length < 3) return null;
+  const name = path.basename(stripQuotes(tokens[0]));
+  if (!SHELLS.has(name)) return null;
+  for (let i = 1; i < tokens.length; i++) {
+    const t = stripQuotes(tokens[i]);
+    if (t === "--") break;
+    if (/^-[A-Za-z]*c[A-Za-z]*$/.test(t)) {
+      const rest = tokens.slice(i + 1).join(" ").trim();
+      return rest ? stripQuotes(rest) : null;
+    }
+    if (!t.startsWith("-")) break;
+  }
+  return null;
+}
+
+function mentionsVantaControlWrite(segment) {
+  if (!/(?:^|[\/\s'"])\.vanta(?:\/|\b)/.test(segment)) return false;
+  if (/>>?/.test(segment)) return true;
+  return /(?:^|[\s;|&])(?:tee|cp|mv|rm|touch|chmod|chown|ln|truncate|install|dd|sed|perl|python[0-9.]*|node)\b/.test(segment);
+}
+
 export class Scope {
   constructor({ workspace, scopeFile, targets, allowWrite, allowNetwork }) {
     this.workspace = fs.realpathSync(workspace);
@@ -127,13 +192,17 @@ export class Scope {
 
   checkWrite(input) {
     const resolved = this.resolvePath(input);
+    const vantaDir = path.join(this.workspace, ".vanta");
+    if (isInside(resolved, vantaDir)) {
+      throw new ScopeError(`writes to .vanta control files are blocked: ${input}`, "WRITE_DENIED");
+    }
     if (!this.allowWrite) {
       throw new ScopeError(`writes are disabled by scope (allow_write is false): ${input}`, "WRITE_DENIED");
     }
     return resolved;
   }
 
-  checkCommand(command) {
+  checkCommand(command, _depth = 0) {
     if (typeof command !== "string" || !command.trim()) {
       throw new ScopeError("command must be a non-empty string", "INVALID_COMMAND");
     }
@@ -151,11 +220,25 @@ export class Scope {
     if (segments.length === 0) throw new ScopeError("command is empty", "INVALID_COMMAND");
 
     for (const segment of segments) {
-      const tokens = segment.split(/\s+/).filter(Boolean);
+      if (mentionsVantaControlWrite(segment)) {
+        throw new ScopeError("writes to .vanta control files are blocked", "WRITE_DENIED");
+      }
+      const rawTokens = segment.split(/\s+/).filter(Boolean);
+      const tokens = stripLeadingWrappers(rawTokens);
+      if (tokens.length === 0) continue;
+      const inline = shellPayload(tokens);
+      if (inline !== null) {
+        if (_depth >= 4) throw new ScopeError("nested shell command is too deep to verify", "DESTRUCTIVE_DENIED");
+        this.checkCommand(inline, _depth + 1);
+        continue;
+      }
       const name = commandName(tokens);
       if (!name) continue;
 
-      if (DESTRUCTIVE_COMMANDS.has(name) || name.startsWith("mkfs.") || name === "init" && tokens.includes("0")) {
+      if (name === "find" && tokens.some((t) => ["-delete", "-exec", "-execdir", "-ok", "-okdir"].includes(t))) {
+        throw new ScopeError("find with -delete or -exec is blocked", "DESTRUCTIVE_DENIED");
+      }
+      if (DESTRUCTIVE_COMMANDS.has(name) || name.startsWith("mkfs.") || (name === "init" && tokens.includes("0"))) {
         throw new ScopeError(`destructive command is blocked: ${name}`, "DESTRUCTIVE_DENIED");
       }
       if (name === "rm") {

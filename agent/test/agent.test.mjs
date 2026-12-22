@@ -116,6 +116,40 @@ test("malformed replies get one correction; two malformed replies stop", async (
   assert.equal(broken.calls.length, 2);
 });
 
+test("guardrail and empty upstream replies are retried within the step", async (t) => {
+  const { scope } = makeWorkspace(t);
+  const provider = scripted(["Unable to answer question due to internal guardrails", "", finalReply("Recovered after retry")]);
+  const tools = createTools({ scope });
+  const result = await runAgent({ mode: "review", task: "t", workspace: scope.workspace, scope, provider, tools, maxSteps: 2 });
+  assert.equal(result.status, "completed");
+  assert.equal(result.final, "Recovered after retry");
+  assert.equal(result.steps, 1);
+  assert.equal(provider.calls.length, 3);
+});
+
+test("transient provider errors are retried within the step", async (t) => {
+  const { scope } = makeWorkspace(t);
+  const calls = [];
+  const replies = [new Error("provider returned 503: upstream unavailable"), finalReply("Recovered after 503")];
+  let index = 0;
+  const provider = {
+    model: "mock-model",
+    async chat(messages) {
+      calls.push(messages.length);
+      const next = replies[Math.min(index, replies.length - 1)];
+      index++;
+      if (next instanceof Error) throw next;
+      return { text: next, model: "mock-model" };
+    },
+  };
+  const tools = createTools({ scope });
+  const result = await runAgent({ mode: "review", task: "t", workspace: scope.workspace, scope, provider, tools, maxSteps: 2 });
+  assert.equal(result.status, "completed");
+  assert.equal(result.final, "Recovered after 503");
+  assert.equal(calls.length, 2);
+  assert.equal(result.steps, 1);
+});
+
 test("max steps stops a looping agent", async (t) => {
   const { scope } = makeWorkspace(t);
   const provider = scripted([JSON.stringify({ thought: "loop", action: { tool: "list_files", args: {} } })]);

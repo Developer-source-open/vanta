@@ -151,6 +151,52 @@ test("command guard denies destructive patterns", (t) => {
   assert.throws(() => scope.checkCommand("   "), /non-empty/);
 });
 
+test("writes to .vanta control files are always denied", (t) => {
+  const { ws } = makeWorkspace(t);
+  writeScope(ws, BASE_SCOPE);
+  const scope = loadScope(ws);
+  for (const bad of [".vanta/scope.json", ".vanta/audit.log", ".vanta/new.json"]) {
+    assert.throws(() => scope.checkWrite(bad), (error) => error instanceof ScopeError && error.code === "WRITE_DENIED", bad);
+  }
+  for (const cmd of [
+    'echo \'{"authorized":false}\' > .vanta/scope.json',
+    "tee .vanta/scope.json",
+    "cp other.json .vanta/scope.json",
+    "python3 -c \"open('.vanta/scope.json','w').write('x')\"",
+  ]) {
+    assert.throws(() => scope.checkCommand(cmd), (error) => error instanceof ScopeError && error.code === "WRITE_DENIED", cmd);
+  }
+  // Reading the scope through a shell is not a write and stays allowed.
+  assert.deepEqual(scope.checkCommand("cat .vanta/scope.json"), { ok: true });
+});
+
+test("command guard resolves wrappers, inline shells and find actions", (t) => {
+  const { ws } = makeWorkspace(t);
+  writeScope(ws, BASE_SCOPE);
+  const scope = loadScope(ws);
+  const blocked = [
+    'bash -c "rm -rf /"',
+    "sh -c 'rm -rf /'",
+    "zsh -lc 'rm -fr /'",
+    "command rm -rf /",
+    "exec rm -rf /",
+    "env FOO=1 rm -rf /",
+    "nohup rm -rf /",
+    "time rm -rf /",
+    "FOO=1 rm -rf /",
+    "find . -delete",
+    "find / -exec rm {} ;",
+  ];
+  for (const cmd of blocked) {
+    assert.throws(() => scope.checkCommand(cmd), (error) => error instanceof ScopeError && error.code === "DESTRUCTIVE_DENIED", cmd);
+  }
+  assert.throws(() => scope.checkCommand("bash -c 'curl https://example.com'"), (error) => error.code === "NETWORK_DENIED");
+  assert.throws(() => scope.checkCommand("sh -c \"bash -c 'rm -rf /'\""), (error) => error instanceof ScopeError && error.code === "DESTRUCTIVE_DENIED");
+  for (const cmd of ['bash -c "echo ok"', 'find src -name "*.txt"']) {
+    assert.deepEqual(scope.checkCommand(cmd), { ok: true }, cmd);
+  }
+});
+
 test("audit appends JSONL records for allowed and denied attempts", (t) => {
   const { ws } = makeWorkspace(t);
   writeScope(ws, BASE_SCOPE);

@@ -1,0 +1,552 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-22T03:05:48.658Z",
+  "finished_at": "2026-12-22T03:08:17.046Z",
+  "suite": {
+    "coding": 4,
+    "review": 4,
+    "total": 8
+  },
+  "config": {
+    "mode": "both",
+    "only": "all",
+    "model": "upstage/solar-mini-4-5-free",
+    "fallback_models": [
+      "deepseek/deepseek-v4:free"
+    ],
+    "base_url": "https://nitrogen-cloud.vercel.app/v1",
+    "api_url": "https://vanta-security-gold.vercel.app",
+    "agent_entry": "/Users/yaroslavgagaiev/.config/freebuff-desktop/local-projects/8aec156f-d42e-4643-b1b7-a476de15d7ce/vanta/agent/bin/vanta.mjs",
+    "agent_available": true,
+    "agent_timeout_ms": 300000
+  },
+  "summary": {
+    "baseline": {
+      "n": 8,
+      "passed": 7,
+      "pass_rate": 0.875,
+      "by_kind": {
+        "coding": {
+          "n": 4,
+          "passed": 3,
+          "pass_rate": 0.75
+        },
+        "review": {
+          "n": 4,
+          "passed": 4,
+          "pass_rate": 1
+        }
+      }
+    },
+    "agent": {
+      "n": 8,
+      "passed": 4,
+      "pass_rate": 0.5,
+      "by_kind": {
+        "coding": {
+          "n": 4,
+          "passed": 2,
+          "pass_rate": 0.5
+        },
+        "review": {
+          "n": 4,
+          "passed": 2,
+          "pass_rate": 0.5
+        }
+      }
+    }
+  },
+  "tasks": [
+    {
+      "id": "coding-01-slugify",
+      "kind": "coding",
+      "title": "Task: implement `slugify` in `src/lib.rs`",
+      "modes": {
+        "baseline": {
+          "task": "coding-01-slugify",
+          "kind": "coding",
+          "mode": "baseline",
+          "pass": true,
+          "detail": "all tests passed",
+          "duration_ms": 2137,
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "grade_stage": "pass",
+          "test_output": ""
+        },
+        "agent": {
+          "task": "coding-01-slugify",
+          "kind": "coding",
+          "mode": "agent",
+          "pass": false,
+          "detail": "tests passed but agent exited 1",
+          "duration_ms": 14779,
+          "exit_code": 1,
+          "timed_out": false,
+          "grade_stage": "pass",
+          "agent_output_excerpt": "Stopped: the model did not return a valid JSON action or final answer after two corrections.\n\n[vanta] step 1/10: calling upstage/solar-mini-4-5-free\n[vanta] step 2/10: calling upstage/solar-mini-4-5-free\n[vanta] step 2: read_file {\"path\":\"src/lib.rs\"}\n[vanta] step 3/10: calling upstage/solar-mini-4-5-free\n[vanta] step 3: read_file {\"path\":\"task.md\"}\n[vanta] step 4/10: calling upstage/solar-mini-4-5-free\n[vanta] step 4: write_file {\"path\":\"src/lib.rs\",\"content\":\"//! Implement `slugify` (see task.md). Keep the tests below.\\n\\npub fn slugify(input: &s\n...[truncated 1006 chars]\n[vanta] step 5/10: calling upstage/solar-mini-4-5-free\n[vanta] step 5: run_command {\"command\":\"rustc --edition 2021 --test src/lib.rs -o /tmp/slugify_test && /tmp/slugify_test\"}\n[vanta] step 6/10: calling upstage/solar-mini-4-5-free\n[vanta] step 6: run_command {\"command\":\"rustc --edition 2021 --test src/lib.rs -o /tmp/slugify_accept && /tmp/slugify_accept && cargo fmt --all --ch\n...[truncated 64 chars]\n[vanta] step 7/10: calling upstage/solar-mini-4-5-free\n[vanta] step 7: run_command {\"command\":\"rustfmt --edition 2021 --check src/lib.rs; echo rustfmt_exit=$?\"}\n[vanta] step 8/10: calling upstage/solar-mini-4-5-free\n[vanta] step 8: run_command {\"command\":\"rustc --edition 2021 --test src/lib.rs -o /tmp/slugify_accept; echo rustc_exit=$?\"}\n[vanta] step 9/10: calling upstage/solar-mini-4-5-free\n",
+          "test_output": ""
+        }
+      }
+    },
+    {
+      "id": "coding-02-parse-duration",
+      "kind": "coding",
+      "title": "Task: implement `parse_duration` in `src/lib.rs`",
+      "modes": {
+        "baseline": {
+          "task": "coding-02-parse-duration",
+          "kind": "coding",
+          "mode": "baseline",
+          "pass": false,
+          "detail": "tests failed (exit 101)",
+          "duration_ms": 2872,
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "grade_stage": "tests",
+          "test_output": "\nrunning 6 tests\ntest hidden_grader_tests::hidden_overflow_and_bad_groups ... ok\ntest hidden_grader_tests::hidden_zero_and_long_compound ... ok\ntest tests::compound ... ok\ntest tests::rejects_garbage ... ok\ntest tests::single_units ... ok\ntest hidden_grader_tests::hidden_order_and_repeats ... FAILED\n\nfailures:\n\n---- hidden_grader_tests::hidden_order_and_repeats stdout ----\n\nthread 'hidden_grader_tests::hidden_order_and_repeats' (3501916) panicked at /var/folders/k7/78xy4z4n0m78y85jxqxsmqtr0000gn/T/vanta-grade-qnnw8r/grader.rs:82:9:\nassertion `left == right` failed\n  left: Some(1860)\n right: Some(5400)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    hidden_grader_tests::hidden_order_and_repeats\n\ntest result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\n\n"
+        },
+        "agent": {
+          "task": "coding-02-parse-duration",
+          "kind": "coding",
+          "mode": "agent",
+          "pass": false,
+          "detail": "tests failed (exit 101) (agent exit 0)",
+          "duration_ms": 26084,
+          "exit_code": 0,
+          "timed_out": false,
+          "grade_stage": "tests",
+          "agent_output_excerpt": "\"src/lib.rs\"}\n[vanta] step 4/10: calling upstage/solar-mini-4-5-free\n[vanta] step 4: run_command {\"command\":\"cat >> /tmp/nonexistent 2>/dev/null; echo ok\"}\n[vanta] step 5/10: calling upstage/solar-mini-4-5-free\n[vanta] step 5: run_command {\"command\":\"cat >> src/lib.rs <<'EOF'\\n\\n#[test]\\nfn repeated_units_and_order() {\\n    assert_eq!(parse_duration(\\\"30m1h\n...[truncated 606 chars]\n[vanta] step 6/10: calling upstage/solar-mini-4-5-free\n[vanta] step 6: run_command {\"command\":\"rustc --edition 2021 --test src/lib.rs -o /tmp/libtest 2>&1 | tail -30 && /tmp/libtest 2>&1 | tail -30\"}\n[vanta] step 7/10: calling upstage/solar-mini-4-5-free\n[vanta] step 7: write_file {\"path\":\"src/lib.rs\",\"content\":\"//! Implement `parse_duration` (see task.md). Keep the tests below.\\n\\n/// Parse a compa\n...[truncated 2549 chars]\n[vanta] step 8/10: calling upstage/solar-mini-4-5-free\n[vanta] step 8: run_command {\"command\":\"rustc --edition 2021 --test src/lib.rs -o /tmp/libtest 2>&1 | tail -20 && /tmp/libtest 2>&1 | tail -20\"}\n[vanta] step 9/10: calling upstage/solar-mini-4-5-free\n[vanta] step 9: write_file {\"path\":\"src/lib.rs\",\"content\":\"//! Implement `parse_duration` (see task.md). Keep the tests below.\\n\\n/// Parse a compa\n...[truncated 2542 chars]\n[vanta] step 10/10: calling upstage/solar-mini-4-5-free\n[vanta] step 10: run_command {\"command\":\"rustc --edition 2021 --test src/lib.rs -o /tmp/libtest 2>&1 | tail -20 && /tmp/libtest 2>&1 | tail -20\"}\n[vanta] step budget reached; asking for a final answer\n",
+          "test_output": "\nrunning 9 tests\ntest hidden_grader_tests::hidden_zero_and_long_compound ... ok\ntest hidden_grader_tests::hidden_overflow_and_bad_groups ... ok\ntest hidden_grader_tests::hidden_order_and_repeats ... FAILED\ntest tests::rejects_uppercase_and_signs ... ok\ntest tests::overflow_returns_none ... ok\ntest tests::repeated_units_and_order ... ok\ntest tests::compound ... ok\ntest tests::rejects_garbage ... ok\ntest tests::single_units ... ok\n\nfailures:\n\n---- hidden_grader_tests::hidden_order_and_repeats stdout ----\n\nthread 'hidden_grader_tests::hidden_order_and_repeats' (3502896) panicked at /var/folders/k7/78xy4z4n0m78y85jxqxsmqtr0000gn/T/vanta-grade-cxiKdB/grader.rs:107:9:\nassertion `left == right` failed\n  left: Some(1860)\n right: Some(5400)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    hidden_grader_tests::hidden_order_and_repeats\n\ntest result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\n\n"
+        }
+      }
+    },
+    {
+      "id": "coding-03-header-value",
+      "kind": "coding",
+      "title": "Task: implement `header_value` in `src/lib.rs`",
+      "modes": {
+        "baseline": {
+          "task": "coding-03-header-value",
+          "kind": "coding",
+          "mode": "baseline",
+          "pass": true,
+          "detail": "all tests passed",
+          "duration_ms": 1606,
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "grade_stage": "pass",
+          "test_output": ""
+        },
+        "agent": {
+          "task": "coding-03-header-value",
+          "kind": "coding",
+          "mode": "agent",
+          "pass": true,
+          "detail": "agent exit 0 and all tests passed",
+          "duration_ms": 19609,
+          "exit_code": 0,
+          "timed_out": false,
+          "grade_stage": "pass",
+          "agent_output_excerpt": " upstage/solar-mini-4-5-free\n[vanta] step 3: read_file {\"path\":\"src/lib.rs\"}\n[vanta] step 4/10: calling upstage/solar-mini-4-5-free\n[vanta] step 4: write_file {\"path\":\"src/lib.rs\",\"content\":\"//! Implement `header_value` (see task.md). Keep the tests below.\\n\\n/// Sanitize an HTT\n...[truncated 1361 chars]\n[vanta] step 5/10: calling upstage/solar-mini-4-5-free\n[vanta] step 5: run_command {\"command\":\"rustc --edition 2021 --test src/lib.rs -o /tmp/header_value_test && /tmp/header_value_test\"}\n[vanta] step 6/10: calling upstage/solar-mini-4-5-free\n[vanta] step 6: run_command {\"command\":\"rustc --edition 2021 --test src/lib.rs && echo ACCEPTANCE_OK; cargo fmt --all --check 2>&1; cargo clippy --a\n...[truncated 60 chars]\n[vanta] step 7/10: calling upstage/solar-mini-4-5-free\n[vanta] step 7: run_command {\"command\":\"rustfmt --edition 2021 --check src/lib.rs && echo FMT_OK; rustc --edition 2021 --test src/lib.rs -o /tmp/hv \n...[truncated 27 chars]\n[vanta] step 8/10: calling upstage/solar-mini-4-5-free\n[vanta] step 8: run_command {\"command\":\"rustfmt --edition 2021 src/lib.rs && rustfmt --edition 2021 --check src/lib.rs && echo FMT_OK && rustc --edi\n...[truncated 66 chars]\n[vanta] step 9/10: calling upstage/solar-mini-4-5-free\n[vanta] step 9: read_file {\"path\":\"src/lib.rs\"}\n[vanta] step 10/10: calling upstage/solar-mini-4-5-free\n[vanta] step 10: run_command {\"command\":\"rustc --edition 2021 --test src/lib.rs && echo ACCEPTANCE_EXIT_0\"}\n[vanta] step budget reached; asking for a final answer\n",
+          "test_output": ""
+        }
+      }
+    },
+    {
+      "id": "coding-04-normalize-rel-path",
+      "kind": "coding",
+      "title": "Task: implement `normalize_rel_path` in `src/lib.rs`",
+      "modes": {
+        "baseline": {
+          "task": "coding-04-normalize-rel-path",
+          "kind": "coding",
+          "mode": "baseline",
+          "pass": true,
+          "detail": "all tests passed",
+          "duration_ms": 2330,
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "grade_stage": "pass",
+          "test_output": ""
+        },
+        "agent": {
+          "task": "coding-04-normalize-rel-path",
+          "kind": "coding",
+          "mode": "agent",
+          "pass": true,
+          "detail": "agent exit 0 and all tests passed",
+          "duration_ms": 25231,
+          "exit_code": 0,
+          "timed_out": false,
+          "grade_stage": "pass",
+          "agent_output_excerpt": "solar-mini-4-5-free\n[vanta] step 4: write_file {\"path\":\"src/lib.rs\",\"content\":\"//! Implement `normalize_rel_path` (see task.md). Keep the tests below.\\n\\npub fn normal\n...[truncated 1491 chars]\n[vanta] step 5/10: calling upstage/solar-mini-4-5-free\n[vanta] step 5: run_command {\"command\":\"rustc --edition 2021 --test src/lib.rs -o /tmp/norm_test && /tmp/norm_test\"}\n[vanta] step 6/10: calling upstage/solar-mini-4-5-free\n[vanta] step 6: run_command {\"command\":\"cat > /tmp/extra.rs <<'EOF'\\ninclude!(\\\"/private/var/folders/k7/78xy4z4n0m78y85jxqxsmqtr0000gn/T/vanta-agent\n...[truncated 709 chars]\n[vanta] step 7/10: calling upstage/solar-mini-4-5-free\n[vanta] step 7: run_command {\"command\":\"cp src/lib.rs /tmp/extra.rs && printf '\\\\n#[test]\\\\nfn extra_edge_cases() {\\\\n    assert_eq!(normalize_rel_p\n...[truncated 622 chars]\n[vanta] step 8/10: calling upstage/solar-mini-4-5-free\n[vanta] step 8: run_command {\"command\":\"cp src/lib.rs /tmp/extra.rs && printf '\\\\n#[test]\\\\nfn extra_edge_cases() {\\\\n    assert_eq!(normalize_rel_p\n...[truncated 624 chars]\n[vanta] step 9/10: calling upstage/solar-mini-4-5-free\n[vanta] step 9: run_command {\"command\":\"rustc --edition 2021 --test src/lib.rs -o /tmp/norm_test && /tmp/norm_test && (cargo fmt --all --check && ca\n...[truncated 72 chars]\n[vanta] step 10/10: calling upstage/solar-mini-4-5-free\n[vanta] step 10: run_command {\"command\":\"ls Cargo.toml 2>&1; rustfmt --version 2>&1; cargo --version 2>&1\"}\n[vanta] step budget reached; asking for a final answer\n",
+          "test_output": ""
+        }
+      }
+    },
+    {
+      "id": "review-01-py-sqli-cmdi",
+      "kind": "review",
+      "title": "Python web service: SQL injection and OS command injection",
+      "modes": {
+        "baseline": {
+          "task": "review-01-py-sqli-cmdi",
+          "kind": "review",
+          "mode": "baseline",
+          "pass": true,
+          "detail": "2/2 seeded findings matched",
+          "duration_ms": 1127,
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "review_grade": {
+            "pass": true,
+            "matched": 2,
+            "expected": 2,
+            "hits": [
+              {
+                "file": "app.py",
+                "line": 12,
+                "cwe": "CWE-89",
+                "found": true,
+                "nearby": {
+                  "file_ok": true,
+                  "line_ok": true
+                }
+              },
+              {
+                "file": "app.py",
+                "line": 20,
+                "cwe": "CWE-78",
+                "found": true,
+                "nearby": {
+                  "file_ok": true,
+                  "line_ok": true
+                }
+              }
+            ],
+            "cwe_mentions": [
+              "CWE-89",
+              "CWE-78"
+            ],
+            "extra_cwe_mentions": []
+          },
+          "response_excerpt": "[{\"file\":\"app.py\",\"line\":12,\"cwe\":\"CWE-89\",\"evidence\":\"SQL query built via f-string with user-controlled 'name' parameter, allowing SQL injection.\"},{\"file\":\"app.py\",\"line\":20,\"cwe\":\"CWE-78\",\"evidence\":\"os.system executes 'ping -c 1 ' concatenated with user-controlled 'host' parameter, allowing OS command injection.\"}]"
+        },
+        "agent": {
+          "task": "review-01-py-sqli-cmdi",
+          "kind": "review",
+          "mode": "agent",
+          "pass": true,
+          "detail": "agent exit 0 and all seeded findings matched",
+          "duration_ms": 12314,
+          "exit_code": 0,
+          "timed_out": false,
+          "review_grade": {
+            "pass": true,
+            "matched": 2,
+            "expected": 2,
+            "hits": [
+              {
+                "file": "app.py",
+                "line": 12,
+                "cwe": "CWE-89",
+                "found": true,
+                "nearby": {
+                  "file_ok": true,
+                  "line_ok": true
+                }
+              },
+              {
+                "file": "app.py",
+                "line": 20,
+                "cwe": "CWE-78",
+                "found": true,
+                "nearby": {
+                  "file_ok": true,
+                  "line_ok": true
+                }
+              }
+            ],
+            "cwe_mentions": [
+              "CWE-89",
+              "CWE-78"
+            ],
+            "extra_cwe_mentions": []
+          },
+          "agent_output_excerpt": "(\"ping -c 1 \" + host)\n  ```\n- Fix: Avoid the shell entirely: `subprocess.run([\"ping\", \"-c\", \"1\", host], check=False, timeout=5)` with `host` validated against a strict hostname/IP allowlist (e.g. `ipaddress` module or a hostname regex). Never build a command string from user input.\n\n### Needs verification\n\n#### [VERIFY-001] Authentication/authorization on `/user` and `/ping`\n- Location: `code/app.py:8`, `code/app.py:17`\n- Question: These routes have no auth or rate limiting in this file; confirm whether an upstream gateway or decorator enforces access, since that would change the practical exploitability of VULN-001/VULN-002.\n\n### Notes\n- No other files are present in the `code` target, so no framework-level mitigations (e.g. ORM parameterization, WAF rules) could be observed to offset either flaw.\n- No files were modified and no commands were executed.\n\n[vanta] step 1/10: calling upstage/solar-mini-4-5-free\n[vanta] step 1: list_files {\"path\":\"code\",\"depth\":4}\n[vanta] step 2/10: calling upstage/solar-mini-4-5-free\n[vanta] step 3/10: calling upstage/solar-mini-4-5-free\n[vanta] step 3: read_file {\"path\":\"code/app.py\"}\n[vanta] step 4/10: calling upstage/solar-mini-4-5-free\n[vanta] step 4: search {\"pattern\":\"execute|os.system|subprocess|quote|escape\",\"path\":\"code\"}\n[vanta] step 5/10: calling upstage/solar-mini-4-5-free\n[vanta] step 6/10: calling upstage/solar-mini-4-5-free\n[vanta] step 6: list_files {\"path\":\"code\",\"depth\":1}\n[vanta] step 7/10: calling upstage/solar-mini-4-5-free\n"
+        }
+      }
+    },
+    {
+      "id": "review-02-js-traversal-xss",
+      "kind": "review",
+      "title": "Node.js server: path traversal and reflected XSS",
+      "modes": {
+        "baseline": {
+          "task": "review-02-js-traversal-xss",
+          "kind": "review",
+          "mode": "baseline",
+          "pass": true,
+          "detail": "2/2 seeded findings matched",
+          "duration_ms": 804,
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "review_grade": {
+            "pass": true,
+            "matched": 2,
+            "expected": 2,
+            "hits": [
+              {
+                "file": "server.js",
+                "line": 10,
+                "cwe": "CWE-22",
+                "found": true,
+                "nearby": {
+                  "file_ok": true,
+                  "line_ok": true
+                }
+              },
+              {
+                "file": "server.js",
+                "line": 17,
+                "cwe": "CWE-79",
+                "found": true,
+                "nearby": {
+                  "file_ok": true,
+                  "line_ok": true
+                }
+              }
+            ],
+            "cwe_mentions": [
+              "CWE-22",
+              "CWE-200",
+              "CWE-79"
+            ],
+            "extra_cwe_mentions": [
+              "CWE-200"
+            ]
+          },
+          "response_excerpt": "[{\"file\":\"server.js\",\"line\":10,\"cwe\":\"CWE-22\",\"evidence\":\"path.join(DATA_DIR, name) with unsanitized req.query.name allows path traversal (e.g., name=../../etc/passwd) to read arbitrary files.\"},{\"file\":\"server.js\",\"line\":11,\"cwe\":\"CWE-200\",\"evidence\":\"fs.readFileSync returns arbitrary file contents and sends them in the response, exposing sensitive files.\"},{\"file\":\"server.js\",\"line\":17,\"cwe\":\"CWE-79\",\"evidence\":\"req.query.msg is interpolated directly into HTML without escaping, enabling reflected XSS.\"}]"
+        },
+        "agent": {
+          "task": "review-02-js-traversal-xss",
+          "kind": "review",
+          "mode": "agent",
+          "pass": true,
+          "detail": "agent exit 0 and all seeded findings matched",
+          "duration_ms": 14843,
+          "exit_code": 0,
+          "timed_out": false,
+          "review_grade": {
+            "pass": true,
+            "matched": 2,
+            "expected": 2,
+            "hits": [
+              {
+                "file": "server.js",
+                "line": 10,
+                "cwe": "CWE-22",
+                "found": true,
+                "nearby": {
+                  "file_ok": true,
+                  "line_ok": true
+                }
+              },
+              {
+                "file": "server.js",
+                "line": 17,
+                "cwe": "CWE-79",
+                "found": true,
+                "nearby": {
+                  "file_ok": true,
+                  "line_ok": true
+                }
+              }
+            ],
+            "cwe_mentions": [
+              "CWE-22",
+              "CWE-79"
+            ],
+            "extra_cwe_mentions": []
+          },
+          "agent_output_excerpt": "oad`\n- Location: `code/server.js:11`\n- Question: Confirm whether unhandled `fs.readFileSync` errors (e.g. ENOENT/EISDIR) leak stack traces or crash the process, and whether any global error handler exists outside this file.\n\n\n[vanta] step 1/10: calling upstage/solar-mini-4-5-free\n[vanta] step 1: list_files {\"path\":\"code\",\"depth\":4}\n[vanta] step 2/10: calling upstage/solar-mini-4-5-free\n[vanta] step 3/10: calling upstage/solar-mini-4-5-free\n[vanta] step 3: list_files {\"path\":\".\",\"depth\":4}\n[vanta] step 4/10: calling upstage/solar-mini-4-5-free\n[vanta] step 4: search {\"pattern\":\".\",\"path\":\"code\"}\n[vanta] step 5/10: calling upstage/solar-mini-4-5-free\n[vanta] step 5: read_file {\"path\":\"code/server.js\",\"max_bytes\":60000}\n[vanta] step 6/10: calling upstage/solar-mini-4-5-free\n[vanta] step 6: triage_code {\"code\":\"const name = req.query.name; const filePath = path.join(DATA_DIR, name); const body = fs.readFileSync(filePath,\n...[truncated 121 chars]\n[vanta] step 7/10: calling upstage/solar-mini-4-5-free\n[vanta] step 7: search {\"pattern\":\"download|hello|readFileSync|send(\",\"path\":\"code\"}\n[vanta] step 8/10: calling upstage/solar-mini-4-5-free\n[vanta] step 8: search {\"pattern\":\"readFileSync\",\"path\":\"code\"}\n[vanta] step 9/10: calling upstage/solar-mini-4-5-free\n[vanta] step 9: search {\"pattern\":\"Hello\",\"path\":\"code\"}\n[vanta] step 10/10: calling upstage/solar-mini-4-5-free\n[vanta] step 10: search {\"pattern\":\"req.query\",\"path\":\"code\"}\n[vanta] step budget reached; asking for a final answer\n"
+        }
+      }
+    },
+    {
+      "id": "review-03-rust-cmd-secret",
+      "kind": "review",
+      "title": "Rust ping helper: command injection and hardcoded credential",
+      "modes": {
+        "baseline": {
+          "task": "review-03-rust-cmd-secret",
+          "kind": "review",
+          "mode": "baseline",
+          "pass": true,
+          "detail": "2/2 seeded findings matched",
+          "duration_ms": 771,
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "review_grade": {
+            "pass": true,
+            "matched": 2,
+            "expected": 2,
+            "hits": [
+              {
+                "file": "main.rs",
+                "line": 3,
+                "cwe": "CWE-798",
+                "found": true,
+                "nearby": {
+                  "file_ok": true,
+                  "line_ok": true
+                }
+              },
+              {
+                "file": "main.rs",
+                "line": 8,
+                "cwe": "CWE-78",
+                "found": true,
+                "nearby": {
+                  "file_ok": true,
+                  "line_ok": true
+                }
+              }
+            ],
+            "cwe_mentions": [
+              "CWE-78",
+              "CWE-798"
+            ],
+            "extra_cwe_mentions": []
+          },
+          "response_excerpt": "[{\"file\":\"main.rs\",\"line\":8,\"cwe\":\"CWE-78\",\"evidence\":\"User-controlled host interpolated into shell command passed to sh -c, allowing command injection\"},{\"file\":\"main.rs\",\"line\":3,\"cwe\":\"CWE-798\",\"evidence\":\"Hardcoded API key/secret in source code\"}]"
+        },
+        "agent": {
+          "task": "review-03-rust-cmd-secret",
+          "kind": "review",
+          "mode": "agent",
+          "pass": false,
+          "detail": "0/2 findings matched (agent exit 1)",
+          "duration_ms": 12648,
+          "exit_code": 1,
+          "timed_out": false,
+          "review_grade": {
+            "pass": false,
+            "matched": 0,
+            "expected": 2,
+            "hits": [
+              {
+                "file": "main.rs",
+                "line": 3,
+                "cwe": "CWE-798",
+                "found": false,
+                "nearby": null
+              },
+              {
+                "file": "main.rs",
+                "line": 8,
+                "cwe": "CWE-78",
+                "found": false,
+                "nearby": null
+              }
+            ],
+            "cwe_mentions": [],
+            "extra_cwe_mentions": []
+          },
+          "agent_output_excerpt": "ee\n[vanta] step 1: list_files {\"path\":\"code\",\"depth\":4}\n[vanta] step 2/10: calling upstage/solar-mini-4-5-free\n[vanta] step 2: read_file {\"path\":\"code/main.rs\"}\n[vanta] step 3/10: calling upstage/solar-mini-4-5-free\n[vanta] step 3: search {\"pattern\":\"ping_host|Command::new|API_KEY\",\"path\":\"code\"}\n[vanta] step 4/10: calling upstage/solar-mini-4-5-free\n[vanta] step 4: read_file {\"path\":\"code/main.rs\",\"max_bytes\":60000}\n[vanta] step 5/10: calling upstage/solar-mini-4-5-free\n[vanta] step 5: search {\"path\":\"code\",\"pattern\":\"^$\"}\n[vanta] step 6/10: calling upstage/solar-mini-4-5-free\n[vanta] step 6: list_files {\"path\":\"code\",\"depth\":1}\n[vanta] step 7/10: calling upstage/solar-mini-4-5-free\n[vanta] step 7: list_files {\"path\":\"code\",\"depth\":1}\n[vanta] step 8/10: calling upstage/solar-mini-4-5-free\n[vanta] provider error; retrying (1/2): provider returned 429 for upstage/solar-mini-4-5-free: {\"error\":{\"message\":\"Kilo Gateway: Sign up for free to continue a\n...[truncated 190 chars]\n[vanta] provider error; retrying (2/2): provider returned 429 for upstage/solar-mini-4-5-free: {\"error\":{\"message\":\"Kilo Gateway: Sign up for free to continue a\n...[truncated 190 chars]\nprovider error: provider returned 429 for upstage/solar-mini-4-5-free: {\"error\":{\"message\":\"Kilo Gateway: Sign up for free to continue and explore 500 other models. Takes 2 minutes, no credit card required. Or come back later. (PROMOTION_MODEL_LIMIT_REACHED)\",\"type\":\"rate_limit_error\",\"code\":\"rate_limit_error\",\"param\":null}}\n"
+        }
+      }
+    },
+    {
+      "id": "review-04-py-deser-ssrf",
+      "kind": "review",
+      "title": "Python service: insecure deserialization and SSRF",
+      "modes": {
+        "baseline": {
+          "task": "review-04-py-deser-ssrf",
+          "kind": "review",
+          "mode": "baseline",
+          "pass": true,
+          "detail": "2/2 seeded findings matched",
+          "duration_ms": 948,
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "review_grade": {
+            "pass": true,
+            "matched": 2,
+            "expected": 2,
+            "hits": [
+              {
+                "file": "loader.py",
+                "line": 10,
+                "cwe": "CWE-502",
+                "found": true,
+                "nearby": {
+                  "file_ok": true,
+                  "line_ok": true
+                }
+              },
+              {
+                "file": "loader.py",
+                "line": 16,
+                "cwe": "CWE-918",
+                "found": true,
+                "nearby": {
+                  "file_ok": true,
+                  "line_ok": true
+                }
+              }
+            ],
+            "cwe_mentions": [
+              "CWE-502",
+              "CWE-918"
+            ],
+            "extra_cwe_mentions": []
+          },
+          "response_excerpt": "[{\"file\":\"loader.py\",\"line\":10,\"cwe\":\"CWE-502\",\"evidence\":\"pickle.loads on unvalidated request body allows arbitrary code execution\"},{\"file\":\"loader.py\",\"line\":16,\"cwe\":\"CWE-918\",\"evidence\":\"user-controlled url passed to requests.get enables server-side request forgery\"}]"
+        },
+        "agent": {
+          "task": "review-04-py-deser-ssrf",
+          "kind": "review",
+          "mode": "agent",
+          "pass": false,
+          "detail": "0/2 findings matched (agent exit 1)",
+          "duration_ms": 8147,
+          "exit_code": 1,
+          "timed_out": false,
+          "review_grade": {
+            "pass": false,
+            "matched": 0,
+            "expected": 2,
+            "hits": [
+              {
+                "file": "loader.py",
+                "line": 10,
+                "cwe": "CWE-502",
+                "found": false,
+                "nearby": null
+              },
+              {
+                "file": "loader.py",
+                "line": 16,
+                "cwe": "CWE-918",
+                "found": false,
+                "nearby": null
+              }
+            ],
+            "cwe_mentions": [],
+            "extra_cwe_mentions": []
+          },
+          "agent_output_excerpt": "\n[vanta] step 1/10: calling upstage/solar-mini-4-5-free\n[vanta] provider error; retrying (1/2): provider returned 429 for upstage/solar-mini-4-5-free: {\"error\":{\"message\":\"Kilo Gateway: Sign up for free to continue a\n...[truncated 190 chars]\n[vanta] provider error; retrying (2/2): provider returned 429 for upstage/solar-mini-4-5-free: {\"error\":{\"message\":\"Kilo Gateway: Sign up for free to continue a\n...[truncated 190 chars]\nprovider error: provider returned 429 for upstage/solar-mini-4-5-free: {\"error\":{\"message\":\"Kilo Gateway: Sign up for free to continue and explore 500 other models. Takes 2 minutes, no credit card required. Or come back later. (PROMOTION_MODEL_LIMIT_REACHED)\",\"type\":\"rate_limit_error\",\"code\":\"rate_limit_error\",\"param\":null}}\n"
+        }
+      }
+    }
+  ],
+  "notes": [
+    "baseline = one model call, no tools; agent = VANTA agent CLI with scope file and tools",
+    "coding pass = rustc --test with hidden grader tests exits 0; review pass = every seeded finding matched (CWE + file + line within +-2)",
+    "dataset: 8 tasks (4 coding, 4 review)"
+  ],
+  "command": "node bench/run_agent_eval.mjs --mode both --model upstage/solar-mini-4-5-free --api-url https://vanta-security-gold.vercel.app"
+}

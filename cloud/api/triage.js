@@ -1,6 +1,6 @@
 import { classify } from "../lib/model.js";
 import { loadModel } from "../lib/store.js";
-import { HttpError, sendJson, methodNotAllowed, readJsonBody, isPlainObject, handleError } from "../lib/http.js";
+import { HttpError, sendJson, methodNotAllowed, requireJsonContentType, readJsonBody, isPlainObject, handleError } from "../lib/http.js";
 
 const MAX_BODY_BYTES = 8 * 1024;
 const MAX_CODE_BYTES = 2000;
@@ -8,6 +8,7 @@ const MAX_CODE_BYTES = 2000;
 export default async function handler(req, res) {
   if (req.method !== "POST") return methodNotAllowed(res, "POST");
   try {
+    requireJsonContentType(req);
     const body = await readJsonBody(req, { maxBytes: MAX_BODY_BYTES });
     if (!isPlainObject(body)) throw new HttpError(400, "Request body must be a JSON object");
 

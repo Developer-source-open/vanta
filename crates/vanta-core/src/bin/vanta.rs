@@ -305,12 +305,14 @@ fn cmd_export_js(args: &Args) -> Result<(), String> {
     Ok(())
 }
 
-fn parity_prompts() -> [&'static str; 4] {
-    [
-        "VANTA-S1 security log: ",
-        "fn check_path(input: &str) -> bool {",
-        "SELECT * FROM users WHERE name = '",
-        "authorized security review:\n- ",
+fn parity_prompts() -> Vec<String> {
+    vec![
+        "VANTA-S1 security log: ".to_string(),
+        "fn check_path(input: &str) -> bool {".to_string(),
+        "SELECT * FROM users WHERE name = '".to_string(),
+        "authorized security review:\n- ".to_string(),
+        // Longer than max_ctx (192) to pin the long-prompt truncation rule shared with JS.
+        "fn check_path(input: &str) -> bool { return input.contains(\"..\"); }\n".repeat(4),
     ]
 }
 
@@ -327,7 +329,12 @@ fn cmd_parity(args: &Args) -> Result<(), String> {
             .map(|b| b as usize)
             .collect();
         let mut part = format!(
-            "{{\"prompt\":\"{}\",\"greedy\":[{}]",
+            "{{\"bytes\":[{}],\"prompt\":\"{}\",\"greedy\":[{}]",
+            bytes
+                .iter()
+                .map(|v| v.to_string())
+                .collect::<Vec<_>>()
+                .join(","),
             json_escape(p),
             greedy
                 .iter()
@@ -558,7 +565,8 @@ mod tests {
     #[test]
     fn test_parity_prompt_list_is_stable() {
         let prompts = parity_prompts();
-        assert_eq!(prompts.len(), 4);
+        assert!(prompts.len() >= 5);
         assert!(prompts.iter().all(|p| !p.is_empty()));
+        assert!(prompts.iter().any(|p| p.len() > 192));
     }
 }

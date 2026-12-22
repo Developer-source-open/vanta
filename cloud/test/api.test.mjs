@@ -207,6 +207,18 @@ test("triage rejects bad input", async () => {
   assert.equal(bad.status, 400);
 });
 
+test("POST endpoints require an application/json content type", async () => {
+  for (const pathname of ["/api/triage", "/api/generate"]) {
+    const plain = await request(pathname, { method: "POST", rawBody: '{"code":"x","prompt":"x"}', headers: { "content-type": "text/plain" } });
+    assert.equal(plain.status, 415, pathname);
+    assert.match(plain.json.error.message, /application\/json/);
+    const implicit = await fetch(baseUrl + pathname, { method: "POST", body: '{"code":"x","prompt":"x"}' });
+    assert.equal(implicit.status, 415, `${pathname} without explicit content type`);
+    const json = await request(pathname, { method: "POST", rawBody: '{"code":"x","prompt":"x"}', headers: { "content-type": "application/json; charset=UTF-8" } });
+    assert.equal(json.status, 200, `${pathname} with charset should pass the content-type check`);
+  }
+});
+
 test("weight states: missing triage head and corrupt weights file", async () => {
   const noCls = makeMockWeights({ hasCls: false });
   writeData("weights.json", noCls);

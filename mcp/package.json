@@ -1,0 +1,16 @@
+{
+  "name": "vanta-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency MCP stdio server exposing VANTA-S1 triage/generation, scope guard checks, static inspection and measured results",
+  "bin": {
+    "vanta-mcp": "server.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

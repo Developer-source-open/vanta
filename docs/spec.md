@@ -6,7 +6,7 @@ Build VANTA, an authorized security AI system, within the real limits of this ma
 
 1. **VANTA-S1**: an own-weight model trained from scratch (no pretrained base). Rust trainer and inference. Two heads on one backbone: byte-level language model and 6-class security triage classifier. Uncensored by construction: no refusal fine-tune, no output filter, no RLHF layer.
 2. **VANTA Agent**: a scope-guarded agent CLI for authorized security review, static reverse engineering and agentic Rust coding. It uses VANTA-S1 for triage and routes hard reasoning to reachable models through Nitrogen Cloud, including an open uncensored (heretic) route when requested.
-3. **VANTA Cloud**: Vercel project `vanta` serving the scorecard page and the VANTA-S1 inference API (own weights run in a Node function).
+3. **VANTA Cloud**: Vercel project `vanta-security` (live at https://vanta-security-gold.vercel.app, GitHub repo `Developer-source-open/vanta`, root `cloud/`) serving the scorecard page and the VANTA-S1 inference API (own weights run in a Node function).
 4. **Evidence**: real measured numbers for VANTA-S1 and the agent harness, published benchmark numbers for other models with sources, and an honest limits section.
 
 ## Hard truth (must appear in README, scorecard and final report)
@@ -68,14 +68,14 @@ Linear layouts: `y[o] = sum_i x[i] * W[o*in + i] + b[o]` (row-major `[out][in]`)
 ### Init and training
 
 - Init: normal(0, 0.02) for matrices and embeddings; 1.0 for norm gains; 0 for biases; residual output projections (`wo`, `w2`) scaled by `1/sqrt(2*layers)`.
-- AdamW: lr 3e-3, betas (0.9, 0.95), eps 1e-8, weight decay 0.01, global grad-norm clip 1.0, warmup 100 steps, cosine decay to 10% lr. Batch 16 sequences x `lm_seq=128` bytes. Default seed 1337.
-- Classifier stage: init from LM checkpoint, add classifier head (small normal init), train all params with lr 1e-3 for 30 epochs over `data/triage/train.jsonl`, batch 16, same AdamW/clip. Save combined checkpoint with `has_cls=1`.
+- AdamW: lr 3e-3, betas (0.9, 0.95), eps 1e-8, weight decay 0.01 (applied only to embeddings and matrices, not norms or biases), global grad-norm clip 1.0, warmup 100 steps, cosine decay to 10% lr. Batch 16 sequences x `lm_seq=128` bytes. Default seed 1337. Production cloud run: 1500 steps, 4 threads.
+- Classifier stage: init from LM checkpoint, add classifier head (small normal init; params total 389,926), train all params with lr 2e-3 for 20 epochs over `data/triage/train.jsonl`, batch 16, same AdamW/clip. Save combined checkpoint with `has_cls=1`.
 - Metrics: LM val bits-per-byte `nll / (ln(2) * bytes)`; triage accuracy and macro-F1.
 
 ### CLI subcommands (`cargo run --release -p vanta-core -- <cmd>`)
 
-- `train --corpus <train.txt> --val <val.txt> --out <ckpt.bin> [--steps N=2000] [--seed 1337] [--threads T] [--log-every K=50] [--metrics <metrics.json>]`
-- `train-cls --model <lm.bin> --train <train.jsonl> --test <test.jsonl> --out <ckpt.bin> [--epochs 30] [--seed 1337] [--metrics <metrics.json>]`
+- `train --corpus <train.txt> --val <val.txt> --out <ckpt.bin> [--steps N=1500] [--seed 1337] [--threads T] [--log-every K=50] [--metrics <metrics.json>]`
+- `train-cls --model <lm.bin> --train <train.jsonl> --test <test.jsonl> --out <ckpt.bin> [--epochs 20] [--lr 0.002] [--seed 1337] [--metrics <metrics.json>]`
 - `eval --model <ckpt.bin> --val <val.txt> [--seq 128]`
 - `generate --model <ckpt.bin> --prompt <text> [--tokens 64] [--temperature 0.0] [--seed 1337]`
 - `triage --model <ckpt.bin> --text <text>` or `--file <path>`
@@ -91,7 +91,7 @@ Linear layouts: `y[o] = sum_i x[i] * W[o*in + i] + b[o]` (row-major `[out][in]`)
   "tensors": { "tok_emb":"<base64 f32le>", ... , "cls_w":"...", "cls_b":"..." } }
 ```
 
-`parity.json`: `{ "generate":[{"bytes":[...],"greedy":[...]}], "triage":[{"text":"...","probs":[...],"label":"..."}] }`.
+`parity.json`: `{ "generate":[{"bytes":[...],"prompt":"...","greedy":[...],"next_logits"?:[...]}], "triage":[{"text":"...","probs":[...],"label":"..."}] }`. Every generate entry carries its UTF-8 prompt `bytes`; at least one prompt is longer than `max_ctx` (192) to pin the long-prompt truncation rule shared by Rust (`Model::generate`) and JS (`generate`): keep the most recent bytes while leaving room for the requested new tokens (`room = max(1, max_ctx - tokens)`), and never exceed `max_ctx` in context.
 
 ## VANTA Agent
 
@@ -105,17 +105,18 @@ Providers (OpenAI-compatible, `lib/providers.mjs`):
 
 Scope guard (`lib/scope.mjs`): reads `.vanta/scope.json`:
 `{ "authorized": true, "targets": ["<relative or absolute paths>"], "allow_write": true, "allow_network": false }`.
-Every tool call checks scope; writes denied unless `allow_write`; shell network commands denied unless `allow_network`; destructive patterns denied. Audit log JSONL at `<workspace>/.vanta/audit.log`.
+Every tool call checks scope; file tools are confined to targets; writes denied unless `allow_write` and always denied under `<workspace>/.vanta`; shell network commands denied unless `allow_network`; destructive patterns denied, including after stripping wrappers (`env`, `command`, `exec`, `nohup`, `time`, `nice`, `timeout`) and recursing into `sh`/`bash`/`zsh`/`dash -c` payloads; `find -delete/-exec` is blocked. `run_command` is a guarded blocklist, not an OS sandbox. Audit log JSONL at `<workspace>/.vanta/audit.log`.
 
-Agent loop: ReAct (`thought` -> `action` -> `observation` -> ... -> `final`), max 6 steps, Reflexion line after failed command/test output, JSON action protocol. Tools: `list_files`, `read_file`, `write_file`, `run_command` (timeout 30s, output capped 12KB), `search`, `triage_code`, `inspect_binary` (hash, size, magic, strings summary; read-only). Loads `skills/*/SKILL.md` bodies into the system prompt for the chosen command.
+Agent loop: ReAct (`thought` -> `action` -> `observation` -> ... -> `final`), default 10 steps for `review`/`code` (clamped 1..20), Reflexion line after failed command/test output, JSON action protocol. Empty or upstream guardrail replies are retried up to 2 times within the same step. Tools: `list_files`, `read_file`, `write_file`, `run_command` (timeout 30s, output capped 12KB), `search`, `triage_code` (2000-byte limit, same as `/api/triage`), `inspect_binary` (hash, size, magic, strings summary; read-only). Loads `skills/*/SKILL.md` bodies into the system prompt for the chosen command.
 
 ## VANTA Cloud (Vercel)
 
 Project root `cloud/`. Zero-dependency Node functions:
-- `GET /api/health` -> `{ok, service:"vanta-cloud", model:"VANTA-S1", has_weights}`
+- `GET /api/health` -> `{ok, service:"vanta-cloud", model:"VANTA-S1", has_weights, has_triage}`
 - `GET /api/stats` -> metrics JSON (`cloud/data/metrics.json`)
 - `POST /api/generate` `{prompt, tokens<=64, temperature<=1.2, seed}` -> `{text, tokens, latency_ms, model}`
 - `POST /api/triage` `{code}` -> `{label, confidence, probs, model}`
+- Both POST routes require `Content-Type: application/json` (else 415), bound bodies (16 KiB generate, 8 KiB triage, else 413) and validate input (400).
 Static scorecard at `/` (public/index.html, style.css, app.js): brand, what VANTA is, live demo, model card, benchmark numbers, published comparisons, limits. Read real numbers from `/api/stats` and `cloud/data/bench.json`. No invented claims.
 
 ## Benchmarks and claims

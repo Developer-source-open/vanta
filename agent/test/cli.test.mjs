@@ -136,6 +136,14 @@ test("triage posts file contents to the VANTA Cloud API", async (t) => {
   });
 });
 
+test("triage rejects files larger than 2000 bytes", async (t) => {
+  const ws = makeWorkspace(t);
+  fs.writeFileSync(path.join(ws, "big.js"), "x".repeat(2001));
+  const result = await runCli(["triage", "big.js"], { cwd: ws, env: { VANTA_API_URL: "http://127.0.0.1:9" } });
+  assert.equal(result.code, 2);
+  assert.match(result.stderr, /limit 2000 bytes/);
+});
+
 test("review runs the agent loop against a mock route and writes audit + transcript", async (t) => {
   let call = 0;
   await withServer((req, res) => {

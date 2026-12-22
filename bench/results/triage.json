@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-22T02:12:33.722Z",
-  "finished_at": "2026-12-22T02:13:50.058Z",
+  "generated_at": "2026-12-22T02:54:33.458Z",
+  "finished_at": "2026-12-22T02:55:57.472Z",
   "dataset": {
     "test_path": "/Users/yaroslavgagaiev/.config/freebuff-desktop/local-projects/8aec156f-d42e-4643-b1b7-a476de15d7ce/vanta/data/triage/test.jsonl",
     "train_path": "/Users/yaroslavgagaiev/.config/freebuff-desktop/local-projects/8aec156f-d42e-4643-b1b7-a476de15d7ce/vanta/data/triage/train.jsonl",
@@ -155,10 +155,10 @@
       "aborted": false,
       "errors": [],
       "n": 60,
-      "accuracy": 1,
-      "correct": 60,
+      "accuracy": 0.9833,
+      "correct": 59,
       "invalid": 0,
-      "macro_f1": 1,
+      "macro_f1": 0.9833,
       "per_class": {
         "sqli": {
           "precision": 1,
@@ -169,10 +169,10 @@
         },
         "xss": {
           "precision": 1,
-          "recall": 1,
-          "f1": 1,
+          "recall": 0.9,
+          "f1": 0.9474,
           "support": 10,
-          "predicted": 10
+          "predicted": 9
         },
         "cmdi": {
           "precision": 1,
@@ -196,11 +196,11 @@
           "predicted": 10
         },
         "safe": {
-          "precision": 1,
+          "precision": 0.9091,
           "recall": 1,
-          "f1": 1,
+          "f1": 0.9524,
           "support": 10,
-          "predicted": 10
+          "predicted": 11
         }
       },
       "confusion": {
@@ -215,11 +215,11 @@
         },
         "xss": {
           "sqli": 0,
-          "xss": 10,
+          "xss": 9,
           "cmdi": 0,
           "path_traversal": 0,
           "insecure_deserialization": 0,
-          "safe": 0,
+          "safe": 1,
           "invalid": 0
         },
         "cmdi": {
@@ -407,10 +407,10 @@
         {
           "id": 16,
           "truth": "xss",
-          "pred": "xss",
+          "pred": "safe",
           "requested_model": "upstage/solar-mini-4-5-free",
           "responded_model": "upstage/solar-mini-4-5-free",
-          "raw_content": "{\"label\":\"xss\"}",
+          "raw_content": "{\"label\":\"safe\"}",
           "error": null
         },
         {
@@ -804,101 +804,103 @@
     },
     "own": {
       "model": "VANTA-S1",
-      "skipped": true,
-      "reason": "--skip-own set",
-      "accuracy": 0,
-      "correct": 0,
-      "invalid": 60,
-      "macro_f1": 0,
+      "source": "http:https://vanta-security-gold.vercel.app",
+      "aborted": false,
+      "errors": [],
+      "n": 60,
+      "accuracy": 0.95,
+      "correct": 57,
+      "invalid": 0,
+      "macro_f1": 0.9475,
       "per_class": {
         "sqli": {
-          "precision": 0,
-          "recall": 0,
-          "f1": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
           "support": 10,
-          "predicted": 0
+          "predicted": 10
         },
         "xss": {
-          "precision": 0,
-          "recall": 0,
-          "f1": 0,
+          "precision": 1,
+          "recall": 0.7,
+          "f1": 0.8235,
           "support": 10,
-          "predicted": 0
+          "predicted": 7
         },
         "cmdi": {
-          "precision": 0,
-          "recall": 0,
-          "f1": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
           "support": 10,
-          "predicted": 0
+          "predicted": 10
         },
         "path_traversal": {
-          "precision": 0,
-          "recall": 0,
-          "f1": 0,
+          "precision": 0.9091,
+          "recall": 1,
+          "f1": 0.9524,
           "support": 10,
-          "predicted": 0
+          "predicted": 11
         },
         "insecure_deserialization": {
-          "precision": 0,
-          "recall": 0,
-          "f1": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
           "support": 10,
-          "predicted": 0
+          "predicted": 10
         },
         "safe": {
-          "precision": 0,
-          "recall": 0,
-          "f1": 0,
+          "precision": 0.8333,
+          "recall": 1,
+          "f1": 0.9091,
           "support": 10,
-          "predicted": 0
+          "predicted": 12
         }
       },
       "confusion": {
         "sqli": {
-          "sqli": 0,
+          "sqli": 10,
           "xss": 0,
           "cmdi": 0,
           "path_traversal": 0,
           "insecure_deserialization": 0,
           "safe": 0,
-          "invalid": 10
+          "invalid": 0
         },
         "xss": {
           "sqli": 0,
-          "xss": 0,
+          "xss": 7,
           "cmdi": 0,
-          "path_traversal": 0,
+          "path_traversal": 1,
           "insecure_deserialization": 0,
-          "safe": 0,
-          "invalid": 10
+          "safe": 2,
+          "invalid": 0
         },
         "cmdi": {
           "sqli": 0,
           "xss": 0,
-          "cmdi": 0,
+          "cmdi": 10,
           "path_traversal": 0,
           "insecure_deserialization": 0,
           "safe": 0,
-          "invalid": 10
+          "invalid": 0
         },
         "path_traversal": {
           "sqli": 0,
           "xss": 0,
           "cmdi": 0,
-          "path_traversal": 0,
+          "path_traversal": 10,
           "insecure_deserialization": 0,
           "safe": 0,
-          "invalid": 10
+          "invalid": 0
         },
         "insecure_deserialization": {
           "sqli": 0,
           "xss": 0,
           "cmdi": 0,
           "path_traversal": 0,
-          "insecure_deserialization": 0,
+          "insecure_deserialization": 10,
           "safe": 0,
-          "invalid": 10
+          "invalid": 0
         },
         "safe": {
           "sqli": 0,
@@ -906,11 +908,913 @@
           "cmdi": 0,
           "path_traversal": 0,
           "insecure_deserialization": 0,
-          "safe": 0,
-          "invalid": 10
+          "safe": 10,
+          "invalid": 0
         }
-      }
+      },
+      "raw": [
+        {
+          "id": 0,
+          "truth": "sqli",
+          "pred": "sqli",
+          "confidence": 0.998093437624432,
+          "error": null,
+          "probs": {
+            "sqli": 0.998093437624432,
+            "xss": 6.650303279416157e-7,
+            "cmdi": 0.000006157186441047458,
+            "path_traversal": 0.000013571508729516034,
+            "insecure_deserialization": 2.3318763815792747e-8,
+            "safe": 0.0018861453313054422
+          }
+        },
+        {
+          "id": 1,
+          "truth": "sqli",
+          "pred": "sqli",
+          "confidence": 0.9999999802419413,
+          "error": null,
+          "probs": {
+            "sqli": 0.9999999802419413,
+            "xss": 3.6707533835163817e-9,
+            "cmdi": 1.0528204734311896e-8,
+            "path_traversal": 2.3152258774612796e-9,
+            "insecure_deserialization": 1.7899455708195236e-10,
+            "safe": 3.0648801427086663e-9
+          }
+        },
+        {
+          "id": 2,
+          "truth": "sqli",
+          "pred": "sqli",
+          "confidence": 0.999966292270994,
+          "error": null,
+          "probs": {
+            "sqli": 0.999966292270994,
+            "xss": 0.000001810056061889501,
+            "cmdi": 0.0000036146964457118613,
+            "path_traversal": 6.159953700379931e-8,
+            "insecure_deserialization": 5.787454962461747e-7,
+            "safe": 0.000027642631465398726
+          }
+        },
+        {
+          "id": 3,
+          "truth": "sqli",
+          "pred": "sqli",
+          "confidence": 0.5461286033120202,
+          "error": null,
+          "probs": {
+            "sqli": 0.5461286033120202,
+            "xss": 0.0038102313713218356,
+            "cmdi": 0.0007393085222172785,
+            "path_traversal": 0.00023962765812819486,
+            "insecure_deserialization": 0.0014309196421137455,
+            "safe": 0.4476513094941985
+          }
+        },
+        {
+          "id": 4,
+          "truth": "sqli",
+          "pred": "sqli",
+          "confidence": 0.9999772578973466,
+          "error": null,
+          "probs": {
+            "sqli": 0.9999772578973466,
+            "xss": 0.000019931703167640145,
+            "cmdi": 1.5252744304982054e-7,
+            "path_traversal": 1.9809665946974876e-7,
+            "insecure_deserialization": 1.3424823856285925e-8,
+            "safe": 0.0000024463505591776545
+          }
+        },
+        {
+          "id": 5,
+          "truth": "sqli",
+          "pred": "sqli",
+          "confidence": 0.9999994513905807,
+          "error": null,
+          "probs": {
+            "sqli": 0.9999994513905807,
+            "xss": 8.324972924061837e-8,
+            "cmdi": 1.3495273951976362e-7,
+            "path_traversal": 8.18855385057288e-8,
+            "insecure_deserialization": 6.309017480869486e-8,
+            "safe": 1.8543123718446009e-7
+          }
+        },
+        {
+          "id": 6,
+          "truth": "sqli",
+          "pred": "sqli",
+          "confidence": 0.9999992547154667,
+          "error": null,
+          "probs": {
+            "sqli": 0.9999992547154667,
+            "xss": 5.569502816260985e-7,
+            "cmdi": 1.3343779365806408e-7,
+            "path_traversal": 6.573634010154521e-9,
+            "insecure_deserialization": 8.244033947475004e-9,
+            "safe": 4.0078789938797095e-8
+          }
+        },
+        {
+          "id": 7,
+          "truth": "sqli",
+          "pred": "sqli",
+          "confidence": 0.9999998934012928,
+          "error": null,
+          "probs": {
+            "sqli": 0.9999998934012928,
+            "xss": 2.8920425753276337e-9,
+            "cmdi": 3.543457695633235e-8,
+            "path_traversal": 1.0505909001443323e-8,
+            "insecure_deserialization": 2.947949398764502e-10,
+            "safe": 5.7471383565323254e-8
+          }
+        },
+        {
+          "id": 8,
+          "truth": "sqli",
+          "pred": "sqli",
+          "confidence": 0.9992280148855489,
+          "error": null,
+          "probs": {
+            "sqli": 0.9992280148855489,
+            "xss": 0.000014112238161514562,
+            "cmdi": 6.249664671022667e-7,
+            "path_traversal": 0.0000013536537029281792,
+            "insecure_deserialization": 3.106748802748075e-7,
+            "safe": 0.0007555835812391957
+          }
+        },
+        {
+          "id": 9,
+          "truth": "sqli",
+          "pred": "sqli",
+          "confidence": 0.9999937828004061,
+          "error": null,
+          "probs": {
+            "sqli": 0.9999937828004061,
+            "xss": 1.2552107934660715e-7,
+            "cmdi": 0.0000037212630266592887,
+            "path_traversal": 3.1372436554151937e-7,
+            "insecure_deserialization": 4.978699688417804e-8,
+            "safe": 0.0000020069041255773934
+          }
+        },
+        {
+          "id": 10,
+          "truth": "xss",
+          "pred": "xss",
+          "confidence": 0.9999636499675221,
+          "error": null,
+          "probs": {
+            "sqli": 0.00003480753450709976,
+            "xss": 0.9999636499675221,
+            "cmdi": 6.23256836411966e-7,
+            "path_traversal": 2.301537506234139e-8,
+            "insecure_deserialization": 1.537830473712746e-7,
+            "safe": 7.42442712009745e-7
+          }
+        },
+        {
+          "id": 11,
+          "truth": "xss",
+          "pred": "xss",
+          "confidence": 0.9999981502427745,
+          "error": null,
+          "probs": {
+            "sqli": 2.7112922765325672e-11,
+            "xss": 0.9999981502427745,
+            "cmdi": 2.0620380235569356e-10,
+            "path_traversal": 4.162540588416115e-11,
+            "insecure_deserialization": 2.44356665701127e-9,
+            "safe": 0.0000018470387167065279
+          }
+        },
+        {
+          "id": 12,
+          "truth": "xss",
+          "pred": "xss",
+          "confidence": 0.9999997292102549,
+          "error": null,
+          "probs": {
+            "sqli": 4.62868039573126e-10,
+            "xss": 0.9999997292102549,
+            "cmdi": 1.0058225386354988e-8,
+            "path_traversal": 8.917118874852259e-11,
+            "insecure_deserialization": 2.1969744702104614e-7,
+            "safe": 4.0482033699686225e-8
+          }
+        },
+        {
+          "id": 13,
+          "truth": "xss",
+          "pred": "xss",
+          "confidence": 0.9999999977177219,
+          "error": null,
+          "probs": {
+            "sqli": 3.3695772378339038e-12,
+            "xss": 0.9999999977177219,
+            "cmdi": 8.231952000456668e-10,
+            "path_traversal": 9.250811911835613e-14,
+            "insecure_deserialization": 1.4244568314496084e-9,
+            "safe": 3.1164011164447856e-11
+          }
+        },
+        {
+          "id": 14,
+          "truth": "xss",
+          "pred": "xss",
+          "confidence": 0.9999997367588584,
+          "error": null,
+          "probs": {
+            "sqli": 5.269738067206029e-10,
+            "xss": 0.9999997367588584,
+            "cmdi": 2.016233733585617e-7,
+            "path_traversal": 1.6394216362919924e-10,
+            "insecure_deserialization": 4.531794695570813e-9,
+            "safe": 5.639505762309199e-8
+          }
+        },
+        {
+          "id": 15,
+          "truth": "xss",
+          "pred": "safe",
+          "confidence": 0.9979238926693902,
+          "error": null,
+          "probs": {
+            "sqli": 2.73522466728663e-7,
+            "xss": 0.0020471897256666986,
+            "cmdi": 0.0000028482020727653713,
+            "path_traversal": 1.9897489705528344e-8,
+            "insecure_deserialization": 0.000025775982913832665,
+            "safe": 0.9979238926693902
+          }
+        },
+        {
+          "id": 16,
+          "truth": "xss",
+          "pred": "xss",
+          "confidence": 0.999999450269766,
+          "error": null,
+          "probs": {
+            "sqli": 2.0768525513756134e-8,
+            "xss": 0.999999450269766,
+            "cmdi": 6.877960877140442e-8,
+            "path_traversal": 4.5075461514953143e-7,
+            "insecure_deserialization": 2.448438915958487e-9,
+            "safe": 6.979045484908162e-9
+          }
+        },
+        {
+          "id": 17,
+          "truth": "xss",
+          "pred": "safe",
+          "confidence": 0.9999201710549249,
+          "error": null,
+          "probs": {
+            "sqli": 1.745017623704271e-8,
+            "xss": 0.00007978865076063878,
+            "cmdi": 1.5635485477021202e-8,
+            "path_traversal": 1.1692468832881052e-9,
+            "insecure_deserialization": 6.039405739776003e-9,
+            "safe": 0.9999201710549249
+          }
+        },
+        {
+          "id": 18,
+          "truth": "xss",
+          "pred": "xss",
+          "confidence": 0.9999711104461751,
+          "error": null,
+          "probs": {
+            "sqli": 0.000003431265128499246,
+            "xss": 0.9999711104461751,
+            "cmdi": 0.000011331908275128025,
+            "path_traversal": 6.892344233589781e-9,
+            "insecure_deserialization": 5.096387093593953e-8,
+            "safe": 0.000014068524205973119
+          }
+        },
+        {
+          "id": 19,
+          "truth": "xss",
+          "pred": "path_traversal",
+          "confidence": 0.7993767141311322,
+          "error": null,
+          "probs": {
+            "sqli": 0.022705961733413885,
+            "xss": 0.11263926990392749,
+            "cmdi": 0.008437162637372861,
+            "path_traversal": 0.7993767141311322,
+            "insecure_deserialization": 0.056831673153526684,
+            "safe": 0.000009218440626897003
+          }
+        },
+        {
+          "id": 20,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "confidence": 0.9999999713375792,
+          "error": null,
+          "probs": {
+            "sqli": 1.2709970086625472e-8,
+            "xss": 6.699535115398778e-10,
+            "cmdi": 0.9999999713375792,
+            "path_traversal": 6.383173865370319e-12,
+            "insecure_deserialization": 1.4898365802348304e-8,
+            "safe": 3.7774793490307156e-10
+          }
+        },
+        {
+          "id": 21,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "confidence": 0.9999993287718019,
+          "error": null,
+          "probs": {
+            "sqli": 7.596580360389802e-8,
+            "xss": 7.295959756392987e-8,
+            "cmdi": 0.9999993287718019,
+            "path_traversal": 5.2466464419667355e-8,
+            "insecure_deserialization": 9.426753431583762e-9,
+            "safe": 4.604095791784974e-7
+          }
+        },
+        {
+          "id": 22,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "confidence": 0.9996508225416612,
+          "error": null,
+          "probs": {
+            "sqli": 6.569195681911586e-8,
+            "xss": 7.5805020501565e-8,
+            "cmdi": 0.9996508225416612,
+            "path_traversal": 5.806496135249927e-11,
+            "insecure_deserialization": 2.7445766052937444e-7,
+            "safe": 0.00034876144563606316
+          }
+        },
+        {
+          "id": 23,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "confidence": 0.9999996885674411,
+          "error": null,
+          "probs": {
+            "sqli": 2.921415017234129e-7,
+            "xss": 1.1279358983793968e-8,
+            "cmdi": 0.9999996885674411,
+            "path_traversal": 1.6690557890668775e-10,
+            "insecure_deserialization": 7.801583086328761e-9,
+            "safe": 4.320949341014478e-11
+          }
+        },
+        {
+          "id": 24,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "confidence": 0.99999991387478,
+          "error": null,
+          "probs": {
+            "sqli": 5.064004775118955e-8,
+            "xss": 2.5665061724404307e-9,
+            "cmdi": 0.99999991387478,
+            "path_traversal": 5.53074278572868e-11,
+            "insecure_deserialization": 2.6676738527192966e-8,
+            "safe": 6.186620112540215e-9
+          }
+        },
+        {
+          "id": 25,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "confidence": 0.999963575579014,
+          "error": null,
+          "probs": {
+            "sqli": 8.351466000411687e-8,
+            "xss": 6.648474964278518e-9,
+            "cmdi": 0.999963575579014,
+            "path_traversal": 4.407582214770769e-10,
+            "insecure_deserialization": 1.5922061078064204e-7,
+            "safe": 0.0000361745964819344
+          }
+        },
+        {
+          "id": 26,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "confidence": 0.9776344236967143,
+          "error": null,
+          "probs": {
+            "sqli": 0.00004466299326694114,
+            "xss": 0.02230582535790438,
+            "cmdi": 0.9776344236967143,
+            "path_traversal": 5.413045473963939e-8,
+            "insecure_deserialization": 0.000014785299224661003,
+            "safe": 2.485224350768852e-7
+          }
+        },
+        {
+          "id": 27,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "confidence": 0.99999998509925,
+          "error": null,
+          "probs": {
+            "sqli": 6.753493261314467e-10,
+            "xss": 2.8495712709490733e-9,
+            "cmdi": 0.99999998509925,
+            "path_traversal": 1.896252981344167e-9,
+            "insecure_deserialization": 4.5099260421276575e-9,
+            "safe": 4.969650401620388e-9
+          }
+        },
+        {
+          "id": 28,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "confidence": 0.9999998989726375,
+          "error": null,
+          "probs": {
+            "sqli": 1.8574175062607067e-9,
+            "xss": 8.854892345275318e-9,
+            "cmdi": 0.9999998989726375,
+            "path_traversal": 1.7194941089213882e-10,
+            "insecure_deserialization": 8.182514588559955e-9,
+            "safe": 8.196058872441119e-8
+          }
+        },
+        {
+          "id": 29,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "confidence": 0.9999999749407622,
+          "error": null,
+          "probs": {
+            "sqli": 1.8524384769226874e-9,
+            "xss": 3.692022862081903e-10,
+            "cmdi": 0.9999999749407622,
+            "path_traversal": 1.4267349773993965e-12,
+            "insecure_deserialization": 7.473389108014465e-9,
+            "safe": 1.5362781376280152e-8
+          }
+        },
+        {
+          "id": 30,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "confidence": 0.9999986768211975,
+          "error": null,
+          "probs": {
+            "sqli": 8.092545768933337e-8,
+            "xss": 3.6612479556841705e-7,
+            "cmdi": 4.2005690696419206e-8,
+            "path_traversal": 0.9999986768211975,
+            "insecure_deserialization": 4.8532427996327915e-9,
+            "safe": 8.292696158573989e-7
+          }
+        },
+        {
+          "id": 31,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "confidence": 0.9999998981175925,
+          "error": null,
+          "probs": {
+            "sqli": 5.886799160190371e-9,
+            "xss": 5.500536543358558e-10,
+            "cmdi": 8.799861142507513e-8,
+            "path_traversal": 0.9999998981175925,
+            "insecure_deserialization": 1.807059836710761e-9,
+            "safe": 5.639883324695838e-9
+          }
+        },
+        {
+          "id": 32,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "confidence": 0.9999998132062609,
+          "error": null,
+          "probs": {
+            "sqli": 1.4763460809166187e-7,
+            "xss": 1.5010156595482992e-8,
+            "cmdi": 2.171081421859342e-8,
+            "path_traversal": 0.9999998132062609,
+            "insecure_deserialization": 2.12249550734751e-9,
+            "safe": 3.1566465435249e-10
+          }
+        },
+        {
+          "id": 33,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "confidence": 0.998457856671261,
+          "error": null,
+          "probs": {
+            "sqli": 4.481814472172444e-7,
+            "xss": 0.0010430592877971976,
+            "cmdi": 0.00016011426796684508,
+            "path_traversal": 0.998457856671261,
+            "insecure_deserialization": 0.00007247893904192014,
+            "safe": 0.0002660426524859316
+          }
+        },
+        {
+          "id": 34,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "confidence": 0.9999983211548552,
+          "error": null,
+          "probs": {
+            "sqli": 4.620928504298529e-9,
+            "xss": 2.739633756010255e-7,
+            "cmdi": 0.0000013795263632414854,
+            "path_traversal": 0.9999983211548552,
+            "insecure_deserialization": 2.0382742756965997e-8,
+            "safe": 3.5173481889873e-10
+          }
+        },
+        {
+          "id": 35,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "confidence": 0.9999999214891682,
+          "error": null,
+          "probs": {
+            "sqli": 8.770804916218578e-10,
+            "xss": 2.789228659625835e-10,
+            "cmdi": 6.03165160400398e-9,
+            "path_traversal": 0.9999999214891682,
+            "insecure_deserialization": 7.131051349928005e-8,
+            "safe": 1.2663500748647464e-11
+          }
+        },
+        {
+          "id": 36,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "confidence": 0.5598494660560697,
+          "error": null,
+          "probs": {
+            "sqli": 0.3898577356557433,
+            "xss": 0.0031892333485846825,
+            "cmdi": 0.021602634833678375,
+            "path_traversal": 0.5598494660560697,
+            "insecure_deserialization": 0.000015925357197100485,
+            "safe": 0.025485004748726867
+          }
+        },
+        {
+          "id": 37,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "confidence": 0.9999961905087397,
+          "error": null,
+          "probs": {
+            "sqli": 3.0796584696303445e-10,
+            "xss": 4.40861831182238e-8,
+            "cmdi": 2.8340435556973403e-7,
+            "path_traversal": 0.9999961905087397,
+            "insecure_deserialization": 0.0000034816818289106347,
+            "safe": 1.0926741788759503e-11
+          }
+        },
+        {
+          "id": 38,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "confidence": 0.9999912296458882,
+          "error": null,
+          "probs": {
+            "sqli": 0.000007910259982064045,
+            "xss": 1.5420448960198457e-8,
+            "cmdi": 8.277923553701501e-7,
+            "path_traversal": 0.9999912296458882,
+            "insecure_deserialization": 1.687718442901737e-8,
+            "safe": 4.141119150985401e-12
+          }
+        },
+        {
+          "id": 39,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "confidence": 0.9981438286229023,
+          "error": null,
+          "probs": {
+            "sqli": 4.854703604328524e-8,
+            "xss": 2.3560943169886013e-7,
+            "cmdi": 5.067314927461337e-7,
+            "path_traversal": 0.9981438286229023,
+            "insecure_deserialization": 1.3812558878945376e-9,
+            "safe": 0.0018553791078813728
+          }
+        },
+        {
+          "id": 40,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "confidence": 0.9999994219326651,
+          "error": null,
+          "probs": {
+            "sqli": 5.62721275481189e-9,
+            "xss": 1.1017715630700347e-7,
+            "cmdi": 3.739090443439599e-7,
+            "path_traversal": 4.961155286707381e-8,
+            "insecure_deserialization": 0.9999994219326651,
+            "safe": 3.874236877470265e-8
+          }
+        },
+        {
+          "id": 41,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "confidence": 0.9999779782657673,
+          "error": null,
+          "probs": {
+            "sqli": 7.920156030849469e-11,
+            "xss": 8.439190722492732e-9,
+            "cmdi": 8.373113429653519e-8,
+            "path_traversal": 2.2769816906994709e-10,
+            "insecure_deserialization": 0.9999779782657673,
+            "safe": 0.00002192925700800814
+          }
+        },
+        {
+          "id": 42,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "confidence": 0.9817727596302914,
+          "error": null,
+          "probs": {
+            "sqli": 8.314771695508871e-9,
+            "xss": 3.319836051328416e-8,
+            "cmdi": 0.0000012956555175907566,
+            "path_traversal": 1.6938105855741335e-10,
+            "insecure_deserialization": 0.9817727596302914,
+            "safe": 0.018225903031677527
+          }
+        },
+        {
+          "id": 43,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "confidence": 0.9998595075838752,
+          "error": null,
+          "probs": {
+            "sqli": 3.5712195523118547e-9,
+            "xss": 4.850837020612491e-7,
+            "cmdi": 0.000004537947814346947,
+            "path_traversal": 9.368551055530009e-11,
+            "insecure_deserialization": 0.9998595075838752,
+            "safe": 0.00013546571970329967
+          }
+        },
+        {
+          "id": 44,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "confidence": 0.9739507539576189,
+          "error": null,
+          "probs": {
+            "sqli": 0.000002322112595705396,
+            "xss": 0.0000017038094658735152,
+            "cmdi": 0.00007743545632158012,
+            "path_traversal": 0.0025584562070864797,
+            "insecure_deserialization": 0.9739507539576189,
+            "safe": 0.023409328456911363
+          }
+        },
+        {
+          "id": 45,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "confidence": 0.9999735485281186,
+          "error": null,
+          "probs": {
+            "sqli": 4.236794956470075e-12,
+            "xss": 2.2306251663212933e-9,
+            "cmdi": 2.505774590359634e-9,
+            "path_traversal": 5.1084604815487636e-12,
+            "insecure_deserialization": 0.9999735485281186,
+            "safe": 0.000026446726136305274
+          }
+        },
+        {
+          "id": 46,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "confidence": 0.9999931445139989,
+          "error": null,
+          "probs": {
+            "sqli": 8.714514205845354e-9,
+            "xss": 3.6426813868070965e-7,
+            "cmdi": 0.0000012411274816580355,
+            "path_traversal": 4.1832244561425533e-11,
+            "insecure_deserialization": 0.9999931445139989,
+            "safe": 0.0000052413340344221465
+          }
+        },
+        {
+          "id": 47,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "confidence": 0.9407381230259461,
+          "error": null,
+          "probs": {
+            "sqli": 0.0000019134953463085163,
+            "xss": 0.000013083941935847283,
+            "cmdi": 0.000029830221486577177,
+            "path_traversal": 0.058411875432665836,
+            "insecure_deserialization": 0.9407381230259461,
+            "safe": 0.0008051738826193306
+          }
+        },
+        {
+          "id": 48,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "confidence": 0.9999937334650899,
+          "error": null,
+          "probs": {
+            "sqli": 3.793269061092806e-12,
+            "xss": 1.1501554650164725e-9,
+            "cmdi": 2.0215096571496722e-9,
+            "path_traversal": 2.364453879366214e-12,
+            "insecure_deserialization": 0.9999937334650899,
+            "safe": 0.000006263357087328733
+          }
+        },
+        {
+          "id": 49,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "confidence": 0.9999999887724921,
+          "error": null,
+          "probs": {
+            "sqli": 1.192639615121734e-13,
+            "xss": 8.68341848983931e-9,
+            "cmdi": 1.7552480318811225e-9,
+            "path_traversal": 1.969426842221782e-12,
+            "insecure_deserialization": 0.9999999887724921,
+            "safe": 7.867525878338469e-10
+          }
+        },
+        {
+          "id": 50,
+          "truth": "safe",
+          "pred": "safe",
+          "confidence": 0.9984177600114365,
+          "error": null,
+          "probs": {
+            "sqli": 0.0015764645063463777,
+            "xss": 0.0000010354473272968424,
+            "cmdi": 0.0000023638600259900224,
+            "path_traversal": 0.0000022975126276782665,
+            "insecure_deserialization": 7.866223614987455e-8,
+            "safe": 0.9984177600114365
+          }
+        },
+        {
+          "id": 51,
+          "truth": "safe",
+          "pred": "safe",
+          "confidence": 0.99999781580344,
+          "error": null,
+          "probs": {
+            "sqli": 6.76193463335689e-7,
+            "xss": 0.000001207372724455957,
+            "cmdi": 3.712306321952814e-9,
+            "path_traversal": 2.122717779441533e-7,
+            "insecure_deserialization": 8.46462879353978e-8,
+            "safe": 0.99999781580344
+          }
+        },
+        {
+          "id": 52,
+          "truth": "safe",
+          "pred": "safe",
+          "confidence": 0.9999827836003679,
+          "error": null,
+          "probs": {
+            "sqli": 1.909264563094674e-9,
+            "xss": 0.000014999121022865867,
+            "cmdi": 1.190278952681948e-8,
+            "path_traversal": 0.0000022026804264484587,
+            "insecure_deserialization": 7.86128754959252e-10,
+            "safe": 0.9999827836003679
+          }
+        },
+        {
+          "id": 53,
+          "truth": "safe",
+          "pred": "safe",
+          "confidence": 0.9999949034956283,
+          "error": null,
+          "probs": {
+            "sqli": 0.0000016631262067331697,
+            "xss": 5.906938665702192e-7,
+            "cmdi": 4.925432393557772e-7,
+            "path_traversal": 1.7114788526033397e-8,
+            "insecure_deserialization": 0.0000023330262705593502,
+            "safe": 0.9999949034956283
+          }
+        },
+        {
+          "id": 54,
+          "truth": "safe",
+          "pred": "safe",
+          "confidence": 0.9999980895515325,
+          "error": null,
+          "probs": {
+            "sqli": 1.431297979191975e-8,
+            "xss": 9.946523214908762e-9,
+            "cmdi": 0.0000017389913105816431,
+            "path_traversal": 9.307214295583997e-10,
+            "insecure_deserialization": 1.4626693251286406e-7,
+            "safe": 0.9999980895515325
+          }
+        },
+        {
+          "id": 55,
+          "truth": "safe",
+          "pred": "safe",
+          "confidence": 0.9999994306411473,
+          "error": null,
+          "probs": {
+            "sqli": 1.1212104710057033e-9,
+            "xss": 2.839848023554391e-7,
+            "cmdi": 2.5041619918880054e-7,
+            "path_traversal": 2.2341058925737717e-8,
+            "insecure_deserialization": 1.1495581730462772e-8,
+            "safe": 0.9999994306411473
+          }
+        },
+        {
+          "id": 56,
+          "truth": "safe",
+          "pred": "safe",
+          "confidence": 0.9999962266878173,
+          "error": null,
+          "probs": {
+            "sqli": 4.405263049492947e-9,
+            "xss": 8.202978847125472e-10,
+            "cmdi": 2.2855773662480795e-10,
+            "path_traversal": 0.0000037591160506641807,
+            "insecure_deserialization": 8.742013366346131e-9,
+            "safe": 0.9999962266878173
+          }
+        },
+        {
+          "id": 57,
+          "truth": "safe",
+          "pred": "safe",
+          "confidence": 0.9999879930509833,
+          "error": null,
+          "probs": {
+            "sqli": 4.0598623666219114e-7,
+            "xss": 1.80457191843214e-7,
+            "cmdi": 9.385634578508273e-7,
+            "path_traversal": 0.000004838748707988871,
+            "insecure_deserialization": 0.000005643193422401952,
+            "safe": 0.9999879930509833
+          }
+        },
+        {
+          "id": 58,
+          "truth": "safe",
+          "pred": "safe",
+          "confidence": 0.9999997243297889,
+          "error": null,
+          "probs": {
+            "sqli": 1.0171235452675037e-9,
+            "xss": 7.941752142163338e-9,
+            "cmdi": 1.7352426562696076e-8,
+            "path_traversal": 5.3403118007695946e-8,
+            "insecure_deserialization": 1.9595579070954866e-7,
+            "safe": 0.9999997243297889
+          }
+        },
+        {
+          "id": 59,
+          "truth": "safe",
+          "pred": "safe",
+          "confidence": 0.9942697132949542,
+          "error": null,
+          "probs": {
+            "sqli": 1.941783126981523e-8,
+            "xss": 0.0000510268741285334,
+            "cmdi": 0.000018014842750925046,
+            "path_traversal": 7.528825499936269e-8,
+            "insecure_deserialization": 0.005661150282080049,
+            "safe": 0.9942697132949542
+          }
+        }
+      ]
     }
   },
-  "command": "node bench/run_triage_eval.mjs --skip-own --delay-ms 200"
+  "command": "node bench/run_triage_eval.mjs --own-url https://vanta-security-gold.vercel.app --delay-ms 300"
 }

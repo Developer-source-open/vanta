@@ -34,9 +34,15 @@ test(
       "safe"
     ]);
 
-    assert.ok(parity.generate.length >= 4, "expected at least 4 generation parity vectors");
+    assert.ok(parity.generate.length >= 5, "expected at least 5 generation parity vectors");
+    assert.ok(
+      parity.generate.some((vec) => vec.bytes && vec.bytes.length > model.config.max_ctx),
+      "expected a parity vector longer than max_ctx"
+    );
     let maxLogitDiff = 0;
     for (const vec of parity.generate) {
+      assert.ok(Array.isArray(vec.bytes), `missing bytes array for prompt ${JSON.stringify(vec.prompt.slice(0, 40))}`);
+      assert.deepEqual(vec.bytes, Array.from(Buffer.from(vec.prompt, "utf8")));
       if (vec.next_logits) {
         const logits = nextLogits(model, vec.prompt);
         assert.equal(logits.length, vec.next_logits.length);

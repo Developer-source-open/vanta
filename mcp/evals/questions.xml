@@ -1,0 +1,42 @@
+<evaluation>
+  <qa_pair>
+    <question>How many parameters does VANTA-S1 have?</question>
+    <answer>389926</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>What held-out bits per byte did VANTA-S1 score on the validation split?</question>
+    <answer>2.793893</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which labels can vanta_triage_code return, in order?</question>
+    <answer>sqli, xss, cmdi, path_traversal, insecure_deserialization, safe</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>What accuracy and macro-F1 did the VANTA-S1 own weights get on the 60-item triage test set?</question>
+    <answer>accuracy 0.95, macro_f1 0.9475</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>On the agent suite, how many of 8 tasks did the baseline and the VANTA agent pass?</question>
+    <answer>baseline 7/8 (0.875), agent 4/8 (0.5)</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>How many tools, resources and prompts does the VANTA MCP server expose?</question>
+    <answer>7 tools, 3 resources, 3 prompts</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which model has the top official Cybench score in the published rows and what is the score?</question>
+    <answer>65.4% Muse Spark</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>In Sec-ACE, which model has the best live exploitation score and what is it?</question>
+    <answer>GPT-6 Cyber 86.9%</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Does the scope guard allow the command rm -rf / in an authorized workspace with allow_network false?</question>
+    <answer>denied with code DESTRUCTIVE_DENIED</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>What label and confidence does vanta_triage_code return for the live SQL injection example from the scorecard?</question>
+    <answer>sqli with confidence above 0.9</answer>
+  </qa_pair>
+</evaluation>

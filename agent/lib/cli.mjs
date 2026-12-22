@@ -178,7 +178,7 @@ async function dispatch({ command, args, flags, env, cwd, out, err, fetchImpl })
       if (!cfg.apiUrl) throw new ProviderError("VANTA_API_URL is not set; export it with the VANTA Cloud base URL");
       const stat = fs.statSync(abs);
       if (!stat.isFile()) throw new UsageError(`not a file: ${file}`);
-      if (stat.size > 16000) throw new UsageError(`file too large for triage (limit 16000 bytes): ${file}`);
+      if (stat.size > 2000) throw new UsageError(`file too large for triage (limit 2000 bytes): ${file}`);
       const result = await triageRemote({ apiUrl: cfg.apiUrl, code: fs.readFileSync(abs, "utf8"), fetchImpl });
       out(JSON.stringify(result, null, 2));
       return 0;
@@ -189,7 +189,7 @@ async function dispatch({ command, args, flags, env, cwd, out, err, fetchImpl })
       if (!target) throw new UsageError("review needs a path: vanta review <path>");
       const scope = loadScope(workspace, scopeFile);
       scope.checkRead(target);
-      const task = `Perform an authorized security review of "${target}" inside this workspace. Read the files, trace attacker-controlled inputs to sensitive sinks, and report only high-confidence findings with file:line, severity, evidence and fix. If none are found, say so.`;
+      const task = `Perform an authorized security review of "${target}" inside this workspace. Read the files, trace attacker-controlled inputs to sensitive sinks, and report only high-confidence findings. For each finding include the CWE id (for example CWE-89 or CWE-78), the file name and line number as file:line, severity, evidence and a fix. If none are found, say so.`;
       return runMode({
         mode: "review",
         task,
@@ -203,7 +203,7 @@ async function dispatch({ command, args, flags, env, cwd, out, err, fetchImpl })
         err,
         skillNames: ["authorized-security-review"],
         allowedTools: READ_ONLY_TOOLS,
-        maxSteps: clampSteps(flags["max-steps"], 8),
+        maxSteps: clampSteps(flags["max-steps"], 10),
       });
     }
 
@@ -223,7 +223,7 @@ async function dispatch({ command, args, flags, env, cwd, out, err, fetchImpl })
         err,
         skillNames: ["agentic-rust-tdd"],
         allowedTools: ALL_TOOLS,
-        maxSteps: clampSteps(flags["max-steps"], 6),
+        maxSteps: clampSteps(flags["max-steps"], 10),
       });
     }
 

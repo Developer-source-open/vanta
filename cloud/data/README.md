@@ -47,9 +47,9 @@ Preferred shape (flat aliases are also accepted by the page):
 {
   "model": "VANTA-S1",
   "config": { "vocab": 256, "d_model": 96, "layers": 4, "heads": 4, "d_ff": 256, "max_ctx": 192 },
-  "params": 389382,
-  "lm": { "steps": 3000, "tokens_seen": 6144000, "train_loss": 1.85, "val_bpb": 2.31, "elapsed_sec": 640, "seed": 1337 },
-  "triage": { "epochs": 30, "train_accuracy": 0.98, "test_accuracy": 0.72, "macro_f1": 0.71, "n_test": 60 },
+  "params": 389926,
+  "lm": { "steps": 1500, "tokens_seen": 3072000, "train_loss": 1.871616, "val_bpb": 2.793893, "elapsed_sec": 560.358, "seed": 1337 },
+  "triage": { "epochs": 20, "train_accuracy": 1.0, "test_accuracy": 0.95, "macro_f1": 0.9475, "n_test": 60 },
   "cloud": { "runner": "github-actions ubuntu-latest", "run_url": "https://github.com/...", "completed_at": "2026-12-22T04:00:00Z" }
 }
 ```
@@ -59,7 +59,7 @@ Preferred shape (flat aliases are also accepted by the page):
 ```json
 {
   "updated": "2026-12-22",
-  "lm": { "val_bpb": 2.31, "unigram_bpb": 4.7, "n_val_bytes": 250000, "params": 389382, "tokens_seen": 6144000, "train_seconds": 640, "runner": "github-actions ubuntu-latest" },
+  "lm": { "val_bpb": 2.31, "unigram_bpb": 4.7, "n_val_bytes": 250000, "params": 389926, "tokens_seen": 6144000, "train_seconds": 640, "runner": "github-actions ubuntu-latest" },
   "triage": {
     "n": 60,
     "own": { "accuracy": 0.72, "macro_f1": 0.70 },

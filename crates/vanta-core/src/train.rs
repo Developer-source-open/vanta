@@ -898,9 +898,7 @@ mod tests {
         assert!(cjson.contains("\"macro_f1\""));
         assert!(cjson.contains("\"confusion\""));
 
-        // Classifier on a model without a head is a clear error.
-        let mut plain = model.clone();
-        plain.has_cls = false;
+        // Classifier training on a model that already has a head is a clear error.
         assert!(train_classifier(&cls_model, &train_ex, &train_ex, &ccfg, &mut |_| {}).is_err());
     }
 }

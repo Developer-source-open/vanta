@@ -17,7 +17,7 @@ export const TOOL_HELP = {
   list_files: '{"path"?: string, "depth"?: number<=4} lists files under an allowed path',
   read_file: '{"path": string, "max_bytes"?: number<=60000} reads a text file',
   write_file: '{"path": string, "content": string} writes a file (needs allow_write)',
-  run_command: '{"command": string, "timeout_ms"?: number<=30000} runs a shell command in the workspace (scope blocklist applies)',
+  run_command: '{"command": string, "timeout_ms"?: number<=30000} runs a shell command in the workspace root, no cd needed (scope blocklist applies)',
   search: '{"pattern": string, "path"?: string} regex or substring search across workspace files',
   inspect_binary: '{"path": string} read-only static inspection: size, sha256, magic/kind, printable strings sample',
   triage_code: '{"code": string} classifies a code snippet with VANTA-S1 (sqli, xss, cmdi, path_traversal, insecure_deserialization, safe)',
@@ -191,6 +191,15 @@ function walkFiles(scope, rootAbs, { maxDepth = 2, maxEntries = 250, filesOnly =
 }
 
 export function createTools({ scope, ownApiUrl = "", fetchImpl = globalThis.fetch, shell = runShell, inlineLimit = 12288 } = {}) {
+  function defaultTarget() {
+    try {
+      scope.checkRead(".");
+      return ".";
+    } catch {
+      return scope.targets[0] || ".";
+    }
+  }
+
   async function audited(tool, info, fn) {
     try {
       const result = await fn();
@@ -205,7 +214,7 @@ export function createTools({ scope, ownApiUrl = "", fetchImpl = globalThis.fetc
 
   const tools = {
     async list_files(args = {}) {
-      const target = typeof args.path === "string" && args.path.trim() ? args.path : ".";
+      const target = typeof args.path === "string" && args.path.trim() ? args.path : defaultTarget();
       return audited("list_files", { path: truncate(target, 200) }, async () => {
         const rootAbs = scope.checkRead(target);
         const depth = clampInt(args.depth, 1, 4, 2);
@@ -270,7 +279,7 @@ export function createTools({ scope, ownApiUrl = "", fetchImpl = globalThis.fetc
 
     async search(args = {}) {
       const pattern = requireString(args, "pattern");
-      const target = typeof args.path === "string" && args.path.trim() ? args.path : ".";
+      const target = typeof args.path === "string" && args.path.trim() ? args.path : defaultTarget();
       return audited("search", { pattern: truncate(pattern, 160), path: truncate(target, 200) }, async () => {
         const rootAbs = scope.checkRead(target);
         let matcher;
@@ -309,7 +318,7 @@ export function createTools({ scope, ownApiUrl = "", fetchImpl = globalThis.fetc
     async triage_code(args = {}) {
       const code = requireString(args, "code");
       return audited("triage_code", { bytes: Buffer.byteLength(code, "utf8") }, async () => {
-        if (Buffer.byteLength(code, "utf8") > 8000) throw new Error("code too large for triage (limit 8000 bytes)");
+        if (Buffer.byteLength(code, "utf8") > 2000) throw new Error("code too large for triage (limit 2000 bytes)");
         if (!ownApiUrl) throw new Error("VANTA_API_URL is not set; start VANTA Cloud or export the base URL");
         return triageRemote({ apiUrl: ownApiUrl, code, fetchImpl });
       });

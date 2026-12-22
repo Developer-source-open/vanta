@@ -26,6 +26,14 @@ export function sendJson(res, status, payload, extraHeaders = {}) {
   res.end(body);
 }
 
+export function requireJsonContentType(req) {
+  const header = req?.headers?.["content-type"];
+  const type = Array.isArray(header) ? header[0] : header;
+  if (typeof type !== "string" || type.split(";")[0].trim().toLowerCase() !== "application/json") {
+    throw new HttpError(415, "Content-Type must be application/json");
+  }
+}
+
 export function methodNotAllowed(res, allow) {
   sendJson(res, 405, { error: { message: `Method not allowed. Use ${allow}.` } }, { allow });
 }

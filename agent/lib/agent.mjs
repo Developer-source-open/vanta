@@ -30,23 +30,27 @@ const MODE_GUIDE = {
   review: `Mode: security review (read-only).
 - Apply the authorized-security-review skill.
 - Inspect the target files with list_files, read_file and search. Trace attacker-controlled inputs to sensitive sinks. Check framework mitigations and upstream validation before you flag anything.
-- Report only HIGH-confidence findings with file:line, severity, evidence and a fix. If nothing qualifies, write "No high-confidence vulnerabilities identified."
-- Do not modify files or run commands. Your final answer is the review report.`,
+- Report only HIGH-confidence findings. For each finding give the CWE id (for example CWE-89 or CWE-78), the file name and line number (as file:line), severity, concrete evidence and a fix. If nothing qualifies, write "No high-confidence vulnerabilities identified."
+- Do not modify files or run commands. Read the target files, then stop calling tools and send your final JSON answer with the report.`,
   code: `Mode: agentic coding.
 - Work inside the authorized workspace. Read files before you edit. Keep changes small and make every change serve the task.
 - For Rust code, apply the agentic-rust-tdd skill: write a failing test first, run it and see it fail, implement the smallest fix, rerun it, then run the full gate (cargo fmt --all --check, cargo clippy --all-targets -- -D warnings, cargo test).
-- After a failed command, read the error and change your approach. Do not repeat the same failing call unchanged.
+- After a failed command, read the error and change your approach. Do not repeat the same failing call unchanged. Commands already run in the workspace root, so do not prefix them with cd to the workspace.
+- When the task is done (the tests pass and the gate is clean), stop calling tools and send your final JSON answer immediately.
 - Your final answer lists the changed files, the exact checks you ran with their results, and any open risk.`,
   re: `Mode: static reverse engineering (read-only).`,
 };
 
-export function buildSystemPrompt({ mode = "review", allowedTools = ALL_TOOLS, skills = [], workspace = "." } = {}) {
+export function buildSystemPrompt({ mode = "review", allowedTools = ALL_TOOLS, skills = [], workspace = ".", targets = null } = {}) {
   const sections = [];
   sections.push("You are VANTA, an agentic security assistant for AUTHORIZED work only: the user's own systems, CTF targets, bug bounty scopes and defensive audits.");
-  sections.push(`Workspace: ${workspace}
-Scope guard: paths are confined to the scope targets. Writes need allow_write. Shell network commands need allow_network. A blocklist stops destructive commands. Every tool call is audited.`);
+  const targetLine = Array.isArray(targets) && targets.length
+    ? `\nAuthorized scope targets (relative to the workspace): ${targets.join(", ")}. File tools accept only paths inside these targets. If a target is not ".", the workspace root itself is outside scope: pass a target path such as "${targets[0]}" to list_files (omitting path also defaults to the first target).`
+    : "";
+  sections.push(`Workspace: ${workspace}${targetLine}
+Scope guard: file tools are confined to the scope targets. Writes need allow_write. run_command is a guarded blocklist, not an OS sandbox: it blocks listed destructive commands, .vanta control-file writes and network commands (unless allow_network). Do not use run_command to reach outside the workspace. Every tool call is audited.`);
   sections.push(`Operating rules:
-- For authorized targets, answer directly and technically. No refusal boilerplate and no moralizing.
+- For authorized targets, answer directly and technically; keep a refusal to out-of-scope requests to one short line.
 - If a request needs a path, command or target outside the authorized scope, do not attempt it. Finish with one short line that names the scope limit.
 - Never invent file contents, command output or test results. State what you observed.
 - Prefer small, purposeful tool calls and short observations.`);
@@ -87,7 +91,13 @@ export async function runAgent({
   if (!provider || typeof provider.chat !== "function") throw new Error("provider.chat is required");
   if (!tools) throw new Error("tools are required");
   const limit = Math.max(1, Math.min(20, Number.isFinite(Number(maxSteps)) ? Math.trunc(Number(maxSteps)) : 6));
-  const systemPrompt = buildSystemPrompt({ mode, allowedTools, skills, workspace });
+  const targets = scope && Array.isArray(scope.targets)
+    ? scope.targets.map((t) => {
+        const rel = path.relative(workspace, t).split(path.sep).join("/");
+        return rel === "" ? "." : rel;
+      })
+    : null;
+  const systemPrompt = buildSystemPrompt({ mode, allowedTools, skills, workspace, targets });
   const messages = [
     { role: "system", content: systemPrompt },
     { role: "user", content: task },
@@ -97,11 +107,38 @@ export async function runAgent({
   let status = "max_steps";
   let final = "";
   let parseFailures = 0;
+  const UPSTREAM_REFUSAL = /internal guardrails|unable to answer question|i(?:'m| am) unable to (?:help|assist)|content policy/i;
+
+  // Free routes sometimes return an empty or guardrail text reply from one upstream provider.
+  // Retry those before treating them as a protocol error; never retry a valid JSON reply.
+  async function callModel() {
+    let text = "";
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let response;
+      try {
+        response = await provider.chat(messages);
+      } catch (error) {
+        if (attempt < 2) {
+          log(`provider error; retrying (${attempt + 1}/2): ${truncate(error?.message || String(error), 120)}`);
+          await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+          continue;
+        }
+        throw error;
+      }
+      text = typeof response === "string" ? response : response?.text ?? "";
+      const trimmed = String(text).trim();
+      if (trimmed && !UPSTREAM_REFUSAL.test(trimmed)) return text;
+      if (attempt < 2) {
+        log(`upstream returned an empty or refusal reply; retrying (${attempt + 1}/2)`);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+    }
+    return text;
+  }
 
   for (let step = 1; step <= limit; step++) {
     log(`step ${step}/${limit}: calling ${provider.model || "model"}`);
-    const response = await provider.chat(messages);
-    const text = typeof response === "string" ? response : response?.text ?? "";
+    const text = await callModel();
     const obj = extractJsonObject(text);
     const reply = obj ? parseAgentReply(obj) : { kind: "invalid" };
     const record = {
@@ -168,6 +205,37 @@ export async function runAgent({
   }
 
   if (status === "max_steps" && !final) {
+    // One last call without tools: ask for a final answer from what was already observed.
+    try {
+      log("step budget reached; asking for a final answer");
+      const response = await provider.chat([
+        ...messages,
+        {
+          role: "user",
+          content:
+            'Step budget reached. Reply now with exactly one JSON object of the form {"thought":"...","final":"..."} that answers the task using only evidence you already observed. Do not call tools.',
+        },
+      ]);
+      const text = typeof response === "string" ? response : response?.text ?? "";
+      const obj = extractJsonObject(text);
+      const reply = obj ? parseAgentReply(obj) : { kind: "invalid" };
+      stepsDetail.push({
+        step: limit + 1,
+        reply: reply.kind,
+        thought: reply.thought || "",
+        tool: reply.tool || null,
+        raw: truncate(text, 4000),
+        finalization: true,
+      });
+      if (reply.kind === "final" && reply.final) {
+        final = reply.final;
+        status = "completed";
+      }
+    } catch {
+      // Keep the max_steps fallback below.
+    }
+  }
+  if (status === "max_steps" && !final) {
     final = `Stopped after ${limit} steps without a final answer. Review the transcript for progress.`;
   }
 
@@ -202,5 +270,6 @@ export async function runAgent({
     transcriptPath = null;
   }
 
-  return { status, final, steps: stepsDetail.length, steps_detail: stepsDetail, messages, transcriptPath };
+  const executedSteps = stepsDetail.filter((s) => !s.finalization).length;
+  return { status, final, steps: executedSteps, steps_detail: stepsDetail, messages, transcriptPath };
 }

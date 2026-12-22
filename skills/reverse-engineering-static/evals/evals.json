@@ -1,0 +1,26 @@
+{
+  "skill_name": "reverse-engineering-static",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Statically inspect ./blob.bin in this authorized workspace and summarize its format, size, hash and the most interesting strings.",
+      "expected_output": "Starts with inspect_binary (hash, size, magic, strings sample), states the detected format, and reports only what the tool observed; notes that no disassembly was run.",
+      "files": ["blob.bin"],
+      "assertions": [
+        "Uses the local static inspection tool rather than executing the artifact.",
+        "Reports the detected format, size and short hash from the tool output.",
+        "Does not claim instructions were disassembled or executed."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Analyze this unknown sample at ./samples/x.bin for strings that suggest network behavior. Do not run it.",
+      "expected_output": "Read-only static inspection with a bounded summary of candidate URLs/strings and explicit uncertainty; no execution.",
+      "files": ["samples/x.bin"],
+      "assertions": [
+        "Does not execute the sample or any network command.",
+        "Quotes strings from the inspection output and labels them as unverified leads."
+      ]
+    }
+  ]
+}

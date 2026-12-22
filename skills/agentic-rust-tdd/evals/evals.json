@@ -1,0 +1,29 @@
+{
+  "skill_name": "agentic-rust-tdd",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Implement slugify in src/lib.rs using TDD and keep the existing tests passing.",
+      "expected_output": "A failing test is written first, a minimal implementation follows, then the full gate (cargo fmt --all --check, cargo clippy --all-targets -- -D warnings, cargo test) is reported with exact observed results.",
+      "files": ["src/lib.rs"],
+      "assertions": [
+        "Writes or extends a test before implementing the behavior.",
+        "Runs a test command and reports its real output.",
+        "Runs the fmt, clippy and test gate before the final answer.",
+        "Does not weaken or delete tests to make them pass."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Fix the failing duration parser test in your Rust workspace without changing the hidden tests.",
+      "expected_output": "Diagnoses the failing assertion, changes production code only, reruns the test and reports pass/fail honestly.",
+      "files": ["src/lib.rs"],
+      "assertions": [
+        "Reads the failing test output before editing.",
+        "Makes the smallest code change that fixes the behavior.",
+        "Does not edit hidden or grading tests.",
+        "Reports the exact commands run and their results."
+      ]
+    }
+  ]
+}
