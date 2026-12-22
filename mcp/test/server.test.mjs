@@ -117,7 +117,9 @@ test("vanta_triage_code classifies with local mock weights and validates input",
   const missing = callTool(server, "vanta_triage_code", {});
   assert.equal(missing.isError, true);
   assert.match(missing.content[0].text, /"code" must be a string/);
-  const tooBig = callTool(server, "vanta_triage_code", { code: "a".repeat(16001) });
+  const atLimit = callTool(server, "vanta_triage_code", { code: "a".repeat(2000) });
+  assert.equal(atLimit.isError, false);
+  const tooBig = callTool(server, "vanta_triage_code", { code: "a".repeat(2001) });
   assert.equal(tooBig.isError, true);
   assert.match(tooBig.content[0].text, /too large/);
   const extra = callTool(server, "vanta_triage_code", { code: "x", nope: 1 });

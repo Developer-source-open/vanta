@@ -74,23 +74,37 @@ function readStream(req, maxBytes) {
 // Accepts either a raw stream (local server, tests) or a body pre-parsed by Vercel.
 export async function readJsonBody(req, { maxBytes = 16 * 1024 } = {}) {
   let raw;
-  if (req.body !== undefined) {
-    if (typeof req.body === "string") raw = req.body;
-    else if (Buffer.isBuffer(req.body)) raw = req.body.toString("utf8");
+  let body;
+  try {
+    body = req?.body;
+  } catch {
+    throw new HttpError(400, "Request body must be valid JSON");
+  }
+  if (body !== undefined) {
+    if (typeof body === "string") raw = body;
+    else if (Buffer.isBuffer(body)) raw = body.toString("utf8");
     else {
       let serialized;
       try {
-        serialized = JSON.stringify(req.body);
+        serialized = JSON.stringify(body);
       } catch {
         throw new HttpError(400, "Request body must be valid JSON");
       }
       if (serialized === undefined) throw new HttpError(400, "Request body must be valid JSON");
       if (Buffer.byteLength(serialized, "utf8") > maxBytes) throw new HttpError(413, "Request body too large");
-      return req.body;
+      return body;
     }
     if (Buffer.byteLength(raw, "utf8") > maxBytes) throw new HttpError(413, "Request body too large");
+  } else if (req?.readableEnded || req?.complete || req?.destroyed) {
+    // Vercel's runtime consumed the stream before the handler ran.
+    raw = "";
   } else {
-    raw = await readStream(req, maxBytes);
+    try {
+      raw = await readStream(req, maxBytes);
+    } catch (error) {
+      if (error instanceof HttpError) throw error;
+      throw new HttpError(400, "Request body must be valid JSON");
+    }
   }
   if (raw.trim() === "") throw new HttpError(400, "Request body must be JSON");
   try {
@@ -103,6 +117,12 @@ export async function readJsonBody(req, { maxBytes = 16 * 1024 } = {}) {
 export function handleError(res, err, label) {
   if (err instanceof HttpError) {
     sendJson(res, err.status, { error: { message: err.message } });
+    return;
+  }
+  // Body-parser failures from the hosting runtime are client errors, not 500s.
+  const status = Number(err?.status || err?.statusCode);
+  if (err?.type === "entity.parse.failed" || status === 400) {
+    sendJson(res, 400, { error: { message: "Request body must be valid JSON" } });
     return;
   }
   // Log only a short server-side note; never echo request contents.

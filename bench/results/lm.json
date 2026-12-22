@@ -1,17 +1,21 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-22T02:43:14.241Z",
+  "generated_at": "2026-12-22T03:25:01.525Z",
   "model": "VANTA-S1",
   "val": {
-    "path": "/home/runner/work/vanta/vanta/data/corpus/val.txt",
+    "path": "/Users/yaroslavgagaiev/.config/freebuff-desktop/local-projects/8aec156f-d42e-4643-b1b7-a476de15d7ce/vanta/data/corpus/val.txt",
     "bytes": 328989,
     "uniform_bpb": 8,
-    "unigram_add1_bpb": 5.1711,
+    "unigram_add1_bpb": 5.1818,
+    "unigram_fit": "train",
+    "train_bytes": 6287069,
     "unigram": {
-      "bpb": 5.1711,
+      "bpb": 5.1818,
       "bytes": 328989,
-      "distinct": 96,
-      "alpha": 1
+      "distinct": 97,
+      "alpha": 1,
+      "fit_bytes": 6287069,
+      "fit": "train"
     },
     "vanta_s1_bpb": 2.793893,
     "vanta_s1_bpb_source": "trainer metrics: lm.val_bpb"
@@ -174,7 +178,7 @@
     }
   },
   "run_metadata": {
-    "path": "/home/runner/work/vanta/vanta/artifacts/run.json",
+    "path": "/Users/yaroslavgagaiev/.config/freebuff-desktop/local-projects/8aec156f-d42e-4643-b1b7-a476de15d7ce/vanta/artifacts/run.json",
     "data": {
       "runner": "github-actions Linux X64 (GitHub Actions 1000000137)",
       "started_at": "2026-12-22T02:30:30.306Z",
@@ -191,11 +195,11 @@
       }
     }
   },
-  "delta_vs_unigram": 2.3772,
+  "delta_vs_unigram": 2.3879,
   "notes": [
     "bits-per-byte on the same held-out val.txt; lower is better",
-    "unigram baseline is add-1 smoothed over 256 byte values",
+    "unigram baseline is add-1 smoothed over 256 byte values; counts fit on data/corpus/train.txt when present and scored on val.txt",
     "this is a tiny from-scratch model; bpb is not comparable to frontier model benchmarks"
   ],
-  "command": "node bench/run_lm_eval.mjs --metrics artifacts/metrics.json --val data/corpus/val.txt --out bench/results/lm.json"
+  "command": "node bench/run_lm_eval.mjs "
 }

@@ -178,7 +178,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        code: { type: "string", description: "Code snippet to classify (1..16000 bytes, first 192 bytes are read)." }
+        code: { type: "string", description: "Code snippet to classify (1..2000 bytes, first 192 bytes are read)." }
       },
       required: ["code"],
       additionalProperties: false
@@ -186,7 +186,7 @@ const TOOLS = [
     annotations: { title: "Triage code with VANTA-S1", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     handler(args, ctx) {
       rejectUnknown(args, ["code"]);
-      const code = requireString(args, "code", { max: 16000 });
+      const code = requireString(args, "code", { max: 2000 });
       const model = loadLocalModel(ctx.env, ctx.root);
       if (!model) {
         throw new ToolInputError("VANTA-S1 weights are not available. Train the model (see README) or set VANTA_DATA_DIR to a folder with weights.json.");

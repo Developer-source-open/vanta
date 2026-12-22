@@ -22,7 +22,7 @@ node bench/run_triage_eval.mjs --help
 
 ### LM eval: `node bench/run_lm_eval.mjs`
 
-Reads `vanta/artifacts/metrics.json` (written by the Rust trainer) and computes real baselines on the same `data/corpus/val.txt`: uniform 8.0 bpb and add-1 unigram bpb. Output: `bench/results/lm.json`.
+Reads `vanta/artifacts/metrics.json` (written by the Rust trainer) and computes real baselines on the same `data/corpus/val.txt`: uniform 8.0 bpb and add-1 unigram bpb (unigram counts fit on `data/corpus/train.txt`, scored on `val.txt`; falls back to fitting on `val.txt` when no train file exists). Output: `bench/results/lm.json`.
 
 ```sh
 node bench/run_lm_eval.mjs

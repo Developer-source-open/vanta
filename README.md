@@ -18,7 +18,7 @@ Live: **https://vanta-security-gold.vercel.app**
 | Part | Path | What it is |
 | --- | --- | --- |
 | VANTA-S1 core | `crates/vanta-core/` | Rust model, trainer, CLI, JS export and parity vector generator. Byte-level transformer with a tied LM head and a 6-class triage head. |
-| Data | `data/` | Corpus split (`data/corpus/`) and 800 hand-written/synthetic triage snippets (`data/triage/`, 740 train / 60 test). |
+| Data | `data/` | Corpus split (`data/corpus/`) and 800 triage snippets (`data/triage/`: 740 template-generated train, 60 hand-written test across 9 languages). |
 | VANTA agent | `agent/` | Zero-dependency Node CLI: `doctor`, `triage`, `review`, `code`, `re`, `ask`, `generate`. Scope guard, audit log, ReAct loop with Reflexion. |
 | VANTA MCP | `mcp/` | Zero-dependency stdio MCP server with 7 tools, 3 resources and 3 skill prompts. |
 | VANTA Cloud | `cloud/` | Vercel project `vanta-security` (root `cloud/`): scorecard page + `/api/health`, `/api/stats`, `/api/bench`, `/api/triage`, `/api/generate`. Real weights are bundled in `cloud/data/`. |
@@ -36,7 +36,7 @@ Trained on GitHub Actions (run [50954498006](https://github.com/Developer-source
 | --- | --- |
 | Parameters | 389,926 |
 | Held-out bits per byte, VANTA-S1 | **2.7939** |
-| Add-1 unigram baseline | 5.1711 |
+| Add-1 unigram baseline (fit on train.txt, scored on val.txt) | 5.1818 |
 | Uniform baseline | 8.0 |
 | Validation bytes scored | 328,989 |
 
@@ -48,7 +48,7 @@ Trained on GitHub Actions (run [50954498006](https://github.com/Developer-source
 | Routed model prompt (`upstage/solar-mini-4-5-free`) | 0.9833 | 0.9833 |
 | Majority-class baseline (`safe`) | 0.1667 | 0.0476 |
 
-VANTA-S1 misses 3 of 10 `xss` items (2 predicted `safe`, 1 `path_traversal`). The test set is synthetic and template-generated; it measures surface pattern recognition, not security reasoning.
+VANTA-S1 misses 3 of 10 `xss` items (2 predicted `safe`, 1 `path_traversal`). The 740-item training set is template-generated; the 60-item test set is hand-written and shares no text with train, but both cover the same six textbook patterns in short snippets. It measures surface pattern recognition, not security reasoning.
 
 ### Agent harness (`bench/results/agent.json`, 8 small tasks, same routed model both modes)
 
@@ -77,12 +77,12 @@ node --test cloud/test/*.test.mjs agent/test/*.test.mjs bench/test/*.test.mjs mc
 curl -s https://vanta-security-gold.vercel.app/api/health
 curl -s -X POST https://vanta-security-gold.vercel.app/api/triage \
   -H 'content-type: application/json' \
-  -d '{"code":"cur.execute(\"SELECT * FROM users WHERE name = \x27\" + name + \"\x27\")"}'
+  -d '{"code":"el.innerHTML = location.hash;"}'
 curl -s -X POST https://vanta-security-gold.vercel.app/api/generate \
   -H 'content-type: application/json' -d '{"prompt":"fn main() {","tokens":24,"temperature":0.2}'
 ```
 
-The POST routes require `Content-Type: application/json` (415 otherwise).
+The POST routes require `Content-Type: application/json` (415 otherwise). Malformed JSON returns 400.
 
 ## Use the agent
 
@@ -114,7 +114,7 @@ Tools: `vanta_triage_code`, `vanta_generate`, `vanta_scope_check`, `vanta_inspec
 ## Security model and limits
 
 - File tools resolve symlinks and confine paths to scope targets; writes require `allow_write`; `<workspace>/.vanta` is never writable through tools.
-- The shell guard blocks destructive/network patterns after stripping wrappers (`env`, `command`, `exec`, `nohup`, `time`, `nice`, `timeout`), recursing into `sh`/`bash`/`zsh`/`dash -c`, and blocks `find -delete/-exec` and `.vanta` writes. It is still a blocklist, not an OS sandbox: run untrusted code in a container/VM.
+- The shell guard blocks destructive/network patterns after stripping wrappers (`env`, `command`, `exec`, `nohup`, `time`, `nice`, `timeout`), recursing into `sh`/`bash`/`zsh`/`dash -c`, and blocks `find -delete/-exec` and `.vanta` writes. Inline interpreter code (`python -c`, `node -e`) is not fully restricted by the blocklist. It is not an OS sandbox: run untrusted code in a container/VM.
 - Every tool call appends to `<workspace>/.vanta/audit.log`.
 - VANTA-S1 generation is near-random prose/byte continuation; do not treat it as advice. Triage output is a 6-class text classifier, not proof of a vulnerability.
 - The free reasoning route can refuse, rate-limit or return errors; refusals/errors count as failures in the benchmarks.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // VANTA-S1 LM eval: compares trainer val bits-per-byte with real baselines on the same val.txt.
-// Usage: node bench/run_lm_eval.mjs [--metrics path] [--val path] [--out path]
+// Usage: node bench/run_lm_eval.mjs [--metrics path] [--val path] [--train path] [--out path]
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -14,6 +14,7 @@ const HELP = [
   "  node bench/run_lm_eval.mjs [options]",
   "  --metrics <path>  trainer metrics JSON (default vanta/artifacts/metrics.json)",
   "  --val <path>      held-out text file (default vanta/data/corpus/val.txt)",
+  "  --train <path>    text used to fit the unigram baseline (default vanta/data/corpus/train.txt, falls back to --val)",
   "  --out <path>      result JSON (default bench/results/lm.json)",
   "  --help",
 ].join("\n");
@@ -24,6 +25,7 @@ if (hasFlag(args, "--help") || hasFlag(args, "-h")) {
 const asString = (v) => (typeof v === "string" && v.length ? v : null);
 const metricsPath = path.resolve(asString(argValue(args, "--metrics")) || path.join(HERE, "..", "artifacts", "metrics.json"));
 const valPath = path.resolve(asString(argValue(args, "--val")) || path.join(HERE, "..", "data", "corpus", "val.txt"));
+const trainPath = path.resolve(asString(argValue(args, "--train")) || path.join(HERE, "..", "data", "corpus", "train.txt"));
 const outPath = path.resolve(asString(argValue(args, "--out")) || path.join(HERE, "results", "lm.json"));
 
 function findNumbers(obj, names, pathPrefix = "", out = []) {
@@ -36,30 +38,34 @@ function findNumbers(obj, names, pathPrefix = "", out = []) {
   return out;
 }
 
-export function unigramBpb(buf, alpha = 1.0) {
+// Add-1 smoothed byte unigram. Counts are fit on trainBuf when given, then scored on buf.
+export function unigramBpb(buf, alpha = 1.0, trainBuf = null) {
+  const fitBuf = trainBuf && trainBuf.length ? trainBuf : buf;
   const counts = new Array(256).fill(0);
-  for (let i = 0; i < buf.length; i++) counts[buf[i]] += 1;
-  const n = buf.length;
-  if (!n) return { bpb: null, bytes: 0, distinct: 0, alpha };
+  for (let i = 0; i < fitBuf.length; i++) counts[fitBuf[i]] += 1;
+  const n = fitBuf.length;
+  if (!buf.length || !n) return { bpb: null, bytes: buf.length, distinct: 0, alpha, fit_bytes: n, fit: trainBuf && trainBuf.length ? "train" : "target" };
   const denom = n + 256 * alpha;
   let nllBits = 0;
-  for (let b = 0; b < 256; b++) {
-    if (!counts[b]) continue;
-    const p = (counts[b] + alpha) / denom;
-    nllBits += counts[b] * -Math.log2(p);
+  for (let i = 0; i < buf.length; i++) {
+    const p = (counts[buf[i]] + alpha) / denom;
+    nllBits += -Math.log2(p);
   }
   return {
-    bpb: round(nllBits / n),
-    bytes: n,
+    bpb: round(nllBits / buf.length),
+    bytes: buf.length,
     distinct: counts.filter((c) => c > 0).length,
     alpha,
+    fit_bytes: n,
+    fit: trainBuf && trainBuf.length ? "train" : "target",
   };
 }
 
 async function main() {
   const valBuf = await readFile(valPath);
   if (!valBuf.length) throw new Error(`val file is empty: ${valPath}`);
-  const uni = unigramBpb(valBuf, 1.0);
+  const trainBuf = existsSync(trainPath) ? await readFile(trainPath) : null;
+  const uni = unigramBpb(valBuf, 1.0, trainBuf);
   if (!existsSync(metricsPath)) throw new Error(`trainer metrics not found: ${metricsPath} (run the Rust trainer first)`);
   let metrics;
   try {
@@ -103,6 +109,8 @@ async function main() {
       bytes: valBuf.length,
       uniform_bpb: 8.0,
       unigram_add1_bpb: uni.bpb,
+      unigram_fit: uni.fit,
+      train_bytes: uni.fit_bytes,
       unigram: uni,
       vanta_s1_bpb: preferred.value,
       vanta_s1_bpb_source: `trainer metrics: ${preferred.path}`,
@@ -120,7 +128,7 @@ async function main() {
     delta_vs_unigram: typeof preferred.value === "number" && typeof uni.bpb === "number" ? round(uni.bpb - preferred.value) : null,
     notes: [
       "bits-per-byte on the same held-out val.txt; lower is better",
-      "unigram baseline is add-1 smoothed over 256 byte values",
+      "unigram baseline is add-1 smoothed over 256 byte values; counts fit on data/corpus/train.txt when present and scored on val.txt",
       "this is a tiny from-scratch model; bpb is not comparable to frontier model benchmarks",
     ],
     command: `node bench/run_lm_eval.mjs ${args.join(" ")}`,

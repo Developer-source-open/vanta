@@ -62,6 +62,8 @@ HEALTH="$(curl -fsS -m 5 "http://127.0.0.1:$PORT/api/health")" || fail "local /a
 echo "$HEALTH" | grep -q '"has_weights":true' || fail "local server has no weights"
 curl -fsS -m 5 -X POST "http://127.0.0.1:$PORT/api/triage" -H 'content-type: application/json' \
   -d '{"code":"el.innerHTML = location.hash;"}' | grep -q '"model":"VANTA-S1"' || fail "local /api/triage failed"
+BAD_LOCAL="$(curl -s -m 5 -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:$PORT/api/triage" -H 'content-type: application/json' -d '{oops')"
+[ "$BAD_LOCAL" = "400" ] || fail "local malformed JSON returned HTTP $BAD_LOCAL (expected 400)"
 curl -fsS -m 5 -X POST "http://127.0.0.1:$PORT/api/generate" -H 'content-type: application/json' \
   -d '{"prompt":"fn main() {","tokens":8,"temperature":0.2}' | grep -q '"model":"VANTA-S1"' || fail "local /api/generate failed"
 curl -fsS -m 5 "http://127.0.0.1:$PORT/api/bench" | grep -q '"published"' || fail "local /api/bench failed"
@@ -78,6 +80,8 @@ else
   curl -fsS -m 20 "$LIVE_URL/api/bench" | grep -q '"published"' || fail "live bench check failed: $LIVE_URL/api/bench"
   curl -fsS -m 20 -X POST "$LIVE_URL/api/triage" -H 'content-type: application/json' \
     -d '{"code":"el.innerHTML = location.hash;"}' | grep -q '"model":"VANTA-S1"' || fail "live triage check failed"
+  BAD_LIVE="$(curl -s -m 20 -o /dev/null -w '%{http_code}' -X POST "$LIVE_URL/api/triage" -H 'content-type: application/json' -d '{oops')"
+  [ "$BAD_LIVE" = "400" ] || fail "live malformed JSON returned HTTP $BAD_LIVE (expected 400)"
   ok "live $LIVE_URL"
 fi
 

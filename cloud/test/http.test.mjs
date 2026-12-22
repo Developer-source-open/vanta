@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
 
-import { HttpError, readJsonBody, isPlainObject } from "../lib/http.js";
+import { HttpError, readJsonBody, isPlainObject, handleError } from "../lib/http.js";
 
 function streamReq(chunks) {
   return Readable.from(chunks.map((c) => (Buffer.isBuffer(c) ? c : Buffer.from(c))), { objectMode: false });
@@ -42,4 +42,34 @@ test("isPlainObject rejects arrays and null", () => {
   assert.equal(isPlainObject([]), false);
   assert.equal(isPlainObject(null), false);
   assert.equal(isPlainObject("x"), false);
+});
+
+test("readJsonBody maps consumed or unreadable bodies to 400", async () => {
+  await expectHttpError(readJsonBody({ readableEnded: true, complete: true }), 400, /must be JSON/);
+  await expectHttpError(readJsonBody({ body: undefined, on() { throw new TypeError("stream already consumed"); } }), 400, /valid JSON/);
+  await expectHttpError(readJsonBody({ get body() { throw new SyntaxError("Unexpected token"); } }), 400, /valid JSON/);
+});
+
+test("handleError maps body-parser errors to 400 and hides internals", () => {
+  const makeRes = () => ({
+    statusCode: 0,
+    headers: {},
+    headersSent: false,
+    writableEnded: false,
+    setHeader(key, value) { this.headers[key] = value; },
+    end(body) { this.payload = JSON.parse(body); },
+  });
+  for (const err of [
+    Object.assign(new SyntaxError("Unexpected token n in JSON at position 0"), { status: 400, type: "entity.parse.failed" }),
+    Object.assign(new Error("bad body"), { statusCode: 400 }),
+  ]) {
+    const res = makeRes();
+    handleError(res, err, "test");
+    assert.equal(res.statusCode, 400);
+    assert.match(res.payload.error.message, /valid JSON/);
+  }
+  const serverRes = makeRes();
+  handleError(serverRes, new SyntaxError("corrupt metrics file"), "test");
+  assert.equal(serverRes.statusCode, 500);
+  assert.equal(serverRes.payload.error.message, "Internal server error");
 });

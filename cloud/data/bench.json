@@ -4,7 +4,7 @@
   "lm": {
     "model": "VANTA-S1",
     "val_bpb": 2.793893,
-    "unigram_bpb": 5.1711,
+    "unigram_bpb": 5.1818,
     "uniform_bpb": 8,
     "n_val_bytes": 328989,
     "params": 389926,

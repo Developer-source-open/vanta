@@ -44,6 +44,11 @@ Entries captured while building and testing VANTA on 2026-12-22 (self-improvemen
 
 - Five candidate reasoning models were probed on the same agent tasks (`deepseek-r2:free`, `deepseek-v4:free`, `kimi-k4:free`, `Qwen3.6-27B`, `DeepSeek-V4.1-Flash-1017`, `upstage/solar-mini-4-5-free`). OVHcloud-backed candidates hit immediate 429; GrexLabs free candidates hit 503 or guardrail refusals; DeepSeek-v4 was slow (~108 s/task). `upstage/solar-mini-4-5-free` was the reliable base, and retry-on-refusal/503 behavior from the losing candidates was grafted into the agent loop.
 
+## LRN-011: Platform body parsing changes the HTTP error contract
+
+- A copied triage curl in the README used `\x27` (not a valid JSON escape). Locally it returned 400; on Vercel malformed JSON returned 500 because the runtime had already consumed the request stream and `readJsonBody` fell through to an unexpected error. Only generic `SyntaxError` mapping was too broad (it turned a corrupt metrics file into 400), so `handleError` now maps only body-parser errors (`type: entity.parse.failed` or status 400), `readJsonBody` handles consumed streams and throwing getters, and `finish-line.sh` checks malformed JSON returns 400 locally and live.
+- Also from the final audit: MCP triage now enforces the documented 2000-byte limit (test at 2000 and 2001), unigram baseline is fit on `train.txt` (5.1818, not self-fit on val at 5.1711), and provenance wording matches `data/triage/README.md` (740 template-generated train, 60 hand-written test).
+
 ## LRN-008: REA static JS analysis works on the static scorecard
 
 - `npx -y rea-agents@latest analyze-javascript-application cloud/public --semantic-analysis structure-only --format json --detail summary --evidence_output /tmp/vanta-rea-evidence.json` exited 0 and produced an immutable application Evidence JSON (35,505 bytes) for the scorecard app. Note: `--token-limit` is rejected with `--format json` (UNSUPPORTED_OUTPUT_COMBINATION); use `--detail summary --evidence_output` instead.

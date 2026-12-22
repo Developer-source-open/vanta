@@ -31,7 +31,7 @@ node --test test/*.test.mjs
 | POST | `/api/generate` | `{prompt, tokens?, temperature?, seed?}` | `{text, tokens, latency_ms, model}` |
 
 - `prompt`: 1..4000 bytes. `tokens`: clamped to 1..64 (default 32). `temperature`: clamped to 0..1.2 (default 0.7). `seed`: integer (default 1337).
-- POST routes require `Content-Type: application/json` (else 415). Bodies over 16 KiB (`generate`) or 8 KiB (`triage`) get 413. Bad input gets 400 with `{error:{message}}`. Wrong method gets 405 with `Allow`. Missing weights get 503. Unexpected errors get a generic 500.
+- POST routes require `Content-Type: application/json` (else 415). Bodies over 16 KiB (`generate`) or 8 KiB (`triage`) get 413. Bad input gets 400 with `{error:{message}}`, including malformed JSON on Vercel (pre-consumed streams and runtime body-parser errors map to 400). Wrong method gets 405 with `Allow`. Missing weights get 503. Unexpected errors get a generic 500.
 - No CORS headers are sent; the API is same-origin only. No request content is logged.
 
 ## Inference

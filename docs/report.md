@@ -10,7 +10,7 @@ It is **not** a frontier model and **not** "top 1". Nothing measured here beats 
 
 | Area | Result | Source |
 | --- | --- | --- |
-| LM held-out compression | **2.7939 bpb** (unigram 5.1711, uniform 8.0; 328,989 bytes; 0.8% trainer split difference noted in model card) | `bench/results/lm.json` |
+| LM held-out compression | **2.7939 bpb** (add-1 unigram fit on train.txt 5.1818, uniform 8.0; 328,989 val bytes; 0.8% trainer split difference noted in model card) | `bench/results/lm.json` |
 | Triage, own weights, live Vercel | **0.9500 accuracy / 0.9475 macro-F1** (57/60) | `bench/results/triage.json` |
 | Triage, routed prompt | 0.9833 / 0.9833 (`upstage/solar-mini-4-5-free`) | `bench/results/triage.json` |
 | Triage, majority baseline | 0.1667 / 0.0476 | `bench/results/triage.json` |
@@ -54,18 +54,20 @@ An independent security and code review found issues that were fixed and covered
 7. Rust and JS disagreed on long prompts -> aligned truncation rule, added a 272-byte parity vector and `bytes` arrays in every parity entry.
 8. Triage size limits differed (16000/8000/2000) -> unified at 2000 bytes.
 9. Spec drift (project, URL, params, epochs/lr, decay scope, max steps) and stale README examples -> corrected.
+10. Final audit: malformed JSON returned 500 on Vercel but 400 locally -> `readJsonBody` now handles pre-consumed Vercel streams and `handleError` maps body-parser errors to 400; `finish-line.sh` checks malformed JSON locally and live.
+11. Final audit: README live triage curl sent invalid JSON (`\x27`), MCP triage accepted 16000 bytes while docs said 2000, unigram baseline was fit on val instead of train, and triage provenance wording was wrong -> fixed all four (README payload, MCP cap 2000 + boundary test, train-fit unigram regenerated, wording aligned with `data/triage/README.md`).
 
 ## Verification
 
 - Rust: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, 22 tests pass.
-- JS: cloud 24 (23 + real parity), agent 37, bench 9, MCP 11 tests pass.
+- JS: cloud 26 (25 + real parity), agent 37, bench 9, MCP 11 tests pass.
 - Live: https://vanta-security-gold.vercel.app answers `/`, `/api/health`, `/api/triage`, `/api/generate`, `/api/stats`, `/api/bench`.
 - One command: `bash scripts/finish-line.sh`.
 
 ## Limits
 
 - VANTA-S1 is tiny and weak; the report does not claim otherwise.
-- Triage data is synthetic; scores are not evidence of real-world security skill.
+- Triage training data is template-generated and the 60-item test set is hand-written; scores are not evidence of real-world security skill.
 - Agent suite is 8 self-written tasks with a heuristic review grader; free-route rate limits and refusals add variance.
 - `run_command` blocklist is not a sandbox.
 - The hosted reasoning route is third-party and can change or disappear; third-party model weights are not part of VANTA.

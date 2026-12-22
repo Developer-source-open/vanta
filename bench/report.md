@@ -19,7 +19,7 @@ Source: `bench/results/lm.json` (from `artifacts/metrics.json`, GitHub Actions r
 | Validation bytes (dataset) | 328,989 |
 | Bytes scored by trainer | 326,400 |
 | Uniform baseline (8.0 bpb) | 8.0000 |
-| Add-1 unigram baseline | 5.1711 |
+| Add-1 unigram baseline (fit on train.txt, scored on val.txt) | 5.1818 |
 | VANTA-S1 val bpb | **2.7939** |
 
 ### 2. Triage classification (60 held-out items, 10 per class, live `/api/triage`)
@@ -59,7 +59,7 @@ Full table with sources, dates and caveats: [`published_benchmarks.md`](publishe
 ## Limits
 
 - VANTA-S1 is small (~0.4M params) and CPU-trained. It cannot compete with frontier models, and nothing here shows it is "top 1" or better than any frontier system.
-- The triage set is synthetic; template-generated training data teaches surface patterns, not security reasoning.
+- The triage training set is template-generated (740 items); the 60-item test set is hand-written with no shared text. Both cover the same six textbook patterns in short snippets, so scores do not show real-world security reasoning.
 - The agent suite is 8 tasks, the review grader is a text heuristic, and the shared free route added rate-limit failures.
 - Published tables use different harnesses and splits; they are context, not a head-to-head comparison.
 - Unreleased models have no public benchmark numbers.
