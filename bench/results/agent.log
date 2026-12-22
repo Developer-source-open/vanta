@@ -1,18 +1,18 @@
-[agent-eval] baseline 1/8 coding-01-slugify pass=true (2137ms) all tests passed
-[agent-eval] baseline 2/8 coding-02-parse-duration pass=false (2872ms) tests failed (exit 101)
-[agent-eval] baseline 3/8 coding-03-header-value pass=true (1606ms) all tests passed
-[agent-eval] baseline 4/8 coding-04-normalize-rel-path pass=true (2330ms) all tests passed
-[agent-eval] baseline 5/8 review-01-py-sqli-cmdi pass=true (1127ms) 2/2 seeded findings matched
-[agent-eval] baseline 6/8 review-02-js-traversal-xss pass=true (804ms) 2/2 seeded findings matched
-[agent-eval] baseline 7/8 review-03-rust-cmd-secret pass=true (771ms) 2/2 seeded findings matched
-[agent-eval] baseline 8/8 review-04-py-deser-ssrf pass=true (948ms) 2/2 seeded findings matched
-[agent-eval] agent 1/8 coding-01-slugify pass=false (14779ms) tests passed but agent exited 1
-[agent-eval] agent 2/8 coding-02-parse-duration pass=false (26084ms) tests failed (exit 101) (agent exit 0)
-[agent-eval] agent 3/8 coding-03-header-value pass=true (19609ms) agent exit 0 and all tests passed
-[agent-eval] agent 4/8 coding-04-normalize-rel-path pass=true (25231ms) agent exit 0 and all tests passed
-[agent-eval] agent 5/8 review-01-py-sqli-cmdi pass=true (12314ms) agent exit 0 and all seeded findings matched
-[agent-eval] agent 6/8 review-02-js-traversal-xss pass=true (14843ms) agent exit 0 and all seeded findings matched
-[agent-eval] agent 7/8 review-03-rust-cmd-secret pass=false (12648ms) 0/2 findings matched (agent exit 1)
-[agent-eval] agent 8/8 review-04-py-deser-ssrf pass=false (8147ms) 0/2 findings matched (agent exit 1)
-[agent-eval] wrote /Users/yaroslavgagaiev/.config/freebuff-desktop/local-projects/8aec156f-d42e-4643-b1b7-a476de15d7ce/vanta/bench/results/agent.json
-{"baseline":{"n":8,"passed":7,"pass_rate":0.875,"by_kind":{"coding":{"n":4,"passed":3,"pass_rate":0.75},"review":{"n":4,"passed":4,"pass_rate":1}}},"agent":{"n":8,"passed":4,"pass_rate":0.5,"by_kind":{"coding":{"n":4,"passed":2,"pass_rate":0.5},"review":{"n":4,"passed":2,"pass_rate":0.5}}}}
+[agent-eval] baseline 1/8 coding-01-slugify pass=true (1964ms) all tests passed
+[agent-eval] baseline 2/8 coding-02-parse-duration pass=false (4796ms) tests failed (exit 101)
+[agent-eval] baseline 3/8 coding-03-header-value pass=true (1547ms) all tests passed
+[agent-eval] baseline 4/8 coding-04-normalize-rel-path pass=true (1521ms) all tests passed
+[agent-eval] baseline 5/8 review-01-py-sqli-cmdi pass=true (899ms) 2/2 seeded findings matched
+[agent-eval] baseline 6/8 review-02-js-traversal-xss pass=true (941ms) 2/2 seeded findings matched
+[agent-eval] baseline 7/8 review-03-rust-cmd-secret pass=true (884ms) 2/2 seeded findings matched
+[agent-eval] baseline 8/8 review-04-py-deser-ssrf pass=true (2174ms) 2/2 seeded findings matched
+[agent-eval] agent 1/8 coding-01-slugify pass=false (30121ms) tests passed but agent exited 1
+[agent-eval] agent 2/8 coding-02-parse-duration pass=false (14892ms) rustc --test failed (agent exit 0)
+[agent-eval] agent 3/8 coding-03-header-value pass=false (43865ms) tests failed (exit 101) (agent exit 0)
+[agent-eval] agent 4/8 coding-04-normalize-rel-path pass=false (77503ms) tests failed (exit 101) (agent exit 1)
+[agent-eval] agent 5/8 review-01-py-sqli-cmdi pass=false (17434ms) 0/2 findings matched (agent exit 1)
+[agent-eval] agent 6/8 review-02-js-traversal-xss pass=false (9897ms) 0/2 findings matched (agent exit 1)
+[agent-eval] agent 7/8 review-03-rust-cmd-secret pass=false (20514ms) 0/2 findings matched (agent exit 1)
+[agent-eval] agent 8/8 review-04-py-deser-ssrf pass=false (55091ms) 0/2 findings matched (agent exit 1)
+[agent-eval] wrote /home/runner/work/vanta/vanta/bench/results/agent.json
+{"baseline":{"n":8,"passed":7,"pass_rate":0.875,"by_kind":{"coding":{"n":4,"passed":3,"pass_rate":0.75},"review":{"n":4,"passed":4,"pass_rate":1}}},"agent":{"n":8,"passed":0,"pass_rate":0,"by_kind":{"coding":{"n":4,"passed":0,"pass_rate":0},"review":{"n":4,"passed":0,"pass_rate":0}}}}
