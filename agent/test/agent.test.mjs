@@ -74,6 +74,31 @@ test("parseNativeToolCall converts leaked native tool syntax into an action", ()
   assert.equal(parseNativeToolCall("{invalid json"), null);
 });
 
+test("parseAgentReply accepts top-level args and native pipe/bracket arg formats", () => {
+  assert.deepEqual(parseAgentReply({ tool: "read_file", path: "src/lib.rs" }), {
+    kind: "action",
+    thought: "",
+    tool: "read_file",
+    args: { path: "src/lib.rs" },
+  });
+  assert.deepEqual(parseAgentReply({ thought: "t", action: { tool: "read_file", path: "a.py" } }), {
+    kind: "action",
+    thought: "t",
+    tool: "read_file",
+    args: { path: "a.py" },
+  });
+  assert.deepEqual(
+    parseNativeToolCall('<|tool_call:start|>name="read_file"\n<|path|>task.md<|path|>\n<|tool_call:end|>'),
+    { kind: "action", thought: "", tool: "read_file", args: { path: "task.md" } },
+  );
+  assert.deepEqual(
+    parseNativeToolCall('<tool_call>read_file</tool_call>\n<arg_key>path</arg_key><arg_value>src/lib.rs</arg_value>'),
+    null,
+  );
+  const brackets = '<|tool_call:start|>name="read_file"\n<arg_key>path</arg_key><arg_value>src/lib.rs</arg_value><|tool_call:end|>';
+  assert.deepEqual(parseNativeToolCall(brackets).args, { path: "src/lib.rs" });
+});
+
 test("a leaked native tool call runs as an action without a correction step", async (t) => {
   const { scope } = makeWorkspace(t);
   const leaked = '<|tool_call:start|>name="read_file"\n<|tool_arg:start|>name="path" string="true"<|tool_arg:value|>app.py<|tool_arg:end|>\n<|tool_call:end|>';

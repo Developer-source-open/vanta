@@ -81,17 +81,26 @@ export function parseNativeToolCall(text) {
   if (typeof text !== "string") return null;
   const match = /<\|tool_call:start\|>\s*name="([^"]+)"([\s\S]*?)<\|tool_call:end\|>/.exec(text);
   if (!match) return null;
-  const tool = match[1].trim();
+  const tool = match[1].trim().replace(/[^a-zA-Z0-9_].*$/, "");
   if (!tool) return null;
   const args = {};
+  const setArg = (name, value) => {
+    const key = String(name || "").trim();
+    if (!key) return;
+    const trimmed = String(value).trim();
+    args[key] = NUMERIC_TOOL_ARGS.has(key) && /^-?\d+$/.test(trimmed) ? Number(trimmed) : value;
+  };
+  const body = match[2];
   const argRe = /<\|tool_arg:start\|>\s*name="([^"]+)"[^>]*?<\|tool_arg:value\|>([\s\S]*?)<\|tool_arg:end\|>/g;
   let arg;
-  while ((arg = argRe.exec(match[2])) !== null) {
-    const key = arg[1].trim();
-    if (!key) continue;
-    const value = arg[2];
-    const trimmed = value.trim();
-    args[key] = NUMERIC_TOOL_ARGS.has(key) && /^-?\d+$/.test(trimmed) ? Number(trimmed) : value;
+  while ((arg = argRe.exec(body)) !== null) setArg(arg[1], arg[2]);
+  if (Object.keys(args).length === 0) {
+    const pairRe = /<\|([a-zA-Z_][a-zA-Z0-9_]*)\|>([\s\S]*?)<\|\1\|>/g;
+    while ((arg = pairRe.exec(body)) !== null) setArg(arg[1], arg[2]);
+  }
+  if (Object.keys(args).length === 0) {
+    const tagRe = /<arg_key>\s*([^<]+?)\s*<\/arg_key>\s*<arg_value>([\s\S]*?)<\/arg_value>/g;
+    while ((arg = tagRe.exec(body)) !== null) setArg(arg[1], arg[2]);
   }
   return { kind: "action", thought: "", tool, args };
 }
@@ -108,7 +117,17 @@ export function parseAgentReply(obj) {
       ? { tool: obj.tool, args: obj.args }
       : null;
   if (rawAction && typeof rawAction.tool === "string" && rawAction.tool.trim()) {
-    const args = rawAction.args && typeof rawAction.args === "object" && !Array.isArray(rawAction.args) ? rawAction.args : {};
+    const extra = {};
+    for (const [key, value] of Object.entries(rawAction)) {
+      if (key !== "tool" && key !== "args") extra[key] = value;
+    }
+    if (rawAction === obj || obj.action === rawAction) {
+      for (const [key, value] of Object.entries(obj)) {
+        if (!["thought", "tool", "action", "args", "final"].includes(key)) extra[key] = value;
+      }
+    }
+    const explicit = rawAction.args && typeof rawAction.args === "object" && !Array.isArray(rawAction.args) ? rawAction.args : {};
+    const args = { ...extra, ...explicit };
     return {
       kind: "action",
       thought: typeof obj.thought === "string" ? obj.thought : "",

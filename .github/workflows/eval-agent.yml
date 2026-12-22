@@ -51,8 +51,6 @@ jobs:
       ONLY: ${{ inputs.only }}
       OUT: ${{ inputs.out }}
       AGENT_DELAY_MS: ${{ inputs.agent_delay_ms }}
-      VANTA_TEMPERATURE: "0"
-      VANTA_MAX_TOKENS: "4096"
     steps:
       - uses: actions/checkout@v4
 
