@@ -114,7 +114,7 @@ export function parseAgentReply(obj) {
   const rawAction = obj.action && typeof obj.action === "object" && !Array.isArray(obj.action)
     ? obj.action
     : typeof obj.tool === "string"
-      ? { tool: obj.tool, args: obj.args }
+      ? obj
       : null;
   if (rawAction && typeof rawAction.tool === "string" && rawAction.tool.trim()) {
     const extra = {};
