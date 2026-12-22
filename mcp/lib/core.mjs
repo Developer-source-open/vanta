@@ -210,7 +210,7 @@ const TOOLS = [
   {
     name: "vanta_generate",
     description:
-      "Continue a prompt as raw bytes with VANTA-S1 (small ~0.4M-param own-weight model, trained on security and Rust text). Greedy when temperature is 0. Output can contain non-printable bytes. Not a frontier chat model.",
+      "Continue a prompt as raw bytes with VANTA-S1 (small 2.17M-param own-weight model, trained on security and Rust text). Greedy when temperature is 0. Output can contain non-printable bytes. Not a frontier chat model.",
     inputSchema: {
       type: "object",
       properties: {
@@ -456,7 +456,7 @@ const TOOLS = [
         weights_error: weightsError,
         metrics: metrics && !metrics.pending ? metrics : null,
         metrics_status: metrics ? "loaded" : "pending (no metrics.json)",
-        limits: "~0.4M-parameter byte-level model trained on CPU; not a frontier model."
+        limits: "2.17M-parameter byte-level model trained on CPU; not a frontier model."
       };
     }
   },
@@ -566,7 +566,7 @@ function dispatch(method, params, ctx) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "VANTA tools for authorized security work: triage code with VANTA-S1 own weights (vanta_triage_code), continue bytes (vanta_generate), check a path or command against a VANTA scope file (vanta_scope_check), statically inspect a binary (vanta_inspect_binary), build a numbered review bundle (vanta_review_bundle), read measured metrics and sourced benchmarks (vanta_model_info, vanta_benchmarks). VANTA-S1 is a small ~0.4M-param model and triage is a text heuristic; do not treat results as proof. The scope shell guard is a blocklist, not an OS sandbox."
+          "VANTA tools for authorized security work: triage code with VANTA-S1 own weights (vanta_triage_code), continue bytes (vanta_generate), check a path or command against a VANTA scope file (vanta_scope_check), statically inspect a binary (vanta_inspect_binary), build a numbered review bundle (vanta_review_bundle), read measured metrics and sourced benchmarks (vanta_model_info, vanta_benchmarks). VANTA-S1 is a small 2.17M-param model and triage is a text heuristic; do not treat results as proof. The scope shell guard is a blocklist, not an OS sandbox."
       };
     }
     case "ping":
