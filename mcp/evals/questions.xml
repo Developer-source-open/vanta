@@ -1,11 +1,11 @@
 <evaluation>
   <qa_pair>
     <question>How many parameters does VANTA-S1 have?</question>
-    <answer>389926</answer>
+    <answer>2170566</answer>
   </qa_pair>
   <qa_pair>
     <question>What held-out bits per byte did VANTA-S1 score on the validation split?</question>
-    <answer>2.793893</answer>
+    <answer>2.479993</answer>
   </qa_pair>
   <qa_pair>
     <question>Which labels can vanta_triage_code return, in order?</question>
@@ -13,11 +13,11 @@
   </qa_pair>
   <qa_pair>
     <question>What accuracy and macro-F1 did the VANTA-S1 own weights get on the 60-item triage test set?</question>
-    <answer>accuracy 0.95, macro_f1 0.9475</answer>
+    <answer>accuracy 0.85, macro_f1 0.851</answer>
   </qa_pair>
   <qa_pair>
     <question>On the agent suite, how many of 8 tasks did the baseline and the VANTA agent pass?</question>
-    <answer>baseline 7/8 (0.875), agent 4/8 (0.5)</answer>
+    <answer>baseline 8/8 (1), agent 8/8 (1)</answer>
   </qa_pair>
   <qa_pair>
     <question>How many tools, resources and prompts does the VANTA MCP server expose?</question>
