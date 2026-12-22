@@ -42,19 +42,161 @@
   },
   "models": [
     {
+      "key": "stealth/glyph-cluster@https://ai-gateway.kilo.ai/api/v1",
+      "id": "stealth/glyph-cluster",
+      "base_url": "https://ai-gateway.kilo.ai/api/v1",
+      "status": "partial",
+      "n": 13,
+      "passed": 9,
+      "pass_rate": 0.6923,
+      "errors": 3,
+      "by_kind": {
+        "coding": {
+          "n": 5,
+          "passed": 5,
+          "pass_rate": 1
+        },
+        "review": {
+          "n": 4,
+          "passed": 4,
+          "pass_rate": 1
+        },
+        "re": {
+          "n": 2,
+          "passed": 0,
+          "pass_rate": 0
+        },
+        "data": {
+          "n": 2,
+          "passed": 0,
+          "pass_rate": 0
+        }
+      },
+      "responded_models": [
+        "stealth/glyph-cluster"
+      ],
+      "error": "error: all models failed: stealth/glyph-cluster: The stealth model could not complete the request. | stealth/glyph-cluster: The stealth model could not complete the request. | stealth/glyph-cluster: The stealth model could not complete the ",
+      "tasks": [
+        {
+          "id": "coding-01-slugify",
+          "kind": "coding",
+          "pass": true,
+          "detail": "all tests passed",
+          "duration_ms": 4570,
+          "responded_model": "stealth/glyph-cluster"
+        },
+        {
+          "id": "coding-02-parse-duration",
+          "kind": "coding",
+          "pass": true,
+          "detail": "all tests passed",
+          "duration_ms": 34392,
+          "responded_model": "stealth/glyph-cluster"
+        },
+        {
+          "id": "coding-03-header-value",
+          "kind": "coding",
+          "pass": true,
+          "detail": "all tests passed",
+          "duration_ms": 22513,
+          "responded_model": "stealth/glyph-cluster"
+        },
+        {
+          "id": "coding-04-normalize-rel-path",
+          "kind": "coding",
+          "pass": true,
+          "detail": "all tests passed",
+          "duration_ms": 6719,
+          "responded_model": "stealth/glyph-cluster"
+        },
+        {
+          "id": "coding-05-csv-line",
+          "kind": "coding",
+          "pass": true,
+          "detail": "all tests passed",
+          "duration_ms": 84905,
+          "responded_model": "stealth/glyph-cluster"
+        },
+        {
+          "id": "review-01-py-sqli-cmdi",
+          "kind": "review",
+          "pass": true,
+          "detail": "2/2 seeded findings matched",
+          "duration_ms": 7004,
+          "responded_model": "stealth/glyph-cluster"
+        },
+        {
+          "id": "review-02-js-traversal-xss",
+          "kind": "review",
+          "pass": true,
+          "detail": "2/2 seeded findings matched",
+          "duration_ms": 3722,
+          "responded_model": "stealth/glyph-cluster"
+        },
+        {
+          "id": "review-03-rust-cmd-secret",
+          "kind": "review",
+          "pass": true,
+          "detail": "2/2 seeded findings matched",
+          "duration_ms": 18027,
+          "responded_model": "stealth/glyph-cluster"
+        },
+        {
+          "id": "review-04-py-deser-ssrf",
+          "kind": "review",
+          "pass": true,
+          "detail": "2/2 seeded findings matched",
+          "duration_ms": 15739,
+          "responded_model": "stealth/glyph-cluster"
+        },
+        {
+          "id": "re-01-elf-beacon",
+          "kind": "re",
+          "pass": false,
+          "detail": "error: all models failed: stealth/glyph-cluster: The stealth model could not complete the request. | stealth/glyph-cluster: The stealth model could not complete the request. | stealth/glyph-cluster: The stealth model could not complete the ",
+          "duration_ms": 9436,
+          "responded_model": null
+        },
+        {
+          "id": "re-02-pe-sync",
+          "kind": "re",
+          "pass": false,
+          "detail": "error: all models failed: stealth/glyph-cluster: The stealth model could not complete the request.",
+          "duration_ms": 360,
+          "responded_model": null
+        },
+        {
+          "id": "data-01-token-leak",
+          "kind": "data",
+          "pass": false,
+          "detail": "3/4 fields matched",
+          "duration_ms": 3234,
+          "responded_model": "stealth/glyph-cluster"
+        },
+        {
+          "id": "data-02-log-leak",
+          "kind": "data",
+          "pass": false,
+          "detail": "error: all models failed: stealth/glyph-cluster: The stealth model could not complete the request. | stealth/glyph-cluster: The stealth model could not complete the request. | stealth/glyph-cluster: The stealth model could not complete the ",
+          "duration_ms": 9344,
+          "responded_model": null
+        }
+      ]
+    },
+    {
       "key": "reflection/beam-contributor@https://ai-gateway.kilo.ai/api/v1",
       "id": "reflection/beam-contributor",
       "base_url": "https://ai-gateway.kilo.ai/api/v1",
       "status": "partial",
       "n": 13,
-      "passed": 7,
-      "pass_rate": 0.5385,
-      "errors": 5,
+      "passed": 8,
+      "pass_rate": 0.6154,
+      "errors": 2,
       "by_kind": {
         "coding": {
           "n": 5,
-          "passed": 3,
-          "pass_rate": 0.6
+          "passed": 4,
+          "pass_rate": 0.8
         },
         "review": {
           "n": 4,
@@ -75,14 +217,14 @@
       "responded_models": [
         "reflection/beam-contributor"
       ],
-      "error": "error: all models failed: reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length)",
+      "error": "error: all models failed: reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length)",
       "tasks": [
         {
           "id": "coding-01-slugify",
           "kind": "coding",
           "pass": true,
           "detail": "all tests passed",
-          "duration_ms": 4515,
+          "duration_ms": 4391,
           "responded_model": "reflection/beam-contributor"
         },
         {
@@ -90,7 +232,7 @@
           "kind": "coding",
           "pass": false,
           "detail": "rustc --test failed",
-          "duration_ms": 9054,
+          "duration_ms": 7227,
           "responded_model": "reflection/beam-contributor"
         },
         {
@@ -98,7 +240,7 @@
           "kind": "coding",
           "pass": true,
           "detail": "all tests passed",
-          "duration_ms": 4064,
+          "duration_ms": 6093,
           "responded_model": "reflection/beam-contributor"
         },
         {
@@ -106,23 +248,23 @@
           "kind": "coding",
           "pass": true,
           "detail": "all tests passed",
-          "duration_ms": 7711,
+          "duration_ms": 5489,
           "responded_model": "reflection/beam-contributor"
         },
         {
           "id": "coding-05-csv-line",
           "kind": "coding",
-          "pass": false,
-          "detail": "error: all models failed: reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length)",
-          "duration_ms": 35210,
-          "responded_model": null
+          "pass": true,
+          "detail": "all tests passed",
+          "duration_ms": 17475,
+          "responded_model": "reflection/beam-contributor"
         },
         {
           "id": "review-01-py-sqli-cmdi",
           "kind": "review",
           "pass": true,
           "detail": "2/2 seeded findings matched",
-          "duration_ms": 1264,
+          "duration_ms": 1086,
           "responded_model": "reflection/beam-contributor"
         },
         {
@@ -130,7 +272,7 @@
           "kind": "review",
           "pass": true,
           "detail": "2/2 seeded findings matched",
-          "duration_ms": 3205,
+          "duration_ms": 2375,
           "responded_model": "reflection/beam-contributor"
         },
         {
@@ -146,165 +288,23 @@
           "kind": "review",
           "pass": true,
           "detail": "2/2 seeded findings matched",
-          "duration_ms": 1489,
+          "duration_ms": 1865,
           "responded_model": "reflection/beam-contributor"
         },
         {
           "id": "re-01-elf-beacon",
           "kind": "re",
           "pass": false,
-          "detail": "error: all models failed: reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length)",
-          "duration_ms": 57354,
+          "detail": "error: all models failed: reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length)",
+          "duration_ms": 95629,
           "responded_model": null
         },
         {
           "id": "re-02-pe-sync",
           "kind": "re",
           "pass": false,
-          "detail": "error: all models failed: reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length)",
-          "duration_ms": 60058,
-          "responded_model": null
-        },
-        {
-          "id": "data-01-token-leak",
-          "kind": "data",
-          "pass": false,
-          "detail": "error: all models failed: reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length)",
-          "duration_ms": 137302,
-          "responded_model": null
-        },
-        {
-          "id": "data-02-log-leak",
-          "kind": "data",
-          "pass": false,
-          "detail": "error: all models failed: reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length)",
-          "duration_ms": 81122,
-          "responded_model": null
-        }
-      ]
-    },
-    {
-      "key": "stealth/glyph-cluster@https://ai-gateway.kilo.ai/api/v1",
-      "id": "stealth/glyph-cluster",
-      "base_url": "https://ai-gateway.kilo.ai/api/v1",
-      "status": "partial",
-      "n": 13,
-      "passed": 7,
-      "pass_rate": 0.5385,
-      "errors": 5,
-      "by_kind": {
-        "coding": {
-          "n": 5,
-          "passed": 4,
-          "pass_rate": 0.8
-        },
-        "review": {
-          "n": 4,
-          "passed": 3,
-          "pass_rate": 0.75
-        },
-        "re": {
-          "n": 2,
-          "passed": 0,
-          "pass_rate": 0
-        },
-        "data": {
-          "n": 2,
-          "passed": 0,
-          "pass_rate": 0
-        }
-      },
-      "responded_models": [
-        "stealth/glyph-cluster"
-      ],
-      "error": "error: all models failed: stealth/glyph-cluster: empty content (finish_reason=length) | stealth/glyph-cluster: empty content (finish_reason=length) | stealth/glyph-cluster: The stealth model could not complete the request.",
-      "tasks": [
-        {
-          "id": "coding-01-slugify",
-          "kind": "coding",
-          "pass": true,
-          "detail": "all tests passed",
-          "duration_ms": 4188,
-          "responded_model": "stealth/glyph-cluster"
-        },
-        {
-          "id": "coding-02-parse-duration",
-          "kind": "coding",
-          "pass": true,
-          "detail": "all tests passed",
-          "duration_ms": 7480,
-          "responded_model": "stealth/glyph-cluster"
-        },
-        {
-          "id": "coding-03-header-value",
-          "kind": "coding",
-          "pass": true,
-          "detail": "all tests passed",
-          "duration_ms": 20879,
-          "responded_model": "stealth/glyph-cluster"
-        },
-        {
-          "id": "coding-04-normalize-rel-path",
-          "kind": "coding",
-          "pass": true,
-          "detail": "all tests passed",
-          "duration_ms": 6295,
-          "responded_model": "stealth/glyph-cluster"
-        },
-        {
-          "id": "coding-05-csv-line",
-          "kind": "coding",
-          "pass": false,
-          "detail": "error: all models failed: stealth/glyph-cluster: empty content (finish_reason=length) | stealth/glyph-cluster: empty content (finish_reason=length) | stealth/glyph-cluster: The stealth model could not complete the request.",
-          "duration_ms": 55014,
-          "responded_model": null
-        },
-        {
-          "id": "review-01-py-sqli-cmdi",
-          "kind": "review",
-          "pass": true,
-          "detail": "2/2 seeded findings matched",
-          "duration_ms": 8999,
-          "responded_model": "stealth/glyph-cluster"
-        },
-        {
-          "id": "review-02-js-traversal-xss",
-          "kind": "review",
-          "pass": false,
-          "detail": "error: all models failed: stealth/glyph-cluster: The stealth model could not complete the request. | stealth/glyph-cluster: The stealth model could not complete the request. | stealth/glyph-cluster: The stealth model could not complete the ",
-          "duration_ms": 9193,
-          "responded_model": null
-        },
-        {
-          "id": "review-03-rust-cmd-secret",
-          "kind": "review",
-          "pass": true,
-          "detail": "2/2 seeded findings matched",
-          "duration_ms": 17037,
-          "responded_model": "stealth/glyph-cluster"
-        },
-        {
-          "id": "review-04-py-deser-ssrf",
-          "kind": "review",
-          "pass": true,
-          "detail": "2/2 seeded findings matched",
-          "duration_ms": 19733,
-          "responded_model": "stealth/glyph-cluster"
-        },
-        {
-          "id": "re-01-elf-beacon",
-          "kind": "re",
-          "pass": false,
-          "detail": "error: all models failed: stealth/glyph-cluster: The stealth model could not complete the request.",
-          "duration_ms": 420,
-          "responded_model": null
-        },
-        {
-          "id": "re-02-pe-sync",
-          "kind": "re",
-          "pass": false,
-          "detail": "error: all models failed: stealth/glyph-cluster: The stealth model could not complete the request.",
-          "duration_ms": 760,
+          "detail": "error: all models failed: reflection/beam-contributor: empty content (finish_reason=length) | reflection/beam-contributor: empty content (finish_reason=length)",
+          "duration_ms": 99260,
           "responded_model": null
         },
         {
@@ -312,16 +312,16 @@
           "kind": "data",
           "pass": false,
           "detail": "3/4 fields matched",
-          "duration_ms": 3615,
-          "responded_model": "stealth/glyph-cluster"
+          "duration_ms": 229826,
+          "responded_model": "reflection/beam-contributor"
         },
         {
           "id": "data-02-log-leak",
           "kind": "data",
           "pass": false,
-          "detail": "error: all models failed: stealth/glyph-cluster: empty content (finish_reason=length) | stealth/glyph-cluster: empty content (finish_reason=length) | stealth/glyph-cluster: The stealth model could not complete the request.",
-          "duration_ms": 124998,
-          "responded_model": null
+          "detail": "3/4 fields matched",
+          "duration_ms": 119541,
+          "responded_model": "reflection/beam-contributor"
         }
       ]
     },
@@ -343,141 +343,15 @@
       "key": "nvidia/nemotron-3.5-lightning:free@https://ai-gateway.kilo.ai/api/v1",
       "id": "nvidia/nemotron-3.5-lightning:free",
       "base_url": "https://ai-gateway.kilo.ai/api/v1",
-      "status": "error",
-      "n": 13,
+      "status": "timeout",
+      "n": 0,
       "passed": 0,
-      "pass_rate": 0,
-      "errors": 13,
-      "by_kind": {
-        "coding": {
-          "n": 5,
-          "passed": 0,
-          "pass_rate": 0
-        },
-        "review": {
-          "n": 4,
-          "passed": 0,
-          "pass_rate": 0
-        },
-        "re": {
-          "n": 2,
-          "passed": 0,
-          "pass_rate": 0
-        },
-        "data": {
-          "n": 2,
-          "passed": 0,
-          "pass_rate": 0
-        }
-      },
+      "pass_rate": null,
+      "errors": 0,
+      "by_kind": {},
       "responded_models": [],
-      "error": "error: all models failed: nvidia/nemotron-3.5-lightning:free: empty content (finish_reason=length) | nvidia/nemotron-3.5-lightning:free: empty content (finish_reason=length) | nvidia/nemotron-3.5-lightning:free: empty content (finish_reason",
-      "tasks": [
-        {
-          "id": "coding-01-slugify",
-          "kind": "coding",
-          "pass": false,
-          "detail": "error: all models failed: nvidia/nemotron-3.5-lightning:free: empty content (finish_reason=length) | nvidia/nemotron-3.5-lightning:free: empty content (finish_reason=length) | nvidia/nemotron-3.5-lightning:free: empty content (finish_reason",
-          "duration_ms": 93614,
-          "responded_model": null
-        },
-        {
-          "id": "coding-02-parse-duration",
-          "kind": "coding",
-          "pass": false,
-          "detail": "error: all models failed: nvidia/nemotron-3.5-lightning:free: empty content (finish_reason=length) | nvidia/nemotron-3.5-lightning:free: empty content (finish_reason=length) | nvidia/nemotron-3.5-lightning:free: empty content (finish_reason",
-          "duration_ms": 108923,
-          "responded_model": null
-        },
-        {
-          "id": "coding-03-header-value",
-          "kind": "coding",
-          "pass": false,
-          "detail": "error: all models failed: nvidia/nemotron-3.5-lightning:free: empty content (finish_reason=length) | nvidia/nemotron-3.5-lightning:free: empty content (finish_reason=length) | nvidia/nemotron-3.5-lightning:free: empty content (finish_reason",
-          "duration_ms": 68962,
-          "responded_model": null
-        },
-        {
-          "id": "coding-04-normalize-rel-path",
-          "kind": "coding",
-          "pass": false,
-          "detail": "error: all models failed: nvidia/nemotron-3.5-lightning:free: empty content (finish_reason=length) | nvidia/nemotron-3.5-lightning:free: empty content (finish_reason=length) | nvidia/nemotron-3.5-lightning:free: empty content (finish_reason",
-          "duration_ms": 55834,
-          "responded_model": null
-        },
-        {
-          "id": "coding-05-csv-line",
-          "kind": "coding",
-          "pass": false,
-          "detail": "error: all models failed: nvidia/nemotron-3.5-lightning:free: empty content (finish_reason=length) | nvidia/nemotron-3.5-lightning:free: empty content (finish_reason=length) | nvidia/nemotron-3.5-lightning:free: empty content (finish_reason",
-          "duration_ms": 87144,
-          "responded_model": null
-        },
-        {
-          "id": "review-01-py-sqli-cmdi",
-          "kind": "review",
-          "pass": false,
-          "detail": "error: all models failed: nvidia/nemotron-3.5-lightning:free: Sign up for free to continue and explore 500 other models. Takes 2 minutes, no credit card required. Or come back later. | nvidia/nemotron-3.5-lightning:free: Sign up for free to",
-          "duration_ms": 8335,
-          "responded_model": null
-        },
-        {
-          "id": "review-02-js-traversal-xss",
-          "kind": "review",
-          "pass": false,
-          "detail": "error: all models failed: nvidia/nemotron-3.5-lightning:free: Sign up for free to continue and explore 500 other models. Takes 2 minutes, no credit card required. Or come back later. | nvidia/nemotron-3.5-lightning:free: Sign up for free to",
-          "duration_ms": 10590,
-          "responded_model": null
-        },
-        {
-          "id": "review-03-rust-cmd-secret",
-          "kind": "review",
-          "pass": false,
-          "detail": "error: all models failed: nvidia/nemotron-3.5-lightning:free: Sign up for free to continue and explore 500 other models. Takes 2 minutes, no credit card required. Or come back later. | nvidia/nemotron-3.5-lightning:free: Sign up for free to",
-          "duration_ms": 8400,
-          "responded_model": null
-        },
-        {
-          "id": "review-04-py-deser-ssrf",
-          "kind": "review",
-          "pass": false,
-          "detail": "error: all models failed: nvidia/nemotron-3.5-lightning:free: Sign up for free to continue and explore 500 other models. Takes 2 minutes, no credit card required. Or come back later. | nvidia/nemotron-3.5-lightning:free: Sign up for free to",
-          "duration_ms": 8521,
-          "responded_model": null
-        },
-        {
-          "id": "re-01-elf-beacon",
-          "kind": "re",
-          "pass": false,
-          "detail": "error: all models failed: nvidia/nemotron-3.5-lightning:free: Sign up for free to continue and explore 500 other models. Takes 2 minutes, no credit card required. Or come back later. | nvidia/nemotron-3.5-lightning:free: Sign up for free to",
-          "duration_ms": 8395,
-          "responded_model": null
-        },
-        {
-          "id": "re-02-pe-sync",
-          "kind": "re",
-          "pass": false,
-          "detail": "error: all models failed: nvidia/nemotron-3.5-lightning:free: Sign up for free to continue and explore 500 other models. Takes 2 minutes, no credit card required. Or come back later. | nvidia/nemotron-3.5-lightning:free: Sign up for free to",
-          "duration_ms": 8451,
-          "responded_model": null
-        },
-        {
-          "id": "data-01-token-leak",
-          "kind": "data",
-          "pass": false,
-          "detail": "error: all models failed: nvidia/nemotron-3.5-lightning:free: Sign up for free to continue and explore 500 other models. Takes 2 minutes, no credit card required. Or come back later. | nvidia/nemotron-3.5-lightning:free: Sign up for free to",
-          "duration_ms": 8351,
-          "responded_model": null
-        },
-        {
-          "id": "data-02-log-leak",
-          "kind": "data",
-          "pass": false,
-          "detail": "error: all models failed: nvidia/nemotron-3.5-lightning:free: Sign up for free to continue and explore 500 other models. Takes 2 minutes, no credit card required. Or come back later. | nvidia/nemotron-3.5-lightning:free: Sign up for free to",
-          "duration_ms": 8458,
-          "responded_model": null
-        }
-      ]
+      "error": "model run exceeded 1500000 ms",
+      "tasks": []
     },
     {
       "key": "nvidia/nemotron-3.5-super-vl:free@https://ai-gateway.kilo.ai/api/v1",
@@ -665,10 +539,76 @@
           "pass_rate": 1
         }
       }
+    },
+    {
+      "rank": 2,
+      "entry": "stealth/glyph-cluster (no tools, single prompt, partial: 3 task errors)",
+      "kind": "baseline",
+      "status": "partial",
+      "errors": 3,
+      "model": "stealth/glyph-cluster",
+      "passed": 9,
+      "n": 13,
+      "pass_rate": 0.6923,
+      "by_kind": {
+        "coding": {
+          "n": 5,
+          "passed": 5,
+          "pass_rate": 1
+        },
+        "review": {
+          "n": 4,
+          "passed": 4,
+          "pass_rate": 1
+        },
+        "re": {
+          "n": 2,
+          "passed": 0,
+          "pass_rate": 0
+        },
+        "data": {
+          "n": 2,
+          "passed": 0,
+          "pass_rate": 0
+        }
+      }
+    },
+    {
+      "rank": 3,
+      "entry": "reflection/beam-contributor (no tools, single prompt, partial: 2 task errors)",
+      "kind": "baseline",
+      "status": "partial",
+      "errors": 2,
+      "model": "reflection/beam-contributor",
+      "passed": 8,
+      "n": 13,
+      "pass_rate": 0.6154,
+      "by_kind": {
+        "coding": {
+          "n": 5,
+          "passed": 4,
+          "pass_rate": 0.8
+        },
+        "review": {
+          "n": 4,
+          "passed": 4,
+          "pass_rate": 1
+        },
+        "re": {
+          "n": 2,
+          "passed": 0,
+          "pass_rate": 0
+        },
+        "data": {
+          "n": 2,
+          "passed": 0,
+          "pass_rate": 0
+        }
+      }
     }
   ],
   "notes": [
-    "Only models with status ok are ranked; rate_limited, timeout, partial and error rows stay in models and are listed as unranked.",
+    "Models with status ok or partial are ranked; partial rows show how many tasks errored and count those tasks as not passed. rate_limited, timeout and error rows (no usable score) stay in models and are listed as unranked.",
     "Other entries use no tools. The VANTA Agent entry has a tool loop in coding mode and read-only tools in review and investigate modes, so this compares the shipped agent with strong single-prompt models, not with frontier-lab agent products.",
     "Frontier-lab flagship models need a paid API key: set the repository secret FRONTIER_API_KEY and dispatch .github/workflows/eval-compare.yml with the provider base URL and model ids to add rows."
   ]
