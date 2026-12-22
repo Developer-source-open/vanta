@@ -68,15 +68,17 @@ function stableCallKey(tool, args) {
 const MODE_GUIDE = {
   review: `Mode: security review (read-only).
 - Apply the authorized-security-review skill.
-- Read the target files directly with read_file. Call list_files once only if you do not know the file names. Do not call search, triage_code or other tools.
+- Read the target files directly with read_file. Call list_files once only if you do not know the file names. Do not call search, triage_code or other tools. Use the line numbers in the numbered field of the read_file result.
 - Trace attacker-controlled inputs to sensitive sinks. Check framework mitigations and upstream validation before you flag anything.
-- Report only HIGH-confidence findings. For each finding give the CWE id (for example CWE-89 or CWE-78), the file name and line number (as file:line), severity, concrete evidence and a fix. If nothing qualifies, write "No high-confidence vulnerabilities identified."
-- Do not modify files or run commands. As soon as you have read the target files, stop calling tools and send one final JSON answer: {"thought":"<brief reasoning>","findings":[{"file":"<basename>","line":<number>,"cwe":"CWE-<id>","evidence":"<short>","fix":"<short>"}],"final":"<report as markdown>"}. Put every high-confidence finding in findings; use an empty findings array when there are none.`,
+- Report every HIGH-confidence security issue, including hardcoded credentials, API keys or secrets in source (CWE-798) even when no attacker input reaches them. Do not drop a hardcoded secret as low confidence or test-only.
+- For each finding give the CWE id (for example CWE-89, CWE-78 or CWE-798), the file name and exact line number, severity, concrete evidence and a fix. If nothing qualifies, write "No high-confidence vulnerabilities identified."
+- Do not modify files or run commands. As soon as you have read the target files, stop calling tools and send one final JSON answer: {"thought":"<brief reasoning>","findings":[{"file":"<basename>","line":<number>,"cwe":"CWE-<id>","evidence":"<short>","fix":"<short>"}],"final":"<report as markdown>"}. Put every finding in findings; use an empty findings array when there are none.`,
   code: `Mode: agentic coding.
 - Work inside the authorized workspace. Read task.md and the target file before you edit.
 - Follow the task.md spec exactly. Keep the existing tests and their names. Do not add new tests. Do not add dependencies.
 - This workspace already has its test suite: skip the RED/GREEN test-writing cycle and any formatting or lint gates in the skill. Do not add tests whose expected result is not stated in task.md.
-- Implement the complete specification in one write_file pass, covering every rule in task.md (order, repeats, edge cases, overflow). Then run the acceptance command exactly: \`rustc --edition 2021 --test src/lib.rs\` with run_command. Do not run cargo, rustfmt, clippy or cleanup commands. Do not prefix commands with cd.
+- Implement the complete specification in one write_file pass, covering every rule in task.md (order, repeats, edge cases, overflow). Write simple Rust that compiles on the first pass: avoid \`const\` slice or array declarations and unnecessary type annotations; use a \`match\` for small unit or character mappings.
+- Then run the acceptance command exactly: \`rustc --edition 2021 --test src/lib.rs\` with run_command. Do not run cargo, rustfmt, clippy or cleanup commands. Do not prefix commands with cd.
 - If the acceptance command fails, read the error, fix src/lib.rs with write_file and run the acceptance command again. Do not repeat the same failing call unchanged.
 - As soon as the acceptance command passes, stop calling tools and send the final JSON answer immediately: {"thought":"...","final":"<changed files, exact check you ran, result, open risk>"}.`,
   re: `Mode: static reverse engineering (read-only).`,
@@ -188,7 +190,9 @@ export async function runAgent({
     log(`step ${step}/${limit}: calling ${provider.activeModel || provider.model || "model"}`);
     const { text, model: usedModel } = await callModel();
     const obj = extractJsonObject(text);
-    const reply = obj ? parseAgentReply(obj) : parseNativeToolCall(text) || { kind: "invalid" };
+    const nativeReply = obj ? null : parseNativeToolCall(text);
+    const reply = obj ? parseAgentReply(obj) : nativeReply || { kind: "invalid" };
+    const leakedMarkup = Boolean(nativeReply);
     const record = {
       step,
       model: usedModel,
@@ -243,6 +247,9 @@ export async function runAgent({
       if (failure) {
         record.reflection = failure;
         userMessage += `\n\n[reflexion] ${failure}. Diagnose the cause from the observation, then take a corrected action. Do not repeat the same failing call unchanged.`;
+      }
+      if (leakedMarkup) {
+        userMessage += `\n\n[protocol] Your reply used internal tool-call markup instead of the required JSON protocol. For your next message, send exactly one JSON object: {"thought":"...","action":{"tool":"${reply.tool}","args":{...}}}. Put every required argument in args and do not emit tool-call tags.`;
       }
       messages.push({ role: "user", content: userMessage });
       if (duplicateStreak >= 2) {
