@@ -31,8 +31,7 @@ on:
         description: "Result JSON path (default bench/results/agent.json)"
         required: true
         default: "bench/results/agent.json"
-      agent_delay_ms
-
+      agent_delay_ms:
         description: "Minimum ms between agent model calls"
         required: true
         default: "1500"
