@@ -34,6 +34,7 @@ const HELP = [
   "  --tasks-dir <path>             task root (default bench/tasks)",
   "  --out <path>                   result JSON (default bench/results/agent.json)",
   "  --base-url <url>               OpenAI-compatible base for baseline and agent",
+  "  --api-key-env <ENV_NAME>       read an optional bearer token for the endpoint from this env var (value is never logged)",
   "  --model <id>                   model id (default env VANTA_MODEL or upstage/solar-mini-4-5-free)",
   "  --fallback <a,b|none>          fallback model ids for baseline calls (none locks the primary model)",
   "  --api-url <url>                VANTA Cloud URL passed to the agent as VANTA_API_URL",
@@ -77,6 +78,12 @@ const agentTimeoutMs = Number(asString(argValue(args, "--agent-timeout-ms")) ?? 
 const keepTemp = hasFlag(args, "--keep-temp");
 const delayMs = Number(asString(argValue(args, "--delay-ms")) ?? 300) || 0;
 const agentDelayMs = Number(asString(argValue(args, "--agent-delay-ms")) ?? 0) || 0;
+const apiKeyEnv = asString(argValue(args, "--api-key-env")) || null;
+const apiKey = apiKeyEnv ? String(process.env[apiKeyEnv] || "").trim() : "";
+if (apiKeyEnv && !apiKey) {
+  console.error(`--api-key-env ${apiKeyEnv}: environment variable is empty or not set`);
+  process.exit(2);
+}
 
 const quote = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 
@@ -224,6 +231,7 @@ async function baselineCoding(task, workRoot) {
   try {
     const res = await chatCompletion({
       baseUrl,
+      apiKey,
       models: chatModels,
       messages: codingBaselineMessages(task),
       maxTokens: 1500,
@@ -260,6 +268,7 @@ async function baselineReview(task, workRoot) {
   try {
     const res = await chatCompletion({
       baseUrl,
+      apiKey,
       models: chatModels,
       messages: reviewBaselineMessages(task.files),
       maxTokens: 1200,
@@ -310,6 +319,7 @@ async function baselineStructured(task, workRoot) {
   try {
     const res = await chatCompletion({
       baseUrl,
+      apiKey,
       models: chatModels,
       messages: structuredBaselineMessages(task),
       maxTokens: 4096,
@@ -368,6 +378,7 @@ function agentEnv(task) {
     VANTA_FALLBACK_MODELS: fallbackModels.join(","),
     VANTA_REQUEST_DELAY_MS: String(agentDelayMs),
     VANTA_BASE_URL: baseUrl,
+    ...(apiKey ? { VANTA_API_KEY: apiKey } : {}),
     ...(apiUrl ? { VANTA_API_URL: apiUrl } : {}),
   };
 }
@@ -534,7 +545,7 @@ async function main() {
   if (!tasks.length) throw new Error(`no tasks found in ${tasksDir} (only=${onlyArg})`);
   const modes = modeArg === "both" ? ["baseline", "agent"] : [modeArg];
   const wantsAgent = modes.includes("agent");
-  const agentAvailable = Boolean(agentCodeCmdOverride && agentReviewCmdOverride) || existsSync(agentEntry);
+  const agentAvailable = Boolean(agentCodeCmdOverride && agentReviewCmdOverride && agentInvestigateCmdOverride) || existsSync(agentEntry);
   const agentSkipReason = wantsAgent && !agentAvailable ? `agent entry not found: ${agentEntry}` : null;
   if (modeArg === "agent" && agentSkipReason) {
     throw new Error(agentSkipReason);
@@ -596,6 +607,7 @@ async function main() {
       model,
       fallback_models: fallbackModels,
       base_url: baseUrl,
+      api_key_env: apiKeyEnv,
       api_url: apiUrl || null,
       agent_entry: agentEntry,
       agent_available: agentAvailable,

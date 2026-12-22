@@ -23,6 +23,8 @@ const lm = readJson("bench/results/lm.json");
 const triage = readJson("bench/results/triage.json");
 const agent = readJson("bench/results/agent.json");
 const published = readJson("bench/published_rows.json");
+const compareFile = path.join(ROOT, "bench/results/compare.json");
+const compare = fs.existsSync(compareFile) ? JSON.parse(fs.readFileSync(compareFile, "utf8")) : null;
 
 const own = triage.models?.own;
 if (!own || typeof own.accuracy !== "number") {
@@ -110,6 +112,30 @@ const bench = {
     },
     areas
   },
+  ...(compare
+    ? {
+        compare: {
+          updated: compare.updated || null,
+          protocol: compare.protocol || null,
+          leaderboard: Array.isArray(compare.leaderboard)
+            ? compare.leaderboard.map((r) => ({
+                rank: r.rank,
+                entry: r.entry,
+                kind: r.kind,
+                model: r.model || null,
+                passed: r.passed,
+                n: r.n,
+                pass_rate: r.pass_rate,
+                by_kind: r.by_kind || null
+              }))
+            : [],
+          unranked: Array.isArray(compare.models)
+            ? compare.models.filter((m) => m.status !== "ok").map((m) => ({ id: m.id, base_url: m.base_url, status: m.status }))
+            : [],
+          notes: Array.isArray(compare.notes) ? compare.notes : []
+        }
+      }
+    : {}),
   published,
   notes: [
     "All VANTA numbers are measured from bench/results/*.json; none are estimated.",
@@ -130,6 +156,7 @@ console.log(
     triage_frontier: bench.triage.frontier.accuracy,
     agent_baseline: bench.agent.baseline.pass_rate,
     agent_vanta: bench.agent.vanta.pass_rate,
+    compare_models: bench.compare ? bench.compare.leaderboard.length : 0,
     published_rows: bench.published.length
   })
 );

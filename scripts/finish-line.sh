@@ -22,7 +22,7 @@ echo "== 2. Checkpoint and measured results exist and parse =="
 test -s artifacts/vanta-s1.bin || fail "missing artifacts/vanta-s1.bin"
 test -s cloud/data/weights.json || fail "missing cloud/data/weights.json"
 test -s cloud/data/parity.json || fail "missing cloud/data/parity.json"
-for f in bench/results/lm.json bench/results/triage.json bench/results/agent.json cloud/data/bench.json cloud/data/metrics.json; do
+for f in bench/results/lm.json bench/results/triage.json bench/results/agent.json bench/results/compare.json cloud/data/bench.json cloud/data/metrics.json; do
   test -s "$f" || fail "missing $f"
 done
 node - <<'NODE'
@@ -31,7 +31,8 @@ const need = {
   "bench/results/lm.json": (d) => typeof d.val?.vanta_s1_bpb === "number",
   "bench/results/triage.json": (d) => typeof d.models?.own?.accuracy === "number" && !d.models.own.skipped,
   "bench/results/agent.json": (d) => typeof d.summary?.baseline?.pass_rate === "number" && typeof d.summary?.agent?.pass_rate === "number",
-  "cloud/data/bench.json": (d) => typeof d.lm?.val_bpb === "number" && typeof d.triage?.own?.accuracy === "number" && d.published?.length > 0,
+  "bench/results/compare.json": (d) => Array.isArray(d.leaderboard) && d.leaderboard.length > 0 && Array.isArray(d.models) && d.models.every((m) => typeof m.status === "string") && d.leaderboard.every((r) => typeof r.passed === "number" && typeof r.n === "number"),
+  "cloud/data/bench.json": (d) => typeof d.lm?.val_bpb === "number" && typeof d.triage?.own?.accuracy === "number" && d.published?.length > 0 && Array.isArray(d.compare?.leaderboard) && d.compare.leaderboard.length > 0,
   "cloud/data/metrics.json": (d) => d.params === 2170566 && typeof d.lm?.val_bpb === "number"
 };
 for (const [file, check] of Object.entries(need)) {

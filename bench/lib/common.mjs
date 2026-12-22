@@ -64,6 +64,7 @@ export async function postJson(url, body, { timeoutMs = 60000, headers = {} } = 
 // OpenAI-compatible chat call with model fallback and retry on 429/5xx/empty content.
 export async function chatCompletion({
   baseUrl = DEFAULT_BASE_URL,
+  apiKey = "",
   models,
   messages,
   maxTokens = 120,
@@ -80,7 +81,7 @@ export async function chatCompletion({
         const { status, ok, json, text } = await postJson(
           `${baseUrl.replace(/\/$/, "")}/chat/completions`,
           { model, messages, temperature, max_tokens: maxTokens },
-          { timeoutMs },
+          { timeoutMs, headers: apiKey ? { authorization: `Bearer ${apiKey}` } : {} },
         );
         const msg = json?.choices?.[0]?.message;
         let content = msg?.content;

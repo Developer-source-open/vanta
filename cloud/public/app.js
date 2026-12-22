@@ -220,6 +220,16 @@ function benchBlocks(bench) {
       blocks.push({ title: "VANTA four-area agent benchmark", columns: ["Area", "Tasks", "Baseline passed", "VANTA agent passed"], rows: areaRows, numeric: [1, 2, 3] });
     }
   }
+  const cmp = bench.compare;
+  if (cmp && Array.isArray(cmp.leaderboard) && cmp.leaderboard.length) {
+    const rows = cmp.leaderboard.map((r) => {
+      const rate = r.pass_rate !== undefined ? r.pass_rate : r.n ? r.passed / r.n : undefined;
+      const tasks = r.passed !== undefined && r.n !== undefined ? `${r.passed}/${r.n}` : "—";
+      const mode = r.kind === "agent" ? "VANTA harness + tools" : "Single prompt, no tools";
+      return [r.entry || r.id || "—", pct(rate) || "—", tasks, mode];
+    });
+    blocks.push({ title: "Model comparison on the VANTA 13-task suite", columns: ["Entry", "Pass rate", "Passed", "Mode"], rows, numeric: [1, 2] });
+  }
   return blocks;
 }
 
