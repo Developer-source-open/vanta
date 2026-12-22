@@ -87,13 +87,13 @@
       "by_kind": {
         "coding": {
           "n": 5,
-          "passed": 4,
-          "pass_rate": 0.8
+          "passed": 5,
+          "pass_rate": 1
         },
         "review": {
           "n": 4,
-          "passed": 4,
-          "pass_rate": 1
+          "passed": 3,
+          "pass_rate": 0.75
         },
         "re": {
           "n": 2,
@@ -113,14 +113,14 @@
         "label": "Agentic coding",
         "n": 5,
         "baseline_passed": 4,
-        "vanta_passed": 4
+        "vanta_passed": 5
       },
       {
         "kind": "review",
         "label": "Security review",
         "n": 4,
         "baseline_passed": 4,
-        "vanta_passed": 4
+        "vanta_passed": 3
       },
       {
         "kind": "data",
