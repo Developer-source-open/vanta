@@ -2,24 +2,24 @@
   "model": "VANTA-S1",
   "config": {
     "vocab": 256,
-    "d_model": 96,
-    "layers": 4,
-    "heads": 4,
-    "d_ff": 256,
-    "max_ctx": 192
+    "d_model": 192,
+    "layers": 6,
+    "heads": 6,
+    "d_ff": 512,
+    "max_ctx": 256
   },
-  "params": 389926,
+  "params": 2170566,
   "lm": {
     "steps": 1500,
     "batch_size": 16,
     "seq_len": 128,
     "tokens_seen": 3072000,
-    "train_loss": 1.871616,
-    "final_loss": 1.719259,
-    "val_nll": 632099.304264,
+    "train_loss": 1.634731,
+    "final_loss": 1.439621,
+    "val_nll": 561081.598103,
     "val_bytes": 326400,
-    "val_bpb": 2.793893,
-    "elapsed_sec": 560.358,
+    "val_bpb": 2.479993,
+    "elapsed_sec": 3086.846,
     "threads": 4,
     "seed": 1337,
     "lr": 0.003,
@@ -36,8 +36,8 @@
     "n_train": 740,
     "n_test": 60,
     "train_accuracy": 1,
-    "test_accuracy": 0.95,
-    "macro_f1": 0.9475,
+    "test_accuracy": 0.85,
+    "macro_f1": 0.851,
     "labels": [
       "sqli",
       "xss",
@@ -57,93 +57,93 @@
       ],
       [
         0,
-        7,
-        0,
+        8,
         1,
         0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        10,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        6,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        8,
         2
       ],
       [
         0,
         0,
-        10,
         0,
         0,
-        0
-      ],
-      [
-        0,
-        0,
-        0,
-        10,
-        0,
-        0
-      ],
-      [
-        0,
-        0,
-        0,
-        0,
-        10,
-        0
-      ],
-      [
-        0,
-        0,
-        0,
-        0,
-        0,
-        10
+        1,
+        9
       ]
     ],
     "per_class": {
       "sqli": {
-        "precision": 1,
-        "recall": 1,
-        "f1": 1,
-        "support": 10
-      },
-      "xss": {
-        "precision": 1,
-        "recall": 0.7,
-        "f1": 0.8235,
-        "support": 10
-      },
-      "cmdi": {
-        "precision": 1,
-        "recall": 1,
-        "f1": 1,
-        "support": 10
-      },
-      "path_traversal": {
         "precision": 0.9091,
         "recall": 1,
         "f1": 0.9524,
         "support": 10
       },
-      "insecure_deserialization": {
+      "xss": {
         "precision": 1,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "support": 10
+      },
+      "cmdi": {
+        "precision": 0.9091,
         "recall": 1,
-        "f1": 1,
+        "f1": 0.9524,
+        "support": 10
+      },
+      "path_traversal": {
+        "precision": 1,
+        "recall": 0.6,
+        "f1": 0.75,
+        "support": 10
+      },
+      "insecure_deserialization": {
+        "precision": 0.8889,
+        "recall": 0.8,
+        "f1": 0.8421,
         "support": 10
       },
       "safe": {
-        "precision": 0.8333,
-        "recall": 1,
-        "f1": 0.9091,
+        "precision": 0.6,
+        "recall": 0.9,
+        "f1": 0.72,
         "support": 10
       }
     },
-    "elapsed_sec": 160.685,
+    "elapsed_sec": 945.872,
     "seed": 1337,
     "threads": 4
   },
   "cloud": {
-    "runner": "github-actions Linux X64 (GitHub Actions 1000000137)",
+    "runner": "github-actions Linux X64 (GitHub Actions 1000000152)",
     "runner_name": null,
-    "run_url": "https://github.com/Developer-source-open/vanta/actions/runs/50954498006",
-    "commit": "faf06eb7c95d45613ec50e1c314bc0000165a90e",
-    "started_at": "2026-12-22T02:30:30.306Z",
-    "completed_at": "2026-12-22T02:43:14.136Z"
+    "run_url": "https://github.com/Developer-source-open/vanta/actions/runs/51043732370",
+    "commit": "534e3c82b191c3ec51128140c27c9e1e651ee578",
+    "started_at": "2026-12-22T11:17:43.351Z",
+    "completed_at": "2026-12-22T12:29:00.020Z"
   }
 }
