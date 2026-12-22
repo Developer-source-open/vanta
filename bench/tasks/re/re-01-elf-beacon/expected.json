@@ -1,0 +1,18 @@
+{
+  "id": "re-01-elf-beacon",
+  "title": "ELF-like artifact: static inspection, hash, embedded URL and token",
+  "fields": {
+    "kind": {
+      "contains_ci": "elf"
+    },
+    "sha256": {
+      "equals_ci": "51d2e3647eba860e6ba91efdc88d7e5fa48b5b88aac5ee671bdf7c05f94a613e"
+    },
+    "url": {
+      "equals_ci": "https://c2.vanta-bench.invalid/collect"
+    },
+    "token": {
+      "equals_ci": "VANTA-RE-4f8c2a91d6"
+    }
+  }
+}

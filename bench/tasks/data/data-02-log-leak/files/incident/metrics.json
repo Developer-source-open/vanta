@@ -1,0 +1,7 @@
+{
+  "window_minutes": 15,
+  "requests": 20,
+  "errors": 1,
+  "p95_ms": 92,
+  "p99_ms": 118
+}

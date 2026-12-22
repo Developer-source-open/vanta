@@ -1,0 +1,18 @@
+{
+  "id": "re-02-pe-sync",
+  "title": "PE-like artifact: static inspection, hash, embedded URL and token",
+  "fields": {
+    "kind": {
+      "contains_ci": "pe"
+    },
+    "sha256": {
+      "equals_ci": "28d46ce84f37cf250facba3bf61f86ddf124822f9c9134defa0286e737c51f87"
+    },
+    "url": {
+      "equals_ci": "https://sync.vanta-bench.invalid/up"
+    },
+    "token": {
+      "equals_ci": "VANTA-RE-91b2e5d07c"
+    }
+  }
+}

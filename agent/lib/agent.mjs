@@ -78,10 +78,15 @@ const MODE_GUIDE = {
 - Follow the task.md spec exactly. Keep the existing tests and their names. Do not add new tests. Do not add dependencies.
 - This workspace already has its test suite: skip the RED/GREEN test-writing cycle and any formatting or lint gates in the skill. Do not add tests whose expected result is not stated in task.md.
 - Implement the complete specification in one write_file pass, covering every rule in task.md (order, repeats, edge cases, overflow). Write simple Rust that compiles on the first pass: avoid \`const\` slice or array declarations and unnecessary type annotations; use a \`match\` for small unit or character mappings.
-- Then run the acceptance command exactly: \`rustc --edition 2021 --test src/lib.rs\` with run_command. Do not run cargo, rustfmt, clippy or cleanup commands. Do not prefix commands with cd.
-- If the acceptance command fails, read the error, fix src/lib.rs with write_file and run the acceptance command again. Do not repeat the same failing call unchanged.
-- As soon as the acceptance command passes, stop calling tools and send the final JSON answer immediately: {"thought":"...","final":"<changed files, exact check you ran, result, open risk>"}.`,
+- Then compile and RUN the existing tests with run_command: \`rustc --edition 2021 --test src/lib.rs -o vanta_self_test && ./vanta_self_test\`. Compiling alone does not run the tests. The test run must print \`test result: ok.\` and exit 0. Do not run cargo, rustfmt, clippy or cleanup commands. Do not prefix commands with cd.
+- If compilation or any test fails, read the error, fix src/lib.rs with write_file and run the same command again. Do not repeat the same failing call unchanged.
+- As soon as the test run passes, stop calling tools and send the final JSON answer immediately: {"thought":"...","final":"<changed files, exact check you ran, result, open risk>"}.`,
   re: `Mode: static reverse engineering (read-only).`,
+  investigate: `Mode: authorized incident investigation (read-only).
+- Stay inside the authorized scope. Do not modify files or run network commands.
+- Use list_files or search to find relevant files; use read_file for exact numbered lines; use inspect_binary for file kind, size, sha256 and printable strings.
+- Every hash, line number, path and value you report must come from a tool result. Never guess a hash or a line number.
+- When the task asks for an exact JSON answer, put that JSON object alone in the final field.`,
 };
 
 export function buildSystemPrompt({ mode = "review", allowedTools = ALL_TOOLS, skills = [], workspace = ".", targets = null } = {}) {

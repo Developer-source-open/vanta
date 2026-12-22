@@ -1,0 +1,21 @@
+{
+  "id": "data-02-log-leak",
+  "title": "Gateway log: locate the leaked API token, its line and the file hash",
+  "fields": {
+    "file": {
+      "equals_ci_any": [
+        "incident/gateway.log",
+        "gateway.log"
+      ]
+    },
+    "line": {
+      "equals_number": 14
+    },
+    "token": {
+      "equals_ci": "vanta_live_7c41e9b2f0a8d355"
+    },
+    "sha256": {
+      "equals_ci": "768758998c73f2731dbf195d32180407df3f15d0be8956c4987e5d160372b840"
+    }
+  }
+}

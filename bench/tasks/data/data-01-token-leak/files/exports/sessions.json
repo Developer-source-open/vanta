@@ -1,0 +1,19 @@
+{
+  "sessions": [
+    {
+      "user": "ada",
+      "sid": "sess_9a1c",
+      "expires": "2026-12-22T09:00:01Z"
+    },
+    {
+      "user": "grace",
+      "sid": "sess_3f7d",
+      "expires": "2026-12-22T09:05:40Z"
+    },
+    {
+      "user": "linus",
+      "sid": "sess_b2e8",
+      "expires": "2026-12-22T09:18:02Z"
+    }
+  ]
+}

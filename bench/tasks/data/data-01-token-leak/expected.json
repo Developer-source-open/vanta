@@ -1,0 +1,21 @@
+{
+  "id": "data-01-token-leak",
+  "title": "Incident dump: locate the leaked API token, its line and the file hash",
+  "fields": {
+    "file": {
+      "equals_ci_any": [
+        "exports/audit.jsonl",
+        "audit.jsonl"
+      ]
+    },
+    "line": {
+      "equals_number": 7
+    },
+    "token": {
+      "equals_ci": "vanta_live_2f9a7c41e8b3d605"
+    },
+    "sha256": {
+      "equals_ci": "46155fb438dac0b85775a62419a598eb617940505c16beb1b5c3c890a6a968e3"
+    }
+  }
+}

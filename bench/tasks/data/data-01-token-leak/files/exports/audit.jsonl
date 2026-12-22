@@ -1,0 +1,10 @@
+{"ts":"2026-12-21T09:00:01Z","actor":"ada","action":"login","result":"ok"}
+{"ts":"2026-12-21T09:02:14Z","actor":"ada","action":"export","file":"users.csv","rows":6}
+{"ts":"2026-12-21T09:05:40Z","actor":"grace","action":"login","result":"ok"}
+{"ts":"2026-12-21T09:07:12Z","actor":"grace","action":"view","record":"invoice-2291"}
+{"ts":"2026-12-21T09:11:03Z","actor":"svc-sync","action":"sync","target":"warehouse"}
+{"ts":"2026-12-21T09:14:55Z","actor":"svc-sync","action":"retry","attempt":2}
+{"ts":"2026-12-21T09:16:20Z","actor":"svc-sync","action":"http","method":"POST","url":"https://api.partner.invalid/v1/push","authorization":"Bearer vanta_live_2f9a7c41e8b3d605","status":200}
+{"ts":"2026-12-21T09:18:02Z","actor":"linus","action":"login","result":"ok"}
+{"ts":"2026-12-21T09:21:37Z","actor":"linus","action":"download","file":"users.csv"}
+{"ts":"2026-12-21T09:30:00Z","actor":"svc-sync","action":"logout"}

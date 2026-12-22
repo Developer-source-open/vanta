@@ -210,6 +210,15 @@ function benchBlocks(bench) {
       const n = ag.n !== undefined ? ag.n : "?";
       blocks.push({ title: `Agent task suite (n = ${n})`, columns: ["Harness", "Pass rate", "Tasks", "Route"], rows, numeric: [1] });
     }
+    if (Array.isArray(ag.areas) && ag.areas.length) {
+      const areaRows = ag.areas.map((a) => {
+        const total = a.n !== undefined ? a.n : "?";
+        const base = a.baseline_passed === null || a.baseline_passed === undefined ? "—" : `${a.baseline_passed}/${total}`;
+        const agent = a.vanta_passed === undefined ? "—" : `${a.vanta_passed}/${total}`;
+        return [a.label || a.kind, total, base, agent];
+      });
+      blocks.push({ title: "VANTA four-area agent benchmark", columns: ["Area", "Tasks", "Baseline passed", "VANTA agent passed"], rows: areaRows, numeric: [1, 2, 3] });
+    }
   }
   return blocks;
 }

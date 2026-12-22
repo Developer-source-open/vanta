@@ -1,0 +1,2 @@
+Gateway access log kept for 24 hours for incident review.
+The dump is synthetic and authorized for this test.

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// VANTA agent eval: baseline single-shot model vs VANTA agent on coding and security-review tasks.
+// VANTA agent eval: baseline single-shot model vs VANTA agent on coding, security-review,
+// reverse-engineering and data-breach (incident) tasks.
 // Usage: node bench/run_agent_eval.mjs [options]
 import { readFile, writeFile, mkdir, mkdtemp, cp, rm, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -18,8 +19,10 @@ import {
 } from "./lib/common.mjs";
 import { gradeReviewOutput } from "./lib/review.mjs";
 import { gradeRustWorkspace, extractCodeBlock, runCmd } from "./lib/rust.mjs";
+import { gradeFields, hexdump } from "./lib/checks.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const KINDS = ["coding", "review", "re", "data"];
 const args = process.argv.slice(2);
 const HELP = [
   "VANTA agent eval (baseline vs VANTA agent)",
@@ -27,7 +30,7 @@ const HELP = [
   "",
   "Options:",
   "  --mode <both|baseline|agent>   which side to run (default both)",
-  "  --only <all|coding|review|substring>  filter tasks (default all)",
+  "  --only <all|coding|review|re|data|substring>  filter tasks (default all)",
   "  --tasks-dir <path>             task root (default bench/tasks)",
   "  --out <path>                   result JSON (default bench/results/agent.json)",
   "  --base-url <url>               OpenAI-compatible base for baseline and agent",
@@ -37,6 +40,7 @@ const HELP = [
   "  --agent-entry <path>           agent CLI entry (default vanta/agent/bin/vanta.mjs)",
   "  --agent-code-cmd <shell>       override agent coding command (cwd=workspace, VANTA_TASK env set)",
   "  --agent-review-cmd <shell>     override agent review command (cwd=workspace, code/ contains files)",
+  "  --agent-investigate-cmd <shell> override agent re/data command (cwd=workspace, VANTA_TASK env set)",
   "  --agent-timeout-ms <n>         per-agent-run timeout (default 300000)",
   "  --agent-delay-ms <n>           pace agent model calls at least n ms apart (default 0)",
   "  --keep-temp                    keep temp workspaces",
@@ -68,6 +72,7 @@ const apiUrl = asString(argValue(args, "--api-url")) || asString(process.env.VAN
 const agentEntry = path.resolve(asString(argValue(args, "--agent-entry")) || path.join(HERE, "..", "agent", "bin", "vanta.mjs"));
 const agentCodeCmdOverride = asString(argValue(args, "--agent-code-cmd"));
 const agentReviewCmdOverride = asString(argValue(args, "--agent-review-cmd"));
+const agentInvestigateCmdOverride = asString(argValue(args, "--agent-investigate-cmd"));
 const agentTimeoutMs = Number(asString(argValue(args, "--agent-timeout-ms")) ?? 300000) || 300000;
 const keepTemp = hasFlag(args, "--keep-temp");
 const delayMs = Number(asString(argValue(args, "--delay-ms")) ?? 300) || 0;
@@ -102,8 +107,12 @@ async function walkFiles(dir, relPrefix = "") {
 async function loadTasks() {
   const coding = [];
   const review = [];
+  const re = [];
+  const data = [];
   const codingRoot = path.join(tasksDir, "coding");
   const reviewRoot = path.join(tasksDir, "review");
+  const reRoot = path.join(tasksDir, "re");
+  const dataRoot = path.join(tasksDir, "data");
   if (existsSync(codingRoot)) {
     for (const e of (await readdir(codingRoot, { withFileTypes: true })).filter((d) => d.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
       if (!matchOnly(e.name, "coding")) continue;
@@ -140,7 +149,45 @@ async function loadTasks() {
       });
     }
   }
-  return [...coding, ...review];
+  if (existsSync(reRoot)) {
+    for (const e of (await readdir(reRoot, { withFileTypes: true })).filter((d) => d.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!matchOnly(e.name, "re")) continue;
+      const dir = path.join(reRoot, e.name);
+      const expected = JSON.parse(await readFile(path.join(dir, "expected.json"), "utf8"));
+      const taskText = await readFile(path.join(dir, "task.md"), "utf8");
+      const artifact = Buffer.from((await readFile(path.join(dir, "artifact.hex"), "utf8")).replace(/\s+/g, ""), "hex");
+      if (!artifact.length) throw new Error(`empty artifact.hex in ${dir}`);
+      re.push({
+        id: expected.id || e.name,
+        kind: "re",
+        title: expected.title || firstHeading(taskText, e.name),
+        dir,
+        taskText,
+        artifact,
+        expected,
+      });
+    }
+  }
+  if (existsSync(dataRoot)) {
+    for (const e of (await readdir(dataRoot, { withFileTypes: true })).filter((d) => d.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!matchOnly(e.name, "data")) continue;
+      const dir = path.join(dataRoot, e.name);
+      const expected = JSON.parse(await readFile(path.join(dir, "expected.json"), "utf8"));
+      const taskText = await readFile(path.join(dir, "task.md"), "utf8");
+      const files = (await walkFiles(path.join(dir, "files"))).map((f) => ({ ...f }));
+      for (const f of files) f.content = await readFile(f.abs, "utf8");
+      data.push({
+        id: expected.id || e.name,
+        kind: "data",
+        title: expected.title || firstHeading(taskText, e.name),
+        dir,
+        taskText,
+        files,
+        expected,
+      });
+    }
+  }
+  return [...coding, ...review, ...re, ...data];
 }
 
 function codingBaselineMessages(task) {
@@ -229,6 +276,56 @@ async function baselineReview(task, workRoot) {
       responded_model: res.model,
       requested_model: res.requested_model,
       review_grade: grade,
+      response_excerpt: String(res.content).slice(0, 1200),
+    };
+  } catch (e) {
+    return { ...base, pass: false, detail: `error: ${String(e.message || e).slice(0, 500)}`, duration_ms: Date.now() - t0 };
+  }
+}
+
+function structuredBaselineMessages(task) {
+  const keys = Object.keys(task.expected.fields || {});
+  const role = task.kind === "re"
+    ? "reverse engineer doing authorized static analysis of a local artifact"
+    : "incident responder doing an authorized data-breach review of an incident dump";
+  const system = `You are a ${role}. You have no tools. Report exactly one JSON object with keys ${keys.join(", ")} and nothing else.`;
+  let user;
+  if (task.kind === "re") {
+    user = `${task.taskText}\n\nThe artifact is artifact.bin (${task.artifact.length} bytes). Hex dump:\n\`\`\`\n${hexdump(task.artifact)}\n\`\`\``;
+  } else {
+    const dump = task.files
+      .map((f) => `### ${f.rel}\n` + f.content.split("\n").map((l, i) => `${String(i + 1).padStart(4)}| ${l}`).join("\n"))
+      .join("\n\n");
+    user = `${task.taskText}\n\nFiles in the dump:\n\n${dump}`;
+  }
+  return [
+    { role: "system", content: system },
+    { role: "user", content: user },
+  ];
+}
+
+async function baselineStructured(task, workRoot) {
+  const t0 = Date.now();
+  const base = { task: task.id, kind: task.kind, mode: "baseline" };
+  try {
+    const res = await chatCompletion({
+      baseUrl,
+      models: chatModels,
+      messages: structuredBaselineMessages(task),
+      maxTokens: 4096,
+      temperature: 0,
+      timeoutMs: 90000,
+      retryDelays: [2000, 6000],
+    });
+    const grade = gradeFields(res.content, task.expected.fields);
+    return {
+      ...base,
+      pass: grade.pass,
+      detail: `${grade.matched}/${grade.expected} fields matched`,
+      duration_ms: Date.now() - t0,
+      responded_model: res.model,
+      requested_model: res.requested_model,
+      checks_grade: grade,
       response_excerpt: String(res.content).slice(0, 1200),
     };
   } catch (e) {
@@ -350,6 +447,61 @@ async function agentReview(task, workRoot) {
   }
 }
 
+async function agentStructured(task, workRoot) {
+  const t0 = Date.now();
+  const base = { task: task.id, kind: task.kind, mode: "agent" };
+  const ws = path.join(workRoot, task.id, "agent");
+  try {
+    await mkdir(ws, { recursive: true });
+    if (task.kind === "re") {
+      await writeFile(path.join(ws, "artifact.bin"), task.artifact);
+    } else {
+      for (const f of task.files) {
+        const dest = path.join(ws, f.rel);
+        await mkdir(path.dirname(dest), { recursive: true });
+        await writeFile(dest, f.content, "utf8");
+      }
+    }
+    await writeFile(path.join(ws, "task.md"), task.taskText, "utf8");
+    await writeScope(ws, { authorized: true, targets: ["."], allow_write: false, allow_network: false });
+    const cmd = agentInvestigateCmdOverride || `node ${quote(agentEntry)} investigate "$VANTA_TASK" --workspace .`;
+    const run = await runCmd("/bin/sh", ["-c", cmd], {
+      cwd: ws,
+      timeoutMs: agentTimeoutMs,
+      env: agentEnv(task),
+    });
+    const output = `${run.stdout || ""}\n${run.stderr || ""}`;
+    const grade = gradeFields(output, task.expected.fields);
+    const pass = grade.pass && run.code === 0;
+    const transcript = await readTranscript(ws);
+    return {
+      ...base,
+      pass,
+      detail: pass ? "agent exit 0 and all fields matched" : grade.pass ? `fields matched but agent exited ${run.code}` : `${grade.matched}/${grade.expected} fields matched (agent exit ${run.code}${run.killed ? ", timeout" : ""})`,
+      duration_ms: Date.now() - t0,
+      exit_code: run.code,
+      timed_out: Boolean(run.killed),
+      checks_grade: grade,
+      agent_output_excerpt: output.slice(-1500),
+      agent_transcript: transcript,
+    };
+  } catch (e) {
+    return { ...base, pass: false, detail: `error: ${String(e.message || e).slice(0, 500)}`, duration_ms: Date.now() - t0 };
+  }
+}
+
+function runBaselineTask(t, workRoot) {
+  if (t.kind === "coding") return baselineCoding(t, workRoot);
+  if (t.kind === "review") return baselineReview(t, workRoot);
+  return baselineStructured(t, workRoot);
+}
+
+function runAgentTask(t, workRoot) {
+  if (t.kind === "coding") return agentCoding(t, workRoot);
+  if (t.kind === "review") return agentReview(t, workRoot);
+  return agentStructured(t, workRoot);
+}
+
 const RATE_LIMIT_RE = /PROMOTION_MODEL_LIMIT_REACHED|provider returned 429|rate_limit|HTTP 429|rate limit exceeded/i;
 
 function rateLimitFailure(result) {
@@ -363,7 +515,7 @@ function summarizeMode(entries, mode) {
   const ran = entries.filter((t) => t.modes[mode] && !t.modes[mode].skipped);
   const passed = ran.filter((t) => t.modes[mode].pass).length;
   const byKind = {};
-  for (const kind of ["coding", "review"]) {
+  for (const kind of KINDS) {
     const k = ran.filter((t) => t.kind === kind);
     if (!k.length) continue;
     const kp = k.filter((t) => t.modes[mode].pass).length;
@@ -397,7 +549,7 @@ async function main() {
     if (modes.includes("baseline")) {
       for (let i = 0; i < tasks.length; i++) {
         const t = tasks[i];
-        const r = t.kind === "coding" ? await baselineCoding(t, workRoot) : await baselineReview(t, workRoot);
+        const r = await runBaselineTask(t, workRoot);
         if (rateLimitFailure(r)) {
           throw new Error(`primary model rate limited during baseline ${t.id}: ${String(r.detail).slice(0, 200)}`);
         }
@@ -413,7 +565,7 @@ async function main() {
       } else {
         for (let i = 0; i < tasks.length; i++) {
           const t = tasks[i];
-          const r = t.kind === "coding" ? await agentCoding(t, workRoot) : await agentReview(t, workRoot);
+          const r = await runAgentTask(t, workRoot);
           if (rateLimitFailure(r)) {
             throw new Error(`primary model rate limited during agent ${t.id}: ${String(r.detail).slice(0, 200)}`);
           }
@@ -437,7 +589,7 @@ async function main() {
     schema: 1,
     generated_at: startedAt,
     finished_at: new Date().toISOString(),
-    suite: { coding: tasks.filter((t) => t.kind === "coding").length, review: tasks.filter((t) => t.kind === "review").length, total: tasks.length },
+    suite: Object.fromEntries([...KINDS.map((k) => [k, tasks.filter((t) => t.kind === k).length]), ["total", tasks.length]]),
     config: {
       mode: modeArg,
       only: onlyArg,
@@ -454,8 +606,8 @@ async function main() {
     tasks: results,
     notes: [
       "baseline = one model call, no tools; agent = VANTA agent CLI with scope file and tools",
-      "coding pass = rustc --test with hidden grader tests exits 0; review pass = every seeded finding matched (CWE + file + line within +-2)",
-      `dataset: ${results.length} tasks (${results.filter((t) => t.kind === "coding").length} coding, ${results.filter((t) => t.kind === "review").length} review)`,
+      "coding pass = rustc --test with hidden grader tests exits 0; review pass = every seeded finding matched (CWE + file + line within +-2); re and data pass = every required JSON field matched (kind, sha256, path, line, token or value)",
+      `dataset: ${results.length} tasks (${KINDS.map((k) => `${results.filter((t) => t.kind === k).length} ${k}`).join(", ")})`,
     ],
     command: `node bench/run_agent_eval.mjs ${args.join(" ")}`,
   };

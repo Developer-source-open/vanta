@@ -50,6 +50,19 @@ if (lm.val.vanta_s1_bpb !== lm.extracted?.val_bpb) {
 
 const responded = Array.isArray(frontier.responded_models) ? frontier.responded_models.filter(Boolean) : [];
 const agentModel = agent.config?.model || vanta.model || baseline.model || null;
+const AREA_LABELS = [
+  ["coding", "Agentic coding"],
+  ["review", "Security review"],
+  ["data", "Data-breach response"],
+  ["re", "Reverse engineering"],
+];
+const areas = AREA_LABELS.filter(([kind]) => vanta.by_kind && vanta.by_kind[kind]).map(([kind, label]) => ({
+  kind,
+  label,
+  n: vanta.by_kind[kind].n,
+  baseline_passed: baseline.by_kind?.[kind]?.passed ?? null,
+  vanta_passed: vanta.by_kind[kind].passed,
+}));
 
 const bench = {
   schema: "vanta.bench.v1",
@@ -80,6 +93,7 @@ const bench = {
   agent: {
     n: vanta.n,
     model: agentModel,
+    suite: agent.suite || null,
     baseline: {
       model: baseline.model || agentModel,
       passed: baseline.passed,
@@ -93,7 +107,8 @@ const bench = {
       total: vanta.n,
       pass_rate: vanta.pass_rate,
       by_kind: vanta.by_kind || null
-    }
+    },
+    areas
   },
   published,
   notes: [

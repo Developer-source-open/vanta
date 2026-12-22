@@ -63,7 +63,7 @@ async function withServer(handler, fn) {
 test("--help prints usage and exits 0; no command exits 2", async () => {
   const help = await runCli(["--help"]);
   assert.equal(help.code, 0);
-  for (const word of ["doctor", "triage", "review", "code", "re", "ask", "--uncensored", "scope.json"]) {
+  for (const word of ["doctor", "triage", "review", "code", "re", "investigate", "ask", "--uncensored", "scope.json"]) {
     assert.ok(help.stdout.includes(word), `help should mention ${word}`);
   }
   const empty = await runCli([]);
@@ -196,6 +196,33 @@ test("re inspects the artifact locally and asks the route for static analysis", 
     const audit = fs.readFileSync(path.join(ws, ".vanta", "audit.log"), "utf8");
     assert.match(audit, /"tool":"inspect_binary","allowed":true/);
     assert.match(audit, /"tool":"model_analysis","allowed":true/);
+  });
+});
+
+test("investigate runs a read-only agent loop and returns the final answer", async (t) => {
+  let call = 0;
+  await withServer((req, res) => {
+    const chunks = [];
+    req.on("data", (chunk) => chunks.push(chunk));
+    req.on("end", () => {
+      call++;
+      const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      const content = call === 1
+        ? JSON.stringify({ thought: "search", action: { tool: "search", args: { pattern: "SELECT" } } })
+        : JSON.stringify({ thought: "done", final: '{"file":"app.js","line":1}' });
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ model: body.model, choices: [{ message: { role: "assistant", content }, finish_reason: "stop" }] }));
+    });
+  }, async (root) => {
+    const ws = makeWorkspace(t);
+    const result = await runCli(["investigate", "Find the SQL query in app.js", "--json"], { cwd: ws, env: { VANTA_BASE_URL: `${root}/v1`, VANTA_MODEL: "test/model" } });
+    assert.equal(result.code, 0, result.stderr);
+    const summary = JSON.parse(result.stdout);
+    assert.equal(summary.status, "completed");
+    assert.equal(summary.steps, 2);
+    assert.equal(summary.final, '{"file":"app.js","line":1}');
+    const audit = fs.readFileSync(path.join(ws, ".vanta", "audit.log"), "utf8");
+    assert.match(audit, /"tool":"search","allowed":true/);
   });
 });
 

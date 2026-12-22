@@ -1,0 +1,7 @@
+id,email,role,created_at
+1,ada@example.test,admin,2026-11-02
+2,grace@example.test,analyst,2026-11-03
+3,linus@example.test,viewer,2026-11-05
+4,margaret@example.test,analyst,2026-11-08
+5,alan@example.test,viewer,2026-11-11
+6,barbara@example.test,admin,2026-11-14

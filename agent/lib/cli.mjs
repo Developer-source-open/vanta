@@ -22,10 +22,11 @@ Usage:
   vanta review <path> [--workspace <dir>] [--scope <file>] [--model <id>] [--max-steps <n>] [--json]
   vanta code "<task>" [--workspace <dir>] [--scope <file>] [--model <id>] [--max-steps <n>] [--json]
   vanta re <file> [--workspace <dir>] [--scope <file>] [--model <id>]
+  vanta investigate "<task>" [--workspace <dir>] [--scope <file>] [--model <id>] [--max-steps <n>] [--json]
   vanta ask "<question>" [--uncensored] [--model <id>]
   vanta generate "<prompt>" [--tokens <n>]
 
-triage, review, code and re need an authorized scope file at .vanta/scope.json:
+triage, review, code, re and investigate need an authorized scope file at .vanta/scope.json:
   {"authorized": true, "targets": ["."], "allow_write": true, "allow_network": false}
 
 Environment:
@@ -225,6 +226,26 @@ async function dispatch({ command, args, flags, env, cwd, out, err, fetchImpl })
         err,
         skillNames: ["agentic-rust-tdd"],
         allowedTools: ALL_TOOLS,
+        maxSteps: clampSteps(flags["max-steps"], 8),
+      });
+    }
+
+    case "investigate": {
+      const task = args.join(" ").trim();
+      if (!task) throw new UsageError('investigate needs a task: vanta investigate "<task>" --workspace <dir>');
+      return runMode({
+        mode: "investigate",
+        task,
+        workspace,
+        scopeFile,
+        flags,
+        cfg,
+        env,
+        fetchImpl,
+        out,
+        err,
+        skillNames: [],
+        allowedTools: READ_ONLY_TOOLS,
         maxSteps: clampSteps(flags["max-steps"], 6),
       });
     }
