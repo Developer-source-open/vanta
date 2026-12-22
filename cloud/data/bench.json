@@ -42,44 +42,101 @@
     }
   },
   "agent": {
-    "n": 8,
+    "n": 13,
     "model": "upstage/solar-mini-4-5-free",
+    "suite": {
+      "coding": 5,
+      "review": 4,
+      "re": 2,
+      "data": 2,
+      "total": 13
+    },
     "baseline": {
       "model": "upstage/solar-mini-4-5-free",
       "passed": 8,
-      "total": 8,
-      "pass_rate": 1,
+      "total": 13,
+      "pass_rate": 0.6154,
       "by_kind": {
         "coding": {
-          "n": 4,
+          "n": 5,
           "passed": 4,
-          "pass_rate": 1
+          "pass_rate": 0.8
         },
         "review": {
           "n": 4,
           "passed": 4,
           "pass_rate": 1
+        },
+        "re": {
+          "n": 2,
+          "passed": 0,
+          "pass_rate": 0
+        },
+        "data": {
+          "n": 2,
+          "passed": 0,
+          "pass_rate": 0
         }
       }
     },
     "vanta": {
       "model": "upstage/solar-mini-4-5-free",
-      "passed": 8,
-      "total": 8,
-      "pass_rate": 1,
+      "passed": 12,
+      "total": 13,
+      "pass_rate": 0.9231,
       "by_kind": {
         "coding": {
-          "n": 4,
+          "n": 5,
           "passed": 4,
-          "pass_rate": 1
+          "pass_rate": 0.8
         },
         "review": {
           "n": 4,
           "passed": 4,
           "pass_rate": 1
+        },
+        "re": {
+          "n": 2,
+          "passed": 2,
+          "pass_rate": 1
+        },
+        "data": {
+          "n": 2,
+          "passed": 2,
+          "pass_rate": 1
         }
       }
-    }
+    },
+    "areas": [
+      {
+        "kind": "coding",
+        "label": "Agentic coding",
+        "n": 5,
+        "baseline_passed": 4,
+        "vanta_passed": 4
+      },
+      {
+        "kind": "review",
+        "label": "Security review",
+        "n": 4,
+        "baseline_passed": 4,
+        "vanta_passed": 4
+      },
+      {
+        "kind": "data",
+        "label": "Data-breach response",
+        "n": 2,
+        "baseline_passed": 0,
+        "vanta_passed": 2
+      },
+      {
+        "kind": "re",
+        "label": "Reverse engineering",
+        "n": 2,
+        "baseline_passed": 0,
+        "vanta_passed": 2
+      }
+    ]
   },
   "published": [
     {
