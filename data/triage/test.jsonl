@@ -1,0 +1,60 @@
+{"text": "cur.execute(\"SELECT * FROM users WHERE name = '%s'\" % name)", "label": "sqli"}
+{"text": "const q = \"SELECT * FROM items WHERE sku = '\" + sku + \"'\"; db.query(q);", "label": "sqli"}
+{"text": "stmt.executeQuery(\"SELECT * FROM logs WHERE user = '\" + user + \"'\");", "label": "sqli"}
+{"text": "mysqli_query($db, \"DELETE FROM notes WHERE id = \" . $_GET['id']);", "label": "sqli"}
+{"text": "db.Exec(\"UPDATE stock SET qty = \" + qty + \" WHERE item = \" + item)", "label": "sqli"}
+{"text": "let sql = format!(\"SELECT * FROM files WHERE owner = '{}'\", owner); conn.query(&sql);", "label": "sqli"}
+{"text": "new SqlCommand(\"SELECT * FROM bills WHERE id = \" + Request[\"id\"], c).ExecuteReader();", "label": "sqli"}
+{"text": "conn.exec(\"SELECT * FROM users WHERE login = '#{login}'\")", "label": "sqli"}
+{"text": "db.execute(f\"SELECT * FROM logs WHERE ip = '{ip}' ORDER BY {sort}\")", "label": "sqli"}
+{"text": "pool.query(`SELECT * FROM posts WHERE slug = '${slug}'`, cb);", "label": "sqli"}
+{"text": "messageEl.innerHTML = \"<strong>\" + sender + \"</strong>: \" + text;", "label": "xss"}
+{"text": "return <p dangerouslySetInnerHTML={{ __html: review.text }} />;", "label": "xss"}
+{"text": "return Markup(\"<b>{}</b>\".format(nickname))", "label": "xss"}
+{"text": "<div class=\"bio\">{{ user.bio|safe }}</div>", "label": "xss"}
+{"text": "print \"<li>\" . $comment . \"</li>\";", "label": "xss"}
+{"text": "<span><%= request.getParameter(\"city\") %></span>", "label": "xss"}
+{"text": "fmt.Fprintf(w, \"<p>Hello %s</p>\", r.URL.Query().Get(\"name\"))", "label": "xss"}
+{"text": "<p><%= raw @ticket.subject %></p>", "label": "xss"}
+{"text": "res.send('<h1>Search: ' + req.query.q + '</h1>');", "label": "xss"}
+{"text": "document.querySelector(\"#bio\").insertAdjacentHTML(\"afterbegin\", bio);", "label": "xss"}
+{"text": "os.system(\"convert \" + upload + \" -resize 50% out.png\")", "label": "cmdi"}
+{"text": "child_process.exec(\"ping -c 2 \" + host, done);", "label": "cmdi"}
+{"text": "exec(\"nslookup \" . $domain, $out);", "label": "cmdi"}
+{"text": "Runtime.getRuntime().exec(\"sh -c 'wc -l \" + path + \"'\");", "label": "cmdi"}
+{"text": "exec.Command(\"sh\", \"-c\", \"tar -cf backup.tar \"+dir).Run()", "label": "cmdi"}
+{"text": "Command::new(\"sh\").arg(\"-c\").arg(format!(\"unzip -o {}\", name)).status()?;", "label": "cmdi"}
+{"text": "system(\"git clone #{url} #{folder}\")", "label": "cmdi"}
+{"text": "Process.Start(\"cmd\", \"/c type \" + fileName);", "label": "cmdi"}
+{"text": "subprocess.call(f\"ffmpeg -i {video} -f null -\", shell=True)", "label": "cmdi"}
+{"text": "execSync(\"ls -l \" + req.query.dir);", "label": "cmdi"}
+{"text": "return send_file(os.path.join(REPORTS, request.args[\"r\"]))", "label": "path_traversal"}
+{"text": "res.sendFile(path.join(ROOT, req.params.file));", "label": "path_traversal"}
+{"text": "return new FileInputStream(new File(uploadDir, req.getParameter(\"f\")));", "label": "path_traversal"}
+{"text": "readfile(\"/srv/invoices/\" . $_GET[\"inv\"]);", "label": "path_traversal"}
+{"text": "http.ServeFile(w, r, filepath.Join(assets, r.URL.Query().Get(\"p\")))", "label": "path_traversal"}
+{"text": "File.read(File.join(TEMPLATES, params[:tpl]))", "label": "path_traversal"}
+{"text": "std::fs::read(format!(\"{}/{}\", logs_dir, name))?", "label": "path_traversal"}
+{"text": "File.ReadAllBytes(Path.Combine(root, Request.Query[\"name\"]))", "label": "path_traversal"}
+{"text": "with open(f\"{BACKUP_DIR}/{request.form['file']}\", \"rb\") as fh: return fh.read()", "label": "path_traversal"}
+{"text": "fs.createReadStream(path.join(__dirname, \"docs\", req.query.doc)).pipe(res);", "label": "path_traversal"}
+{"text": "profile = pickle.loads(base64.b64decode(request.cookies[\"profile\"]))", "label": "insecure_deserialization"}
+{"text": "cfg = yaml.load(request.data)", "label": "insecure_deserialization"}
+{"text": "new ObjectInputStream(request.getInputStream()).readObject();", "label": "insecure_deserialization"}
+{"text": "$state = unserialize($_COOKIE[\"state\"]);", "label": "insecure_deserialization"}
+{"text": "const prefs = serialize.unserialize(Buffer.from(cookie, \"base64\").toString());", "label": "insecure_deserialization"}
+{"text": "data = Marshal.load(params[:session])", "label": "insecure_deserialization"}
+{"text": "settings = YAML.load(params[:settings])", "label": "insecure_deserialization"}
+{"text": "var cfg = new BinaryFormatter().Deserialize(stream);", "label": "insecure_deserialization"}
+{"text": "obj = pickle.load(open(request.args[\"p\"], \"rb\"))", "label": "insecure_deserialization"}
+{"text": "$obj = unserialize(base64_decode($_POST[\"payload\"]));", "label": "insecure_deserialization"}
+{"text": "cur.execute(\"SELECT * FROM users WHERE id = %s\", (uid,))", "label": "safe"}
+{"text": "db.query(\"SELECT * FROM users WHERE email = ?\", [email]);", "label": "safe"}
+{"text": "return render_template(\"profile.html\", bio=bio)", "label": "safe"}
+{"text": "document.getElementById(\"bio\").textContent = bio;", "label": "safe"}
+{"text": "subprocess.run([\"ping\", \"-c\", \"1\", host], check=True)", "label": "safe"}
+{"text": "execFile(\"gzip\", [filename], cb);", "label": "safe"}
+{"text": "p = (BASE / name).resolve()\nif not p.is_relative_to(BASE.resolve()): abort(403)", "label": "safe"}
+{"text": "const p = path.resolve(ROOT, name);\nif (!p.startsWith(ROOT + path.sep)) return res.sendStatus(403);", "label": "safe"}
+{"text": "cfg = yaml.safe_load(request.data)", "label": "safe"}
+{"text": "$state = json_decode($_COOKIE[\"state\"], true, 512, JSON_THROW_ON_ERROR);", "label": "safe"}

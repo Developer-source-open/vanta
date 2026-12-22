@@ -1,0 +1,16 @@
+[package]
+name = "vanta-core"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "VANTA-S1: small byte-level transformer with LM and security triage heads, trainer and CLI"
+
+[lib]
+name = "vanta_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "vanta"
+path = "src/bin/vanta.rs"
+
+[dependencies]

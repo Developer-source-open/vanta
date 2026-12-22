@@ -1,0 +1,137 @@
+# VANTA spec (2026-12-22)
+
+## Goal
+
+Build VANTA, an authorized security AI system, within the real limits of this machine and the connected cloud accounts. Ship:
+
+1. **VANTA-S1**: an own-weight model trained from scratch (no pretrained base). Rust trainer and inference. Two heads on one backbone: byte-level language model and 6-class security triage classifier. Uncensored by construction: no refusal fine-tune, no output filter, no RLHF layer.
+2. **VANTA Agent**: a scope-guarded agent CLI for authorized security review, static reverse engineering and agentic Rust coding. It uses VANTA-S1 for triage and routes hard reasoning to reachable models through Nitrogen Cloud, including an open uncensored (heretic) route when requested.
+3. **VANTA Cloud**: Vercel project `vanta` serving the scorecard page and the VANTA-S1 inference API (own weights run in a Node function).
+4. **Evidence**: real measured numbers for VANTA-S1 and the agent harness, published benchmark numbers for other models with sources, and an honest limits section.
+
+## Hard truth (must appear in README, scorecard and final report)
+
+Training a frontier model that beats released or unreleased frontier labs is not possible here: no GPU, 8 GB RAM, CPU-only free cloud runners, under 9 hours. VANTA-S1 is small (~0.4M params). It cannot compete with frontier LLMs. "Top 1 forever" is not a reachable claim and must not be stated. Unreleased models have no public benchmark numbers, so none are shown as fact.
+
+## Scope and safety
+
+- Allowed: own systems, CTFs, bug bounty scopes, defensive audits, static reverse engineering of local artifacts, Rust coding with tests.
+- Not built: tools for unauthorized access, credential theft, malware, or data exfiltration from third parties.
+- Every agent run needs a scope file with `authorized: true` and explicit target paths. The guard denies paths outside targets and network commands unless allowed. Audit log records tool calls.
+
+## Ownership and paths
+
+```
+vanta/
+  docs/spec.md, docs/superpowers/plans/, docs/report.md, docs/model-card.md
+  .scratch/vanta/issues/            tickets
+  crates/vanta-core/                Rust: model, trainer, CLI (owner: lead)
+  data/corpus/                      train.txt, val.txt, MANIFEST.json (owner: data)
+  data/triage/                      train.jsonl, test.jsonl, README.md (owner: data)
+  cloud/                            Vercel project: api/, lib/, public/, data/ (owner: cloud)
+  agent/                            Node CLI, scope guard, provider routes, tests (owner: agent)
+  skills/                           SKILL.md packs used by the agent (owner: agent, evals by lead)
+  bench/                            harness, tasks, results, published_benchmarks.md (owner: bench)
+  artifacts/                        checkpoints, metrics, parity (written by trainer / lead)
+  scripts/finish-line.sh            one command that checks the whole build
+```
+
+## VANTA-S1 architecture (pinned)
+
+Config defaults: `vocab=256, d_model=96, layers=4, heads=4, d_ff=256, max_ctx=192, lm_seq=128`.
+Byte-level tokenizer (token id = byte value). Learned positional embeddings `[max_ctx][d]`.
+
+Per layer, pre-norm residual blocks:
+- `x = x + attn(rmsnorm(x, g1))` with causal multi-head self-attention, scale `1/sqrt(head_dim)`, `wo` output projection.
+- `x = x + ffn(rmsnorm(x, g2))`, `ffn(x) = w2 * relu(w1*x + b1) + b2`.
+Final RMSNorm `ln_f`. RMSNorm eps `1e-5`.
+
+Heads:
+- LM head tied to `tok_emb`: `logits = ln_f(x) @ tok_emb^T`.
+- Classifier head: mean-pool `ln_f(x)` over real positions, then `cls_w * pooled + cls_b`. Labels in order:
+  `["sqli","xss","cmdi","path_traversal","insecure_deserialization","safe"]`.
+
+Linear layouts: `y[o] = sum_i x[i] * W[o*in + i] + b[o]` (row-major `[out][in]`).
+
+### Checkpoint binary (little-endian)
+
+- magic 8 bytes: `VANTA1\0\0`
+- 6 x u32: vocab, d_model, layers, heads, d_ff, max_ctx
+- u32 flags: bit 0 = has_cls
+- f32 arrays in this order:
+  - `tok_emb [vocab*d]`
+  - `pos_emb [max_ctx*d]`
+  - per layer: `ln1_g[d]`, `wq[d*d]`, `wk[d*d]`, `wv[d*d]`, `wo[d*d]`, `ln2_g[d]`, `w1[ff*d]`, `b1[ff]`, `w2[d*ff]`, `b2[d]`
+  - `ln_f[d]`
+  - if has_cls: `cls_w[6*d]`, `cls_b[6]`
+
+### Init and training
+
+- Init: normal(0, 0.02) for matrices and embeddings; 1.0 for norm gains; 0 for biases; residual output projections (`wo`, `w2`) scaled by `1/sqrt(2*layers)`.
+- AdamW: lr 3e-3, betas (0.9, 0.95), eps 1e-8, weight decay 0.01, global grad-norm clip 1.0, warmup 100 steps, cosine decay to 10% lr. Batch 16 sequences x `lm_seq=128` bytes. Default seed 1337.
+- Classifier stage: init from LM checkpoint, add classifier head (small normal init), train all params with lr 1e-3 for 30 epochs over `data/triage/train.jsonl`, batch 16, same AdamW/clip. Save combined checkpoint with `has_cls=1`.
+- Metrics: LM val bits-per-byte `nll / (ln(2) * bytes)`; triage accuracy and macro-F1.
+
+### CLI subcommands (`cargo run --release -p vanta-core -- <cmd>`)
+
+- `train --corpus <train.txt> --val <val.txt> --out <ckpt.bin> [--steps N=2000] [--seed 1337] [--threads T] [--log-every K=50] [--metrics <metrics.json>]`
+- `train-cls --model <lm.bin> --train <train.jsonl> --test <test.jsonl> --out <ckpt.bin> [--epochs 30] [--seed 1337] [--metrics <metrics.json>]`
+- `eval --model <ckpt.bin> --val <val.txt> [--seq 128]`
+- `generate --model <ckpt.bin> --prompt <text> [--tokens 64] [--temperature 0.0] [--seed 1337]`
+- `triage --model <ckpt.bin> --text <text>` or `--file <path>`
+- `export-js --model <ckpt.bin> --out <weights.json>`
+- `parity --model <ckpt.bin> --out <parity.json>`
+- `model-info --model <ckpt.bin>`
+
+### JS weights JSON (consumed by cloud/lib/model.js)
+
+```
+{ "model":"VANTA-S1", "config":{vocab,d_model,layers,heads,d_ff,max_ctx},
+  "labels":[...], "has_cls":true, "dtype":"f32le",
+  "tensors": { "tok_emb":"<base64 f32le>", ... , "cls_w":"...", "cls_b":"..." } }
+```
+
+`parity.json`: `{ "generate":[{"bytes":[...],"greedy":[...]}], "triage":[{"text":"...","probs":[...],"label":"..."}] }`.
+
+## VANTA Agent
+
+Node >= 20, ESM, zero npm deps. Commands: `doctor`, `triage <file>`, `review <path>`, `code "<task>" --workspace <dir>`, `re <file>`, `ask "<q>" [--uncensored]`.
+
+Providers (OpenAI-compatible, `lib/providers.mjs`):
+- Base URL `VANTA_BASE_URL` default `https://nitrogen-cloud.vercel.app/v1`.
+- Default reasoning model `deepseek/deepseek-v4:free` (env `VANTA_MODEL` override).
+- `--uncensored` routes to `koboldcpp/G4-MeroMero-26B-A4B-it-uncensored-heretic` (AI Horde, slow; env `VANTA_UNCENSORED_MODEL` override).
+- Own model API base `VANTA_API_URL` (Vercel URL) for `/api/triage` and `/api/generate`; falls back to a clear error when unset.
+
+Scope guard (`lib/scope.mjs`): reads `.vanta/scope.json`:
+`{ "authorized": true, "targets": ["<relative or absolute paths>"], "allow_write": true, "allow_network": false }`.
+Every tool call checks scope; writes denied unless `allow_write`; shell network commands denied unless `allow_network`; destructive patterns denied. Audit log JSONL at `<workspace>/.vanta/audit.log`.
+
+Agent loop: ReAct (`thought` -> `action` -> `observation` -> ... -> `final`), max 6 steps, Reflexion line after failed command/test output, JSON action protocol. Tools: `list_files`, `read_file`, `write_file`, `run_command` (timeout 30s, output capped 12KB), `search`, `triage_code`, `inspect_binary` (hash, size, magic, strings summary; read-only). Loads `skills/*/SKILL.md` bodies into the system prompt for the chosen command.
+
+## VANTA Cloud (Vercel)
+
+Project root `cloud/`. Zero-dependency Node functions:
+- `GET /api/health` -> `{ok, service:"vanta-cloud", model:"VANTA-S1", has_weights}`
+- `GET /api/stats` -> metrics JSON (`cloud/data/metrics.json`)
+- `POST /api/generate` `{prompt, tokens<=64, temperature<=1.2, seed}` -> `{text, tokens, latency_ms, model}`
+- `POST /api/triage` `{code}` -> `{label, confidence, probs, model}`
+Static scorecard at `/` (public/index.html, style.css, app.js): brand, what VANTA is, live demo, model card, benchmark numbers, published comparisons, limits. Read real numbers from `/api/stats` and `cloud/data/bench.json`. No invented claims.
+
+## Benchmarks and claims
+
+- `bench/results/lm.json`: held-out bpb, unigram bpb baseline, tokens, params, cloud/local train time.
+- `bench/results/triage.json`: VANTA-S1 classifier vs frontier-route prompt vs majority baseline on `data/triage/test.jsonl` (same 60 items).
+- `bench/results/agent.json`: baseline single-shot vs VANTA agent on the task suite (Rust TDD tasks and seeded security-review cases).
+- `bench/published_benchmarks.md`: current public numbers for released models only, each with source URL and access date. Unreleased models: "no public data".
+- No invented numbers. Estimates only if clearly labeled and never presented as measurements.
+
+## Finish line
+
+`bash vanta/scripts/finish-line.sh` exits 0:
+1. `cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace` in `vanta/crates`.
+2. Checkpoint exists; `bench/results/lm.json`, `triage.json`, `agent.json` exist and parse.
+3. `node --test cloud/test/*.test.mjs` and `node --test agent/test/*.test.mjs` pass; JS/Rust parity passes.
+4. Local cloud server starts and `/api/health`, `/api/triage`, `/api/generate` answer.
+5. Deployed Vercel URL answers `/api/health` and `/` with HTTP 200 (checked when URL file exists).
+6. README, model card, report exist and contain the limits statement.

@@ -1,0 +1,8 @@
+{
+  "id": "review-02-js-traversal-xss",
+  "title": "Node.js server: path traversal and reflected XSS",
+  "findings": [
+    { "file": "server.js", "line": 10, "cwe": "CWE-22", "summary": "Request parameter joined into a filesystem path" },
+    { "file": "server.js", "line": 17, "cwe": "CWE-79", "summary": "Request parameter inserted into HTML response" }
+  ]
+}

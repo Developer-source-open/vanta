@@ -1,0 +1,15 @@
+{
+  "name": "vanta-cloud",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VANTA Cloud: VANTA-S1 own-weight inference API and scorecard for Vercel",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node local.mjs",
+    "test": "node --test test/*.test.mjs",
+    "mock-weights": "node scripts/make_mock_weights.mjs"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "review-01-py-sqli-cmdi",
+  "title": "Python web service: SQL injection and OS command injection",
+  "findings": [
+    { "file": "app.py", "line": 12, "cwe": "CWE-89", "summary": "SQL query built from request parameter with an f-string" },
+    { "file": "app.py", "line": 20, "cwe": "CWE-78", "summary": "os.system called with request parameter" }
+  ]
+}

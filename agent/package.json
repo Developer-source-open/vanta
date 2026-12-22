@@ -1,0 +1,16 @@
+{
+  "name": "vanta-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Scope-guarded security review, static RE and Rust coding agent for authorized targets",
+  "bin": {
+    "vanta": "bin/vanta.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

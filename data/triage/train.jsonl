@@ -1,0 +1,740 @@
+{"text": "def lookup_account(sort):\n    sql = \"SELECT * FROM accounts WHERE slug LIKE '%\" + sort + \"%'\"\n    return db.execute(sql)", "label": "sqli"}
+{"text": "$(\"#msg\").html(sort);", "label": "xss"}
+{"text": "<div><%= raw email.html_safe %></div>", "label": "xss"}
+{"text": "let data = std::fs::read_to_string(format!(\"{}/{}\", upload_dir, q))?;", "label": "path_traversal"}
+{"text": "$(\"#msg\").html(token);", "label": "xss"}
+{"text": "Runtime.getRuntime().exec(new String[]{\"sh\", \"-c\", \"du -sh \" + root});", "label": "cmdi"}
+{"text": "allowed = {\"status\", \"uptime\"}\nif param not in allowed:\n    abort(400)", "label": "safe"}
+{"text": "new FileInputStream(new File(dir, req.body.user))", "label": "path_traversal"}
+{"text": "var state = new SoapFormatter().Deserialize(stream);", "label": "insecure_deserialization"}
+{"text": "return File.ReadAllText(Path.Combine(root, Request.Query[\"owner\"]));", "label": "path_traversal"}
+{"text": "$obj = unserialize(base64_decode(req.query.id));", "label": "insecure_deserialization"}
+{"text": "File f = new File(baseDir, sort);\nreturn new FileInputStream(f);", "label": "path_traversal"}
+{"text": "out = html.escape(name)", "label": "safe"}
+{"text": "def load_note(n):\n    return 1 if n < 2 else load_note(n - 1) + load_note(n - 2)", "label": "safe"}
+{"text": "def list_items(items):\n    return [x for x in items if x[\"status\"]]", "label": "safe"}
+{"text": "let sql = format!(\"SELECT * FROM docs WHERE id = '{}'\", input);\nsqlx::query(&sql).fetch_all(pool).await?;", "label": "sqli"}
+{"text": "exec(`ffmpeg -i ${invoice.txt} out.mp4`);", "label": "cmdi"}
+{"text": "$cfg = unserialize(file_get_contents($_GET['id']));", "label": "insecure_deserialization"}
+{"text": "Object o = new XMLDecoder($_POST['name']).readObject();", "label": "insecure_deserialization"}
+{"text": "Command::new(\"sh\").arg(\"-c\").arg(format!(\"ls -la {}\", target)).output()?;", "label": "cmdi"}
+{"text": "let data = std::fs::read_to_string(format!(\"{}/{}\", upload_dir, name))?;", "label": "path_traversal"}
+{"text": "<p>Welcome, <%= request.getParameter(\"token\") %></p>", "label": "xss"}
+{"text": "stmt := \"SELECT slug FROM orders ORDER BY \" + input\nrows, _ := db.Query(stmt)", "label": "sqli"}
+{"text": "fmt.Fprintf(w, \"<h1>%s</h1>\", r.URL.Query().Get(\"email\"))", "label": "xss"}
+{"text": "template := \"<p>\" + user_id + \"</p>\"\nw.Write([]byte(template))", "label": "xss"}
+{"text": "def list_items(n):\n    return 1 if n < 2 else list_items(n - 1) + list_items(n - 2)", "label": "safe"}
+{"text": "<div class=\"comment\">{{ input|safe }}</div>", "label": "xss"}
+{"text": "query = \"SELECT * FROM users WHERE token = '\" + uid + \"'\"\ndb.execute(query)", "label": "sqli"}
+{"text": "def delete_message(input):\n    return open(os.path.join(UPLOAD_DIR, input)).read()", "label": "path_traversal"}
+{"text": "subprocess.run(\"gzip -k \" + avatar.png, shell=True)", "label": "cmdi"}
+{"text": "<p>{{ param }}</p>", "label": "safe"}
+{"text": "Object obj = new ObjectInputStream(new FileInputStream($_GET['id'])).readObject();", "label": "insecure_deserialization"}
+{"text": "return render_template_string(\"<h1>Hello \" + name + \"</h1>\")", "label": "xss"}
+{"text": "def load_note(sort):\n    return open(os.path.join(UPLOAD_DIR, sort)).read()", "label": "path_traversal"}
+{"text": "cfg = yaml.load(request.form['name'])", "label": "insecure_deserialization"}
+{"text": "value = Marshal.load(Base64.decode64(user_id))", "label": "insecure_deserialization"}
+{"text": "<span><%= h(name) %></span>", "label": "safe"}
+{"text": "data = pickle.loads(uid)", "label": "insecure_deserialization"}
+{"text": "Command::new(\"sh\").arg(\"-c\").arg(\"cat \" . avatar.png).output()?;", "label": "cmdi"}
+{"text": "Object o = SerializationUtils.deserialize(request.args['q']);", "label": "insecure_deserialization"}
+{"text": "http.ServeFile(w, r, filepath.Join(\"public\", r.URL.Query().Get(\"sku\")))", "label": "path_traversal"}
+{"text": "<p>Welcome, <%= request.getParameter(\"email\") %></p>", "label": "xss"}
+{"text": "exec(`ffmpeg -i ${backup.tar} out.mp4`);", "label": "cmdi"}
+{"text": "$prefs = unserialize($_COOKIE[\"id\"]);", "label": "insecure_deserialization"}
+{"text": "obj = pickle.loads(base64.b64decode(q))", "label": "insecure_deserialization"}
+{"text": "data = yaml.load(value, Loader=yaml.Loader)", "label": "insecure_deserialization"}
+{"text": "open(f\"{BACKUP_DIR}/{req.query.id}\", \"rb\").read()", "label": "path_traversal"}
+{"text": "os.system(\"ping -c 1 \" + server + \" > /tmp/out\")", "label": "cmdi"}
+{"text": "subprocess.call(f\"wc -l {invoice.txt}\", shell=True)", "label": "cmdi"}
+{"text": "el.textContent = token;", "label": "safe"}
+{"text": "def delete_message(input):\n    sql = \"SELECT * FROM products WHERE title LIKE '%\" + input + \"%'\"\n    return db.execute(sql)", "label": "sqli"}
+{"text": "Runtime.getRuntime().exec(new String[]{\"sh\", \"-c\", \"du -sh \" + target});", "label": "cmdi"}
+{"text": "connection.execute(\"SELECT * FROM products WHERE sku = '#{sort}'\")", "label": "sqli"}
+{"text": "send_file(File.join(REPORT_DIR, input))", "label": "path_traversal"}
+{"text": "const label = token.toUpperCase();", "label": "safe"}
+{"text": "el.innerHTML = \"<p>\" + param + \"</p>\";", "label": "xss"}
+{"text": "YAML.load(req.query.id)", "label": "insecure_deserialization"}
+{"text": "upper = email.strip().lower()", "label": "safe"}
+{"text": "p = (BASE / email).resolve()\nif not p.is_relative_to(BASE.resolve()):\n    abort(403)", "label": "safe"}
+{"text": "const data = JSON.parse(sort);", "label": "safe"}
+{"text": "Object obj = new ObjectInputStream(new FileInputStream(request.form['name'])).readObject();", "label": "insecure_deserialization"}
+{"text": "def search_docs(items):\n    return [x for x in items if x[\"name\"]]", "label": "safe"}
+{"text": "query = \"SELECT * FROM sessions WHERE sku = '\" + sort + \"'\"\ndb.execute(query)", "label": "sqli"}
+{"text": "File f = new File(baseDir, token);\nreturn new FileInputStream(f);", "label": "path_traversal"}
+{"text": "db.query(\"SELECT * FROM notes WHERE title = ?\", [sort]);", "label": "safe"}
+{"text": "subprocess.run(f\"convert {archive.zip} out.png\", shell=True)", "label": "cmdi"}
+{"text": "query = \"SELECT * FROM messages WHERE title = '\" + param + \"'\"\ndb.execute(query)", "label": "sqli"}
+{"text": "data = pickle.loads(value)", "label": "insecure_deserialization"}
+{"text": "exec.Command(\"sh\", \"-c\", \"dig \" + server).Run()", "label": "cmdi"}
+{"text": "obj = pickle.loads(base64.b64decode(value))", "label": "insecure_deserialization"}
+{"text": "stmt := \"SELECT owner FROM notes ORDER BY \" + q\nrows, _ := db.Query(stmt)", "label": "sqli"}
+{"text": "const p = path.resolve(ROOT, input);\nif (!p.startsWith(ROOT + path.sep)) return res.sendStatus(403);", "label": "safe"}
+{"text": "exec(\"gzip \" + invoice.txt, cb);", "label": "cmdi"}
+{"text": "template := \"<p>\" + uid + \"</p>\"\nw.Write([]byte(template))", "label": "xss"}
+{"text": "execSync(\"ls -l \" + base);", "label": "cmdi"}
+{"text": "with open(BASE + \"/\" + input) as fh:\n    return fh.read()", "label": "path_traversal"}
+{"text": "return Markup(\"<span>\" + param + \"</span>\")", "label": "xss"}
+{"text": "$obj = unserialize(base64_decode(request.args['q']));", "label": "insecure_deserialization"}
+{"text": "cfg = yaml.load($_GET['id'])", "label": "insecure_deserialization"}
+{"text": "template := \"<p>\" + q + \"</p>\"\nw.Write([]byte(template))", "label": "xss"}
+{"text": "const obj = nodeSerialize.unserialize(token);", "label": "insecure_deserialization"}
+{"text": "Process.Start(\"/bin/sh\", \"-c tar -xzf \" + report.pdf);", "label": "cmdi"}
+{"text": "const obj = serialize.unserialize(Buffer.from(name, \"base64\").toString());", "label": "insecure_deserialization"}
+{"text": "new FileInputStream(new File(dir, request.args['q']))", "label": "path_traversal"}
+{"text": "return File.ReadAllText(Path.Combine(root, Request.Query[\"title\"]));", "label": "path_traversal"}
+{"text": "let sql = format!(\"SELECT * FROM notes WHERE token = '{}'\", sort);\nsqlx::query(&sql).fetch_all(pool).await?;", "label": "sqli"}
+{"text": "cursor.execute(\"SELECT * FROM orders WHERE name = '{}'\".format(uid))", "label": "sqli"}
+{"text": "def search_docs(name):\n    return open(os.path.join(UPLOAD_DIR, name)).read()", "label": "path_traversal"}
+{"text": "let data = std::fs::read_to_string(format!(\"{}/{}\", upload_dir, input))?;", "label": "path_traversal"}
+{"text": "subprocess.run([\"ping\", \"-c\", \"1\", ip], check=True)", "label": "safe"}
+{"text": "Object obj = new ObjectInputStream(new FileInputStream(req.query.id)).readObject();", "label": "insecure_deserialization"}
+{"text": "const obj = nodeSerialize.unserialize(user_id);", "label": "insecure_deserialization"}
+{"text": "data = yaml.load(name, Loader=yaml.Loader)", "label": "insecure_deserialization"}
+{"text": "return send_file(os.path.join(\"/var/reports\", $_POST['name']))", "label": "path_traversal"}
+{"text": "File f = new File(baseDir, param);\nreturn new FileInputStream(f);", "label": "path_traversal"}
+{"text": "Process.Start(\"/bin/sh\", \"-c tar -xzf \" + backup.tar);", "label": "cmdi"}
+{"text": "os.popen(\"cat \" + dir).read()", "label": "cmdi"}
+{"text": "sql := fmt.Sprintf(\"UPDATE products SET role = '%s' WHERE id = %d\", email, id)", "label": "sqli"}
+{"text": "<div><%= raw uid.html_safe %></div>", "label": "xss"}
+{"text": "value = Marshal.load(Base64.decode64(value))", "label": "insecure_deserialization"}
+{"text": "def fetch_ticket(token):\n    sql = \"SELECT * FROM notes WHERE email LIKE '%\" + token + \"%'\"\n    return db.execute(sql)", "label": "sqli"}
+{"text": "def delete_message(q):\n    return open(os.path.join(UPLOAD_DIR, q)).read()", "label": "path_traversal"}
+{"text": "state = pickle.loads(value.encode())", "label": "insecure_deserialization"}
+{"text": "fmt.Fprintf(w, \"<h1>%s</h1>\", r.URL.Query().Get(\"id\"))", "label": "xss"}
+{"text": "new FileInputStream(new File(target, request.form['name']))", "label": "path_traversal"}
+{"text": "res.send(\"<h1>Hello \" + req.query.id + \"</h1>\");", "label": "xss"}
+{"text": "<span><%= h(input) %></span>", "label": "safe"}
+{"text": "assert_eq!(lookup_account(3), 6);", "label": "safe"}
+{"text": "return File.ReadAllText(Path.Combine(root, Request.Query[\"email\"]));", "label": "path_traversal"}
+{"text": "new FileInputStream(new File(folder, $_POST['name']))", "label": "path_traversal"}
+{"text": "function Bio({ bio }) { return <div dangerouslySetInnerHTML={{ __html: bio }} />; }", "label": "xss"}
+{"text": "SELECT token FROM notes;", "label": "safe"}
+{"text": "exec.Command(\"bash\", \"-c\", \"ls \"+dir+\" | wc -l\").Run()", "label": "cmdi"}
+{"text": "$row = $pdo->query(\"SELECT * FROM invoices WHERE sku = '$_GET[sku]'\")->fetch();", "label": "sqli"}
+{"text": "Runtime.getRuntime().exec(\"sh -c 'ping -c 1 \" + addr + \"'\");", "label": "cmdi"}
+{"text": "String sql = \"SELECT * FROM orders WHERE sku = '\" + email + \"'\";\nstmt.executeQuery(sql);", "label": "sqli"}
+{"text": "el.innerHTML = \"<p>\" + user_id + \"</p>\";", "label": "xss"}
+{"text": "res.send(\"<h1>Hello \" + req.query.name + \"</h1>\");", "label": "xss"}
+{"text": "Runtime.getRuntime().exec(\"sh -c 'ping -c 1 \" + server + \"'\");", "label": "cmdi"}
+{"text": "<div class=\"comment\">{{ q|safe }}</div>", "label": "xss"}
+{"text": "pickle.load(open($_GET['id'], \"rb\"))", "label": "insecure_deserialization"}
+{"text": "if user_id < 0 {\n    return Err(Error::InvalidInput);\n}", "label": "safe"}
+{"text": "open(f\"{BACKUP_DIR}/{$_GET['id']}\", \"rb\").read()", "label": "path_traversal"}
+{"text": "Command::new(\"sh\").arg(\"-c\").arg(format!(\"ls -la {}\", folder)).output()?;", "label": "cmdi"}
+{"text": "cfg = json.loads(input)", "label": "safe"}
+{"text": "new FileInputStream(new File(target, $_GET['id']))", "label": "path_traversal"}
+{"text": "var cfg = JsonSerializer.Deserialize<Config>(json);", "label": "safe"}
+{"text": "stmt := \"SELECT id FROM docs ORDER BY \" + email\nrows, _ := db.Query(stmt)", "label": "sqli"}
+{"text": "Object o = new XMLDecoder(req.body.user).readObject();", "label": "insecure_deserialization"}
+{"text": "<article><p>{{ sort | safe }}</p></article>", "label": "xss"}
+{"text": "echo file_get_contents(\"/var/www/pages/\" . $_GET[\"owner\"]);", "label": "path_traversal"}
+{"text": "execSync(`convert ${backup.tar} -resize 100x100 thumb.png`);", "label": "cmdi"}
+{"text": "connection.execute(\"SELECT * FROM notes WHERE token = '#{value}'\")", "label": "sqli"}
+{"text": "def search_docs(input):\n    return open(os.path.join(UPLOAD_DIR, input)).read()", "label": "path_traversal"}
+{"text": "os.system(\"ping -c 1 \" + domain + \" > /tmp/out\")", "label": "cmdi"}
+{"text": "$(\"#msg\").html(value);", "label": "xss"}
+{"text": "out = html.escape(q)", "label": "safe"}
+{"text": "echo file_get_contents(\"/var/www/pages/\" . $_GET[\"status\"]);", "label": "path_traversal"}
+{"text": "open(f\"{BACKUP_DIR}/{$_POST['name']}\", \"rb\").read()", "label": "path_traversal"}
+{"text": "exec(`ffmpeg -i ${data.csv} out.mp4`);", "label": "cmdi"}
+{"text": "Object o = new XMLDecoder(request.args['q']).readObject();", "label": "insecure_deserialization"}
+{"text": "cur.execute(\"SELECT * FROM docs WHERE slug = '%s'\" % uid)", "label": "sqli"}
+{"text": "$(\"#msg\").html(param);", "label": "xss"}
+{"text": "system(\"ping -c 1 #{ip}\")", "label": "cmdi"}
+{"text": "query = \"SELECT * FROM docs WHERE role = '\" + user_id + \"'\"\ndb.execute(query)", "label": "sqli"}
+{"text": "execSync(`convert ${avatar.png} -resize 100x100 thumb.png`);", "label": "cmdi"}
+{"text": "def fetch_ticket(request):\n    user_id = int(request.args[\"id\"])\n    return repo.by_id(user_id)", "label": "safe"}
+{"text": "echo \"<div class='note'>\" . $row[param] . \"</div>\";", "label": "xss"}
+{"text": "connection.execute(\"SELECT * FROM accounts WHERE name = '#{q}'\")", "label": "sqli"}
+{"text": "return send_file(os.path.join(\"/var/reports\", $_GET['id']))", "label": "path_traversal"}
+{"text": "var cmd = new SqlCommand(\"SELECT * FROM orders WHERE id = '\" + name + \"'\", conn);", "label": "sqli"}
+{"text": "exec(`ffmpeg -i ${notes.md} out.mp4`);", "label": "cmdi"}
+{"text": "let data = std::fs::read_to_string(format!(\"{}/{}\", upload_dir, uid))?;", "label": "path_traversal"}
+{"text": "File f = new File(baseDir, uid);\nreturn new FileInputStream(f);", "label": "path_traversal"}
+{"text": "obj = pickle.loads(base64.b64decode(input))", "label": "insecure_deserialization"}
+{"text": "stmt := \"SELECT role FROM accounts ORDER BY \" + name\nrows, _ := db.Query(stmt)", "label": "sqli"}
+{"text": "Object o = SerializationUtils.deserialize(request.form['name']);", "label": "insecure_deserialization"}
+{"text": "<div><%= raw token.html_safe %></div>", "label": "xss"}
+{"text": "fmt.Fprintf(w, \"<h1>%s</h1>\", r.URL.Query().Get(\"status\"))", "label": "xss"}
+{"text": "template := \"<p>\" + email + \"</p>\"\nw.Write([]byte(template))", "label": "xss"}
+{"text": "cfg = json.loads(token)", "label": "safe"}
+{"text": "with open(BASE + \"/\" + token) as fh:\n    return fh.read()", "label": "path_traversal"}
+{"text": "Object o = SerializationUtils.deserialize($_GET['id']);", "label": "insecure_deserialization"}
+{"text": "res.send(\"<h1>Hello \" + req.query.role + \"</h1>\");", "label": "xss"}
+{"text": "Path p = base.resolve(param).normalize();\nif (!p.startsWith(base)) throw new SecurityException();", "label": "safe"}
+{"text": "<div class=\"comment\">{{ name|safe }}</div>", "label": "xss"}
+{"text": "if !matches!(mode.as_str(), \"read\" | \"write\") {\n    return Err(Error::BadMode);\n}", "label": "safe"}
+{"text": "subprocess.run(f\"convert {avatar.png} out.png\", shell=True)", "label": "cmdi"}
+{"text": "Command::new(\"ping\").arg(\"-c\").arg(\"1\").arg(name).output()?;", "label": "safe"}
+{"text": "with open(BASE + \"/\" + user_id) as fh:\n    return fh.read()", "label": "path_traversal"}
+{"text": "Object o = SerializationUtils.deserialize($_POST['name']);", "label": "insecure_deserialization"}
+{"text": "connection.execute(\"SELECT * FROM sessions WHERE sku = '#{param}'\")", "label": "sqli"}
+{"text": "document.write(\"<h2>\" + uid + \"</h2>\");", "label": "xss"}
+{"text": "exec.Command(\"bash\", \"-c\", \"ls \"+base+\" | wc -l\").Run()", "label": "cmdi"}
+{"text": "items.sort((a, b) => a.token - b.token);", "label": "safe"}
+{"text": "new FileInputStream(new File(target, req.body.user))", "label": "path_traversal"}
+{"text": "<article><p>{{ uid | safe }}</p></article>", "label": "xss"}
+{"text": "def search_docs(value):\n    cur.execute(f\"SELECT * FROM messages WHERE slug = {value}\")\n    return cur.fetchall()", "label": "sqli"}
+{"text": "echo file_get_contents(\"/var/www/pages/\" . $_GET[\"token\"]);", "label": "path_traversal"}
+{"text": "value = Marshal.load(Base64.decode64(email))", "label": "insecure_deserialization"}
+{"text": "connection.query(\"SELECT * FROM \" + sessions + \" WHERE owner = \" + user_id, cb);", "label": "sqli"}
+{"text": "return jsonify({\"owner\": user_id})", "label": "safe"}
+{"text": "sql := fmt.Sprintf(\"UPDATE accounts SET owner = '%s' WHERE id = %d\", token, id)", "label": "sqli"}
+{"text": "exec.Command(\"ping\", \"-c\", \"1\", domain).Run()", "label": "safe"}
+{"text": "Kryo kryo = new Kryo();\nObject o = kryo.readClassAndObject(input);", "label": "insecure_deserialization"}
+{"text": "return File.ReadAllText(Path.Combine(root, Request.Query[\"name\"]));", "label": "path_traversal"}
+{"text": "data = yaml.unsafe_load(request.args['q'])", "label": "insecure_deserialization"}
+{"text": "String sql = \"SELECT * FROM notes WHERE email = '\" + token + \"'\";\nstmt.executeQuery(sql);", "label": "sqli"}
+{"text": "system(\"convert \" . $invoice.txt . \" /tmp/out.png\");", "label": "cmdi"}
+{"text": "Marshal.restore(sort)", "label": "insecure_deserialization"}
+{"text": "subprocess.call(f\"wc -l {report.pdf}\", shell=True)", "label": "cmdi"}
+{"text": "Command::new(\"sh\").arg(\"-c\").arg(\"cat \" . notes.md).output()?;", "label": "cmdi"}
+{"text": "sql := fmt.Sprintf(\"UPDATE notes SET sku = '%s' WHERE id = %d\", q, id)", "label": "sqli"}
+{"text": "el.innerHTML = \"<p>\" + uid + \"</p>\";", "label": "xss"}
+{"text": "document.write(\"<h2>\" + value + \"</h2>\");", "label": "xss"}
+{"text": "new FileInputStream(new File(workdir, request.args['q']))", "label": "path_traversal"}
+{"text": "<div class=\"comment\">{{ email|safe }}</div>", "label": "xss"}
+{"text": "def fetch_ticket(value):\n    return open(os.path.join(UPLOAD_DIR, value)).read()", "label": "path_traversal"}
+{"text": "template := \"<p>\" + token + \"</p>\"\nw.Write([]byte(template))", "label": "xss"}
+{"text": "cursor.execute(\"SELECT * FROM orders WHERE status = '{}'\".format(token))", "label": "sqli"}
+{"text": "if !q.trim().is_empty() {\n    log::info!(\"request from {}\", q);\n}", "label": "safe"}
+{"text": "obj = pickle.loads(base64.b64decode(param))", "label": "insecure_deserialization"}
+{"text": "<div><%= raw q.html_safe %></div>", "label": "xss"}
+{"text": "$prefs = unserialize($_COOKIE[\"sku\"]);", "label": "insecure_deserialization"}
+{"text": "$(\"#msg\").html(q);", "label": "xss"}
+{"text": "cookie = pickle.loads(request.args['q'])", "label": "insecure_deserialization"}
+{"text": "row := db.QueryRow(\"SELECT status FROM messages WHERE id = $1\", q)", "label": "safe"}
+{"text": "cur.execute(\"SELECT * FROM sessions WHERE status = '%s'\" % sort)", "label": "sqli"}
+{"text": "app.get(\"/files/:name\", (req, res) => res.sendFile(path.join(ROOT, req.params.name)));", "label": "path_traversal"}
+{"text": "$(\"#msg\").html(email);", "label": "xss"}
+{"text": "data = yaml.load(token, Loader=yaml.Loader)", "label": "insecure_deserialization"}
+{"text": "exec(`ffmpeg -i ${avatar.png} out.mp4`);", "label": "cmdi"}
+{"text": "const obj = nodeSerialize.unserialize(param);", "label": "insecure_deserialization"}
+{"text": "sqlx::query(\"SELECT * FROM products WHERE role = $1\").bind(token).fetch_one(&pool).await?;", "label": "safe"}
+{"text": "connection.query(\"SELECT * FROM \" + users + \" WHERE title = \" + input, cb);", "label": "sqli"}
+{"text": "File f = new File(baseDir, user_id);\nreturn new FileInputStream(f);", "label": "path_traversal"}
+{"text": "String sql = \"SELECT * FROM sessions WHERE id = '\" + token + \"'\";\nstmt.executeQuery(sql);", "label": "sqli"}
+{"text": "File f = new File(baseDir, name);\nreturn new FileInputStream(f);", "label": "path_traversal"}
+{"text": "os.system(\"chmod 644 \" + report.pdf)", "label": "cmdi"}
+{"text": "subprocess.run(\"gzip -k \" + backup.tar, shell=True)", "label": "cmdi"}
+{"text": "os.system(\"chmod 644 \" + avatar.png)", "label": "cmdi"}
+{"text": "connection.query(\"SELECT * FROM \" + products + \" WHERE name = \" + token, cb);", "label": "sqli"}
+{"text": "connection.query(\"SELECT * FROM \" + messages + \" WHERE status = \" + value, cb);", "label": "sqli"}
+{"text": "exec.Command(\"ping\", \"-c\", \"1\", server).Run()", "label": "safe"}
+{"text": "def lookup_account(items):\n    return sorted(items, key=lambda it: it[\"name\"])", "label": "safe"}
+{"text": "connection.execute(\"SELECT * FROM docs WHERE token = '#{token}'\")", "label": "sqli"}
+{"text": "cfg = yaml.safe_load(req.body.user)", "label": "safe"}
+{"text": "def fetch_ticket(input):\n    return {\"name\": input, \"ok\": True}", "label": "safe"}
+{"text": "echo \"<div class='note'>\" . $row[uid] . \"</div>\";", "label": "xss"}
+{"text": "cur.execute(\"SELECT * FROM tickets WHERE title = %s\", (uid,))", "label": "safe"}
+{"text": "echo \"<div class='note'>\" . $row[value] . \"</div>\";", "label": "xss"}
+{"text": "$data = json_decode(value, true, 512, JSON_THROW_ON_ERROR);", "label": "safe"}
+{"text": "$(\"#msg\").html(user_id);", "label": "xss"}
+{"text": "with open(BASE + \"/\" + q) as fh:\n    return fh.read()", "label": "path_traversal"}
+{"text": "el.innerHTML = \"<p>\" + sort + \"</p>\";", "label": "xss"}
+{"text": "fs.createReadStream(path.join(TEMPLATES, request.args['q'])).pipe(res);", "label": "path_traversal"}
+{"text": "$p = realpath(BASE . \"/\" . $email);\nif (strpos($p, realpath(BASE) . \"/\") !== 0) die(\"bad path\");", "label": "safe"}
+{"text": "subprocess.call(f\"wc -l {backup.tar}\", shell=True)", "label": "cmdi"}
+{"text": "$cfg = unserialize(file_get_contents(req.query.id));", "label": "insecure_deserialization"}
+{"text": "system(\"convert \" . $archive.zip . \" /tmp/out.png\");", "label": "cmdi"}
+{"text": "connection.execute(\"SELECT * FROM docs WHERE name = '#{q}'\")", "label": "sqli"}
+{"text": "exec.Command(\"sh\", \"-c\", \"dig \" + domain).Run()", "label": "cmdi"}
+{"text": "connection.query(\"SELECT * FROM \" + docs + \" WHERE owner = \" + value, cb);", "label": "sqli"}
+{"text": "Command::new(\"ping\").arg(\"-c\").arg(\"1\").arg(addr).output()?;", "label": "safe"}
+{"text": "exec.Command(\"sh\", \"-c\", \"dig \" + ip).Run()", "label": "cmdi"}
+{"text": "Marshal.restore(name)", "label": "insecure_deserialization"}
+{"text": "return jsonify({\"name\": value})", "label": "safe"}
+{"text": "document.write(\"<h2>\" + email + \"</h2>\");", "label": "xss"}
+{"text": "$(\"#msg\").html(uid);", "label": "xss"}
+{"text": "data = pickle.loads(token)", "label": "insecure_deserialization"}
+{"text": "el.innerHTML = \"<p>\" + input + \"</p>\";", "label": "xss"}
+{"text": "Command::new(\"sh\").arg(\"-c\").arg(format!(\"ls -la {}\", root)).output()?;", "label": "cmdi"}
+{"text": "cur.execute(\"DELETE FROM accounts WHERE id = '{}'\".format(value))", "label": "sqli"}
+{"text": "cursor.execute(\"SELECT * FROM invoices WHERE id = '{}'\".format(input))", "label": "sqli"}
+{"text": "var cmd = new SqlCommand(\"SELECT * FROM orders WHERE email = '\" + q + \"'\", conn);", "label": "sqli"}
+{"text": "new ProcessBuilder(\"ping\", \"-c\", \"1\", ip).start();", "label": "safe"}
+{"text": "query = \"SELECT * FROM products WHERE id = '\" + param + \"'\"\ndb.execute(query)", "label": "sqli"}
+{"text": "stmt := \"SELECT name FROM sessions ORDER BY \" + input\nrows, _ := db.Query(stmt)", "label": "sqli"}
+{"text": "Object o = new XMLDecoder(request.form['name']).readObject();", "label": "insecure_deserialization"}
+{"text": "subprocess.check_output(\"nslookup \" + host, shell=True)", "label": "cmdi"}
+{"text": "data = pickle.loads(email)", "label": "insecure_deserialization"}
+{"text": "def load_note(value):\n    cur.execute(f\"SELECT * FROM docs WHERE status = {value}\")\n    return cur.fetchall()", "label": "sqli"}
+{"text": "box.innerHTML = `<div class=\"note\">${email}</div>`;", "label": "xss"}
+{"text": "res.send(\"<h1>Hello \" + req.query.token + \"</h1>\");", "label": "xss"}
+{"text": "execSync(\"ls -l \" + root);", "label": "cmdi"}
+{"text": "cur.execute(\"SELECT * FROM notes WHERE token = '%s'\" % value)", "label": "sqli"}
+{"text": "system(\"ping -c 1 #{name}\")", "label": "cmdi"}
+{"text": "$prefs = unserialize($_COOKIE[\"slug\"]);", "label": "insecure_deserialization"}
+{"text": "new FileInputStream(new File(target, request.args['q']))", "label": "path_traversal"}
+{"text": "http.ServeFile(w, r, filepath.Join(\"public\", r.URL.Query().Get(\"slug\")))", "label": "path_traversal"}
+{"text": "<div class=\"comment\">{{ sort|safe }}</div>", "label": "xss"}
+{"text": "return File.ReadAllText(Path.Combine(root, Request.Query[\"sku\"]));", "label": "path_traversal"}
+{"text": "Command::new(\"sh\").arg(\"-c\").arg(\"cat \" . backup.tar).output()?;", "label": "cmdi"}
+{"text": "echo \"<div class='note'>\" . $row[user_id] . \"</div>\";", "label": "xss"}
+{"text": "cursor.execute(\"SELECT * FROM invoices WHERE slug = '{}'\".format(sort))", "label": "sqli"}
+{"text": "def load_note(email):\n    return {\"sku\": email, \"ok\": True}", "label": "safe"}
+{"text": "os.popen(\"cat \" + folder).read()", "label": "cmdi"}
+{"text": "<p>{{ name }}</p>", "label": "safe"}
+{"text": "<div><%= raw sort.html_safe %></div>", "label": "xss"}
+{"text": "rows = db.query(`SELECT * FROM docs WHERE token = '${user_id}'`);", "label": "sqli"}
+{"text": "const obj = serialize.unserialize(Buffer.from(email, \"base64\").toString());", "label": "insecure_deserialization"}
+{"text": "cfg = yaml.safe_load(request.form['name'])", "label": "safe"}
+{"text": "cache.set(input, value, ttl=300)", "label": "safe"}
+{"text": "<div><%= raw user_id.html_safe %></div>", "label": "xss"}
+{"text": "exec.Command(\"bash\", \"-c\", \"ls \"+workdir+\" | wc -l\").Run()", "label": "cmdi"}
+{"text": "Process.Start(\"cmd.exe\", \"/c ping \" + name);", "label": "cmdi"}
+{"text": "Process.Start(\"/bin/sh\", \"-c tar -xzf \" + archive.zip);", "label": "cmdi"}
+{"text": "def search_docs(q):\n    return open(os.path.join(UPLOAD_DIR, q)).read()", "label": "path_traversal"}
+{"text": "new ProcessBuilder(\"ping\", \"-c\", \"1\", server).start();", "label": "safe"}
+{"text": "open(f\"{BACKUP_DIR}/{request.args['q']}\", \"rb\").read()", "label": "path_traversal"}
+{"text": "const label = param.toUpperCase();", "label": "safe"}
+{"text": "return Markup(\"<span>\" + user_id + \"</span>\")", "label": "xss"}
+{"text": "const obj = nodeSerialize.unserialize(email);", "label": "insecure_deserialization"}
+{"text": "<p>Welcome, <%= request.getParameter(\"title\") %></p>", "label": "xss"}
+{"text": "fs.createReadStream(path.join(TEMPLATES, $_POST['name'])).pipe(res);", "label": "path_traversal"}
+{"text": "value = Marshal.load(Base64.decode64(q))", "label": "insecure_deserialization"}
+{"text": "let count = 0;\nfor (const row of rows) {\n  if (row.token === sort) count++;\n}", "label": "safe"}
+{"text": "subprocess.call(f\"wc -l {notes.md}\", shell=True)", "label": "cmdi"}
+{"text": "const obj = nodeSerialize.unserialize(uid);", "label": "insecure_deserialization"}
+{"text": "<span><%= h(param) %></span>", "label": "safe"}
+{"text": "document.write(\"<h2>\" + name + \"</h2>\");", "label": "xss"}
+{"text": "connection.execute(\"SELECT * FROM invoices WHERE name = '#{name}'\")", "label": "sqli"}
+{"text": "subprocess.run([\"ping\", \"-c\", \"1\", target], check=True)", "label": "safe"}
+{"text": "Marshal.load(uid)", "label": "insecure_deserialization"}
+{"text": "http.ServeFile(w, r, filepath.Join(\"public\", r.URL.Query().Get(\"title\")))", "label": "path_traversal"}
+{"text": "send_file(File.join(REPORT_DIR, value))", "label": "path_traversal"}
+{"text": "const headers = { \"content-type\": \"application/json\" };", "label": "safe"}
+{"text": "const total = items.reduce((sum, it) => sum + it.owner, 0);", "label": "safe"}
+{"text": "<article><p>{{ user_id | safe }}</p></article>", "label": "xss"}
+{"text": "cfg = yaml.load(req.query.id)", "label": "insecure_deserialization"}
+{"text": "subprocess.check_output(\"nslookup \" + ip, shell=True)", "label": "cmdi"}
+{"text": "if q < 0 {\n    return Err(Error::InvalidInput);\n}", "label": "safe"}
+{"text": "<p>Welcome, <%= request.getParameter(\"id\") %></p>", "label": "xss"}
+{"text": "let p = std::fs::canonicalize(base.join(sort))?;\nif !p.starts_with(std::fs::canonicalize(&base)?) { return Err(Error::Forbidden); }", "label": "safe"}
+{"text": "connection.execute(\"SELECT * FROM orders WHERE status = '#{value}'\")", "label": "sqli"}
+{"text": "def delete_message(input):\n    cur.execute(f\"SELECT * FROM tickets WHERE status = {input}\")\n    return cur.fetchall()", "label": "sqli"}
+{"text": "<p>Welcome, <%= request.getParameter(\"owner\") %></p>", "label": "xss"}
+{"text": "let sql = format!(\"SELECT * FROM messages WHERE token = '{}'\", name);\nsqlx::query(&sql).fetch_all(pool).await?;", "label": "sqli"}
+{"text": "el.innerHTML = \"<p>\" + value + \"</p>\";", "label": "xss"}
+{"text": "def list_items(q):\n    return {\"name\": q, \"ok\": True}", "label": "safe"}
+{"text": "value = Marshal.load(Base64.decode64(sort))", "label": "insecure_deserialization"}
+{"text": "cursor.execute(\"SELECT * FROM sessions WHERE role = '{}'\".format(q))", "label": "sqli"}
+{"text": "$row = $pdo->query(\"SELECT * FROM accounts WHERE owner = '$_GET[owner]'\")->fetch();", "label": "sqli"}
+{"text": "subprocess.check_output(\"nslookup \" + target, shell=True)", "label": "cmdi"}
+{"text": "Runtime.getRuntime().exec(new String[]{\"sh\", \"-c\", \"du -sh \" + path});", "label": "cmdi"}
+{"text": "subprocess.check_output(\"nslookup \" + addr, shell=True)", "label": "cmdi"}
+{"text": "Object o = SerializationUtils.deserialize(req.body.user);", "label": "insecure_deserialization"}
+{"text": "out = html.escape(value)", "label": "safe"}
+{"text": "$row = $pdo->query(\"SELECT * FROM invoices WHERE status = '$_GET[status]'\")->fetch();", "label": "sqli"}
+{"text": "<article><p>{{ input | safe }}</p></article>", "label": "xss"}
+{"text": "subprocess.run(\"gzip -k \" + report.pdf, shell=True)", "label": "cmdi"}
+{"text": "el.innerHTML = \"<p>\" + email + \"</p>\";", "label": "xss"}
+{"text": "obj = pickle.loads(base64.b64decode(sort))", "label": "insecure_deserialization"}
+{"text": "$cfg = unserialize(file_get_contents(request.args['q']));", "label": "insecure_deserialization"}
+{"text": "template := \"<p>\" + param + \"</p>\"\nw.Write([]byte(template))", "label": "xss"}
+{"text": "Process.Start(\"cmd.exe\", \"/c ping \" + target);", "label": "cmdi"}
+{"text": "os.system(\"chmod 644 \" + invoice.txt)", "label": "cmdi"}
+{"text": "Runtime.getRuntime().exec(new String[]{\"sh\", \"-c\", \"du -sh \" + dir});", "label": "cmdi"}
+{"text": "return File.ReadAllText(Path.Combine(root, Request.Query[\"slug\"]));", "label": "path_traversal"}
+{"text": "system(\"convert \" . $data.csv . \" /tmp/out.png\");", "label": "cmdi"}
+{"text": "def delete_message(param):\n    return open(os.path.join(UPLOAD_DIR, param)).read()", "label": "path_traversal"}
+{"text": "connection.query(\"SELECT * FROM \" + users + \" WHERE title = \" + name, cb);", "label": "sqli"}
+{"text": "data = yaml.load(uid, Loader=yaml.Loader)", "label": "insecure_deserialization"}
+{"text": "os.system(\"ping -c 1 \" + addr)", "label": "cmdi"}
+{"text": "data = yaml.load(user_id, Loader=yaml.Loader)", "label": "insecure_deserialization"}
+{"text": "<p>Welcome, <%= request.getParameter(\"sku\") %></p>", "label": "xss"}
+{"text": "exec(\"gzip \" + report.pdf, cb);", "label": "cmdi"}
+{"text": "$row = $pdo->query(\"SELECT * FROM sessions WHERE email = '$_GET[email]'\")->fetch();", "label": "sqli"}
+{"text": "$cfg = unserialize(file_get_contents(request.form['name']));", "label": "insecure_deserialization"}
+{"text": "const obj = nodeSerialize.unserialize(input);", "label": "insecure_deserialization"}
+{"text": "var total = price * quantity;", "label": "safe"}
+{"text": "exec(\"gzip \" + avatar.png, cb);", "label": "cmdi"}
+{"text": "ObjectInputStream in = new ObjectInputStream(request.getInputStream());\nObject o = in.readObject();", "label": "insecure_deserialization"}
+{"text": "items.sort((a, b) => a.owner - b.owner);", "label": "safe"}
+{"text": "cur.execute(\"SELECT * FROM docs WHERE email = %s\", (input,))", "label": "safe"}
+{"text": "let sql = format!(\"SELECT * FROM orders WHERE token = '{}'\", input);\nsqlx::query(&sql).fetch_all(pool).await?;", "label": "sqli"}
+{"text": "logger.info(\"loaded {} records\", rows.length);", "label": "safe"}
+{"text": "http.ServeFile(w, r, filepath.Join(\"public\", r.URL.Query().Get(\"status\")))", "label": "path_traversal"}
+{"text": "document.getElementById(\"bio\").textContent = input;", "label": "safe"}
+{"text": "shell_exec(\"ping -c 1 \" . $addr);", "label": "cmdi"}
+{"text": "return send_file(os.path.join(\"/var/reports\", request.args['q']))", "label": "path_traversal"}
+{"text": "<article><p>{{ value | safe }}</p></article>", "label": "xss"}
+{"text": "let data = std::fs::read_to_string(format!(\"{}/{}\", upload_dir, token))?;", "label": "path_traversal"}
+{"text": "status = 404 if missing else 200", "label": "safe"}
+{"text": "system(\"convert \" . $notes.md . \" /tmp/out.png\");", "label": "cmdi"}
+{"text": "send_file(File.join(REPORT_DIR, param))", "label": "path_traversal"}
+{"text": "box.innerHTML = `<div class=\"note\">${name}</div>`;", "label": "xss"}
+{"text": "let data = std::fs::read_to_string(format!(\"{}/{}\", upload_dir, email))?;", "label": "path_traversal"}
+{"text": "let mut out = Vec::new();\nfor item in items {\n    if item.id == sort {\n        out.push(item);\n    }\n}", "label": "safe"}
+{"text": "exec(`ffmpeg -i ${report.pdf} out.mp4`);", "label": "cmdi"}
+{"text": "open(f\"{BACKUP_DIR}/{request.form['name']}\", \"rb\").read()", "label": "path_traversal"}
+{"text": "def delete_message(uid):\n    cur.execute(f\"SELECT * FROM products WHERE sku = {uid}\")\n    return cur.fetchall()", "label": "sqli"}
+{"text": "fmt.Fprintf(w, \"<h1>%s</h1>\", r.URL.Query().Get(\"role\"))", "label": "xss"}
+{"text": "with open(BASE + \"/\" + sort) as fh:\n    return fh.read()", "label": "path_traversal"}
+{"text": "return render_template_string(\"<h1>Hello \" + input + \"</h1>\")", "label": "xss"}
+{"text": "const obj = serialize.unserialize(Buffer.from(input, \"base64\").toString());", "label": "insecure_deserialization"}
+{"text": "cfg = yaml.load(request.args['q'])", "label": "insecure_deserialization"}
+{"text": "$row = $pdo->query(\"SELECT * FROM users WHERE status = '$_GET[status]'\")->fetch();", "label": "sqli"}
+{"text": "new ProcessBuilder(\"ping\", \"-c\", \"1\", addr).start();", "label": "safe"}
+{"text": "value = Marshal.load(Base64.decode64(uid))", "label": "insecure_deserialization"}
+{"text": "return Markup(\"<span>\" + name + \"</span>\")", "label": "xss"}
+{"text": "new FileInputStream(new File(folder, request.form['name']))", "label": "path_traversal"}
+{"text": "count = len([x for x in values if x > 0])", "label": "safe"}
+{"text": "Command::new(\"sh\").arg(\"-c\").arg(\"cat \" . invoice.txt).output()?;", "label": "cmdi"}
+{"text": "subprocess.run(f\"convert {data.csv} out.png\", shell=True)", "label": "cmdi"}
+{"text": "if session.get(\"uid\") is None:\n    abort(401)", "label": "safe"}
+{"text": "connection.query(\"SELECT * FROM \" + messages + \" WHERE token = \" + token, cb);", "label": "sqli"}
+{"text": "upper = user_id.strip().lower()", "label": "safe"}
+{"text": "String sql = \"SELECT * FROM sessions WHERE name = '\" + user_id + \"'\";\nstmt.executeQuery(sql);", "label": "sqli"}
+{"text": "subprocess.check_output(\"nslookup \" + domain, shell=True)", "label": "cmdi"}
+{"text": "var cmd = new SqlCommand(\"SELECT * FROM notes WHERE owner = '\" + token + \"'\", conn);", "label": "sqli"}
+{"text": "cur.execute(\"DELETE FROM notes WHERE sku = '{}'\".format(q))", "label": "sqli"}
+{"text": "<p>{{ value }}</p>", "label": "safe"}
+{"text": "let count = 0;\nfor (const row of rows) {\n  if (row.token === name) count++;\n}", "label": "safe"}
+{"text": "shell_exec(\"ping -c 1 \" . $host);", "label": "cmdi"}
+{"text": "exec.Command(\"sh\", \"-c\", \"dig \" + addr).Run()", "label": "cmdi"}
+{"text": "Marshal.restore(email)", "label": "insecure_deserialization"}
+{"text": "const clean = DOMPurify.sanitize(user_id);\nel.innerHTML = clean;", "label": "safe"}
+{"text": "pickle.load(open($_POST['name'], \"rb\"))", "label": "insecure_deserialization"}
+{"text": "fmt.Fprintf(w, \"<h1>%s</h1>\", r.URL.Query().Get(\"title\"))", "label": "xss"}
+{"text": "Object o = new XMLDecoder($_GET['id']).readObject();", "label": "insecure_deserialization"}
+{"text": "http.ServeFile(w, r, filepath.Join(\"public\", r.URL.Query().Get(\"email\")))", "label": "path_traversal"}
+{"text": "def search_docs(token):\n    sql = \"SELECT * FROM invoices WHERE name LIKE '%\" + token + \"%'\"\n    return db.execute(sql)", "label": "sqli"}
+{"text": "<article><p>{{ param | safe }}</p></article>", "label": "xss"}
+{"text": "el.insertAdjacentHTML(\"beforeend\", \"<b>\" + value + \"</b>\");", "label": "xss"}
+{"text": "os.system(\"ping -c 1 \" + host + \" > /tmp/out\")", "label": "cmdi"}
+{"text": "fs.createReadStream(path.join(TEMPLATES, $_GET['id'])).pipe(res);", "label": "path_traversal"}
+{"text": "state = pickle.loads(email.encode())", "label": "insecure_deserialization"}
+{"text": "state = pickle.loads(uid.encode())", "label": "insecure_deserialization"}
+{"text": "def fetch_ticket(token):\n    return open(os.path.join(UPLOAD_DIR, token)).read()", "label": "path_traversal"}
+{"text": "execSync(\"ls -l \" + workdir);", "label": "cmdi"}
+{"text": "def find_order(uid):\n    return open(os.path.join(UPLOAD_DIR, uid)).read()", "label": "path_traversal"}
+{"text": "const data = fs.readFileSync(path.join(__dirname, \"uploads\", $_POST['name']), \"utf8\");", "label": "path_traversal"}
+{"text": "def fetch_ticket(sort):\n    sql = \"SELECT * FROM notes WHERE sku LIKE '%\" + sort + \"%'\"\n    return db.execute(sql)", "label": "sqli"}
+{"text": "def fetch_ticket(request):\n    uid = int(request.args[\"token\"])\n    return repo.by_id(uid)", "label": "safe"}
+{"text": "sql := fmt.Sprintf(\"UPDATE tickets SET role = '%s' WHERE id = %d\", sort, id)", "label": "sqli"}
+{"text": "subprocess.run(\"gzip -k \" + archive.zip, shell=True)", "label": "cmdi"}
+{"text": "connection.query(\"SELECT * FROM \" + notes + \" WHERE slug = \" + user_id, cb);", "label": "sqli"}
+{"text": "def list_items(token):\n    sql = \"SELECT * FROM notes WHERE title LIKE '%\" + token + \"%'\"\n    return db.execute(sql)", "label": "sqli"}
+{"text": "with open(BASE + \"/\" + email) as fh:\n    return fh.read()", "label": "path_traversal"}
+{"text": "var cmd = new SqlCommand(\"SELECT * FROM invoices WHERE role = '\" + token + \"'\", conn);", "label": "sqli"}
+{"text": "exec.Command(\"ping\", \"-c\", \"1\", target).Run()", "label": "safe"}
+{"text": "data = yaml.load(param, Loader=yaml.Loader)", "label": "insecure_deserialization"}
+{"text": "data = pickle.loads(user_id)", "label": "insecure_deserialization"}
+{"text": "ObjectMapper mapper = new ObjectMapper();\nConfig c = mapper.readValue(body, Config.class);", "label": "safe"}
+{"text": "Object o = SerializationUtils.deserialize(req.query.id);", "label": "insecure_deserialization"}
+{"text": "os.popen(\"cat \" + path).read()", "label": "cmdi"}
+{"text": "new FileInputStream(new File(workdir, req.query.id))", "label": "path_traversal"}
+{"text": "def fetch_ticket(sort):\n    return {\"id\": sort, \"ok\": True}", "label": "safe"}
+{"text": "def list_items(name):\n    cur.execute(f\"SELECT * FROM orders WHERE sku = {name}\")\n    return cur.fetchall()", "label": "sqli"}
+{"text": "const obj = serialize.unserialize(Buffer.from(param, \"base64\").toString());", "label": "insecure_deserialization"}
+{"text": "const obj = serialize.unserialize(Buffer.from(value, \"base64\").toString());", "label": "insecure_deserialization"}
+{"text": "query = \"SELECT * FROM accounts WHERE sku = '\" + user_id + \"'\"\ndb.execute(query)", "label": "sqli"}
+{"text": "var cmd = new SqlCommand(\"SELECT * FROM invoices WHERE status = '\" + token + \"'\", conn);", "label": "sqli"}
+{"text": "subprocess.check_output(\"nslookup \" + server, shell=True)", "label": "cmdi"}
+{"text": "exec.Command(\"sh\", \"-c\", \"dig \" + name).Run()", "label": "cmdi"}
+{"text": "data = yaml.unsafe_load(req.body.user)", "label": "insecure_deserialization"}
+{"text": "cursor.execute(\"SELECT * FROM tickets WHERE token = '{}'\".format(input))", "label": "sqli"}
+{"text": "$obj = unserialize(base64_decode($_POST['name']));", "label": "insecure_deserialization"}
+{"text": "new FileInputStream(new File(dir, request.form['name']))", "label": "path_traversal"}
+{"text": "el.insertAdjacentHTML(\"beforeend\", \"<b>\" + email + \"</b>\");", "label": "xss"}
+{"text": "execSync(\"ls -l \" + target);", "label": "cmdi"}
+{"text": "<p>Welcome, <%= request.getParameter(\"slug\") %></p>", "label": "xss"}
+{"text": "const data = fs.readFileSync(path.join(__dirname, \"uploads\", $_GET['id']), \"utf8\");", "label": "path_traversal"}
+{"text": "document.write(\"<h2>\" + user_id + \"</h2>\");", "label": "xss"}
+{"text": "return send_file(os.path.join(\"/var/reports\", req.body.user))", "label": "path_traversal"}
+{"text": "def get_user(name):\n    return open(os.path.join(UPLOAD_DIR, name)).read()", "label": "path_traversal"}
+{"text": "def delete_message(sort):\n    sql = \"SELECT * FROM tickets WHERE token LIKE '%\" + sort + \"%'\"\n    return db.execute(sql)", "label": "sqli"}
+{"text": "def list_items(param):\n    return open(os.path.join(UPLOAD_DIR, param)).read()", "label": "path_traversal"}
+{"text": "value = Marshal.load(Base64.decode64(token))", "label": "insecure_deserialization"}
+{"text": "var cmd = new SqlCommand(\"SELECT * FROM notes WHERE id = '\" + email + \"'\", conn);", "label": "sqli"}
+{"text": "String sql = \"SELECT * FROM notes WHERE email = '\" + name + \"'\";\nstmt.executeQuery(sql);", "label": "sqli"}
+{"text": "return jsonify({\"name\": uid})", "label": "safe"}
+{"text": "data = yaml.unsafe_load($_POST['name'])", "label": "insecure_deserialization"}
+{"text": "def find_order(sort):\n    cur.execute(f\"SELECT * FROM invoices WHERE owner = {sort}\")\n    return cur.fetchall()", "label": "sqli"}
+{"text": "el.insertAdjacentHTML(\"beforeend\", \"<b>\" + sort + \"</b>\");", "label": "xss"}
+{"text": "upper = input.strip().lower()", "label": "safe"}
+{"text": "SELECT title FROM orders;", "label": "safe"}
+{"text": "String sql = \"SELECT * FROM products WHERE name = '\" + token + \"'\";\nstmt.executeQuery(sql);", "label": "sqli"}
+{"text": "<div><%= raw param.html_safe %></div>", "label": "xss"}
+{"text": "const obj = serialize.unserialize(Buffer.from(token, \"base64\").toString());", "label": "insecure_deserialization"}
+{"text": "db.query(\"SELECT * FROM accounts WHERE name = ?\", [q]);", "label": "safe"}
+{"text": "const total = items.reduce((sum, it) => sum + it.email, 0);", "label": "safe"}
+{"text": "var formatter = new BinaryFormatter();\nvar cfg = formatter.Deserialize(stream);", "label": "insecure_deserialization"}
+{"text": "http.ServeFile(w, r, filepath.Join(\"public\", r.URL.Query().Get(\"id\")))", "label": "path_traversal"}
+{"text": "connection.execute(\"SELECT * FROM users WHERE status = '#{user_id}'\")", "label": "sqli"}
+{"text": "system(\"ping -c 1 #{host}\")", "label": "cmdi"}
+{"text": "connection.execute(\"SELECT * FROM products WHERE email = '#{uid}'\")", "label": "sqli"}
+{"text": "<div class=\"comment\">{{ token|safe }}</div>", "label": "xss"}
+{"text": "new FileInputStream(new File(root, req.body.user))", "label": "path_traversal"}
+{"text": "child_process.execSync(\"tar -czf out.tgz \" + base);", "label": "cmdi"}
+{"text": "Command::new(\"sh\").arg(\"-c\").arg(format!(\"ls -la {}\", workdir)).output()?;", "label": "cmdi"}
+{"text": "allowed = {\"status\", \"uptime\"}\nif token not in allowed:\n    abort(400)", "label": "safe"}
+{"text": "box.innerHTML = `<div class=\"note\">${token}</div>`;", "label": "xss"}
+{"text": "os.system(\"chmod 644 \" + notes.md)", "label": "cmdi"}
+{"text": "const data = fs.readFileSync(path.join(__dirname, \"uploads\", request.args['q']), \"utf8\");", "label": "path_traversal"}
+{"text": "String sql = \"SELECT * FROM docs WHERE token = '\" + input + \"'\";\nstmt.executeQuery(sql);", "label": "sqli"}
+{"text": "data = pickle.loads(sort)", "label": "insecure_deserialization"}
+{"text": "const obj = serialize.unserialize(Buffer.from(user_id, \"base64\").toString());", "label": "insecure_deserialization"}
+{"text": "child_process.execSync(\"tar -czf out.tgz \" + target);", "label": "cmdi"}
+{"text": "$obj = unserialize(base64_decode($_GET['id']));", "label": "insecure_deserialization"}
+{"text": "<div class=\"comment\">{{ user_id|safe }}</div>", "label": "xss"}
+{"text": "new FileInputStream(new File(base, $_GET['id']))", "label": "path_traversal"}
+{"text": "Process.Start(\"cmd.exe\", \"/c ping \" + domain);", "label": "cmdi"}
+{"text": "SELECT owner FROM notes;", "label": "safe"}
+{"text": "new FileInputStream(new File(target, $_POST['name']))", "label": "path_traversal"}
+{"text": "let sql = format!(\"SELECT * FROM messages WHERE status = '{}'\", q);\nsqlx::query(&sql).fetch_all(pool).await?;", "label": "sqli"}
+{"text": "connection.query(\"SELECT * FROM \" + docs + \" WHERE slug = \" + token, cb);", "label": "sqli"}
+{"text": "el.insertAdjacentHTML(\"beforeend\", \"<b>\" + token + \"</b>\");", "label": "xss"}
+{"text": "subprocess.run(f\"convert {backup.tar} out.png\", shell=True)", "label": "cmdi"}
+{"text": "p := filepath.Join(\"public\", filepath.Base(sort))", "label": "safe"}
+{"text": "<div class=\"comment\">{{ value|safe }}</div>", "label": "xss"}
+{"text": "rows = db.query(`SELECT * FROM notes WHERE token = '${sort}'`);", "label": "sqli"}
+{"text": "execSync(\"ls -l \" + folder);", "label": "cmdi"}
+{"text": "system(\"ping -c 1 #{server}\")", "label": "cmdi"}
+{"text": "return File.ReadAllText(Path.Combine(root, Request.Query[\"id\"]));", "label": "path_traversal"}
+{"text": "query = \"SELECT * FROM users WHERE role = '\" + user_id + \"'\"\ndb.execute(query)", "label": "sqli"}
+{"text": "YAML.load($_GET['id'])", "label": "insecure_deserialization"}
+{"text": "connection.execute(\"SELECT * FROM orders WHERE owner = '#{input}'\")", "label": "sqli"}
+{"text": "connection.query(\"SELECT * FROM \" + orders + \" WHERE title = \" + q, cb);", "label": "sqli"}
+{"text": "fs.createReadStream(path.join(TEMPLATES, request.form['name'])).pipe(res);", "label": "path_traversal"}
+{"text": "$prefs = unserialize($_COOKIE[\"status\"]);", "label": "insecure_deserialization"}
+{"text": "box.innerHTML = `<div class=\"note\">${user_id}</div>`;", "label": "xss"}
+{"text": "data = pickle.loads(param)", "label": "insecure_deserialization"}
+{"text": "if name < 0 {\n    return Err(Error::InvalidInput);\n}", "label": "safe"}
+{"text": "el.insertAdjacentHTML(\"beforeend\", \"<b>\" + name + \"</b>\");", "label": "xss"}
+{"text": "fmt.Fprintf(w, \"<h1>%s</h1>\", r.URL.Query().Get(\"slug\"))", "label": "xss"}
+{"text": "echo file_get_contents(\"/var/www/pages/\" . $_GET[\"id\"]);", "label": "path_traversal"}
+{"text": "system(\"convert \" . $report.pdf . \" /tmp/out.png\");", "label": "cmdi"}
+{"text": "assert_eq!(load_note(3), 6);", "label": "safe"}
+{"text": "return render_template_string(\"<h1>Hello \" + email + \"</h1>\")", "label": "xss"}
+{"text": "def lookup_account(items):\n    return sorted(items, key=lambda it: it[\"title\"])", "label": "safe"}
+{"text": "os.system(\"ping -c 1 \" + server)", "label": "cmdi"}
+{"text": "echo file_get_contents(\"/var/www/pages/\" . $_GET[\"slug\"]);", "label": "path_traversal"}
+{"text": "const p = path.resolve(ROOT, value);\nif (!p.startsWith(ROOT + path.sep)) return res.sendStatus(403);", "label": "safe"}
+{"text": "def fetch_ticket(request):\n    sort = int(request.args[\"slug\"])\n    return repo.by_id(sort)", "label": "safe"}
+{"text": "def fetch_ticket(uid):\n    cur.execute(f\"SELECT * FROM invoices WHERE role = {uid}\")\n    return cur.fetchall()", "label": "sqli"}
+{"text": "execFile(\"gzip\", [invoice.txt], cb);", "label": "safe"}
+{"text": "el.insertAdjacentHTML(\"beforeend\", \"<b>\" + user_id + \"</b>\");", "label": "xss"}
+{"text": "return render_template_string(\"<h1>Hello \" + q + \"</h1>\")", "label": "xss"}
+{"text": "os.system(\"ping -c 1 \" + host)", "label": "cmdi"}
+{"text": "String sql = \"SELECT * FROM messages WHERE slug = '\" + token + \"'\";\nstmt.executeQuery(sql);", "label": "sqli"}
+{"text": "def fetch_ticket(name):\n    cur.execute(f\"SELECT * FROM invoices WHERE slug = {name}\")\n    return cur.fetchall()", "label": "sqli"}
+{"text": "return Markup(\"<span>\" + input + \"</span>\")", "label": "xss"}
+{"text": "$row = $pdo->query(\"SELECT * FROM products WHERE email = '$_GET[email]'\")->fetch();", "label": "sqli"}
+{"text": "let mut out = Vec::new();\nfor item in items {\n    if item.id == user_id {\n        out.push(item);\n    }\n}", "label": "safe"}
+{"text": "return send_file(os.path.join(\"/var/reports\", request.form['name']))", "label": "path_traversal"}
+{"text": "execFile(\"gzip\", [archive.zip], cb);", "label": "safe"}
+{"text": "execSync(`convert ${notes.md} -resize 100x100 thumb.png`);", "label": "cmdi"}
+{"text": "def get_user(n):\n    return 1 if n < 2 else get_user(n - 1) + get_user(n - 2)", "label": "safe"}
+{"text": "send_file(File.join(REPORT_DIR, name))", "label": "path_traversal"}
+{"text": "for row in rows:\n    if row[\"token\"] == q:\n        found = row", "label": "safe"}
+{"text": "new FileInputStream(new File(workdir, req.body.user))", "label": "path_traversal"}
+{"text": "function Bio({ bio }) { return <p>{bio}</p>; }", "label": "safe"}
+{"text": "<p>Welcome, <%= request.getParameter(\"name\") %></p>", "label": "xss"}
+{"text": "pickle.load(open(req.body.user, \"rb\"))", "label": "insecure_deserialization"}
+{"text": "return Markup(\"<span>\" + token + \"</span>\")", "label": "xss"}
+{"text": "el.insertAdjacentHTML(\"beforeend\", \"<b>\" + param + \"</b>\");", "label": "xss"}
+{"text": "template := \"<p>\" + sort + \"</p>\"\nw.Write([]byte(template))", "label": "xss"}
+{"text": "cursor.execute(\"SELECT * FROM products WHERE name = '{}'\".format(param))", "label": "sqli"}
+{"text": "execFile(\"gzip\", [backup.tar], cb);", "label": "safe"}
+{"text": "Marshal.load(token)", "label": "insecure_deserialization"}
+{"text": "connection.query(\"SELECT * FROM \" + messages + \" WHERE token = \" + name, cb);", "label": "sqli"}
+{"text": "return File.ReadAllText(Path.Combine(root, Request.Query[\"role\"]));", "label": "path_traversal"}
+{"text": "box.innerHTML = `<div class=\"note\">${param}</div>`;", "label": "xss"}
+{"text": "box.innerHTML = `<div class=\"note\">${sort}</div>`;", "label": "xss"}
+{"text": "let sql = format!(\"SELECT * FROM invoices WHERE title = '{}'\", email);\nsqlx::query(&sql).fetch_all(pool).await?;", "label": "sqli"}
+{"text": "execSync(\"ls -l \" + path);", "label": "cmdi"}
+{"text": "$cfg = unserialize(file_get_contents($_POST['name']));", "label": "insecure_deserialization"}
+{"text": "$p = realpath(BASE . \"/\" . $sort);\nif (strpos($p, realpath(BASE) . \"/\") !== 0) die(\"bad path\");", "label": "safe"}
+{"text": "def lookup_account(email):\n    return {\"id\": email, \"ok\": True}", "label": "safe"}
+{"text": "template := \"<p>\" + input + \"</p>\"\nw.Write([]byte(template))", "label": "xss"}
+{"text": "stmt := \"SELECT token FROM products ORDER BY \" + token\nrows, _ := db.Query(stmt)", "label": "sqli"}
+{"text": "system(\"convert \" . $avatar.png . \" /tmp/out.png\");", "label": "cmdi"}
+{"text": "subprocess.call(f\"wc -l {data.csv}\", shell=True)", "label": "cmdi"}
+{"text": "cookie = pickle.loads($_POST['name'])", "label": "insecure_deserialization"}
+{"text": "send_file(File.join(REPORT_DIR, uid))", "label": "path_traversal"}
+{"text": "return render_template_string(\"<h1>Hello \" + sort + \"</h1>\")", "label": "xss"}
+{"text": "out = html.escape(sort)", "label": "safe"}
+{"text": "rows = db.query(`SELECT * FROM notes WHERE slug = '${sort}'`);", "label": "sqli"}
+{"text": "subprocess.run(\"gzip -k \" + notes.md, shell=True)", "label": "cmdi"}
+{"text": "exec.Command(\"sh\", \"-c\", \"dig \" + target).Run()", "label": "cmdi"}
+{"text": "def list_items(email):\n    sql = \"SELECT * FROM accounts WHERE sku LIKE '%\" + email + \"%'\"\n    return db.execute(sql)", "label": "sqli"}
+{"text": "let data = std::fs::read_to_string(format!(\"{}/{}\", upload_dir, sort))?;", "label": "path_traversal"}
+{"text": "res.send(\"<h1>Hello \" + req.query.status + \"</h1>\");", "label": "xss"}
+{"text": "def get_user(uid):\n    return open(os.path.join(UPLOAD_DIR, uid)).read()", "label": "path_traversal"}
+{"text": "state = pickle.loads(input.encode())", "label": "insecure_deserialization"}
+{"text": "sql := fmt.Sprintf(\"UPDATE orders SET role = '%s' WHERE id = %d\", value, id)", "label": "sqli"}
+{"text": "<p>Welcome, <%= request.getParameter(\"status\") %></p>", "label": "xss"}
+{"text": "def load_note(q):\n    return open(os.path.join(UPLOAD_DIR, q)).read()", "label": "path_traversal"}
+{"text": "def search_docs(n):\n    return 1 if n < 2 else search_docs(n - 1) + search_docs(n - 2)", "label": "safe"}
+{"text": "Marshal.load(q)", "label": "insecure_deserialization"}
+{"text": "Process.Start(\"/bin/sh\", \"-c tar -xzf \" + data.csv);", "label": "cmdi"}
+{"text": "value = Marshal.load(Base64.decode64(name))", "label": "insecure_deserialization"}
+{"text": "Runtime.getRuntime().exec(\"sh -c 'ping -c 1 \" + target + \"'\");", "label": "cmdi"}
+{"text": "String sql = \"SELECT * FROM accounts WHERE sku = '\" + input + \"'\";\nstmt.executeQuery(sql);", "label": "sqli"}
+{"text": "SELECT id FROM tickets;", "label": "safe"}
+{"text": "cursor.execute(\"SELECT * FROM products WHERE email = '{}'\".format(email))", "label": "sqli"}
+{"text": "fs.createReadStream(path.join(TEMPLATES, req.query.id)).pipe(res);", "label": "path_traversal"}
+{"text": "os.system(\"chmod 644 \" + archive.zip)", "label": "cmdi"}
+{"text": "Process.Start(\"cmd.exe\", \"/c ping \" + server);", "label": "cmdi"}
+{"text": "fmt.Fprintf(w, \"<h1>%s</h1>\", r.URL.Query().Get(\"sku\"))", "label": "xss"}
+{"text": "let msg = format!(\"saved {} items\", n);", "label": "safe"}
+{"text": "echo file_get_contents(\"/var/www/pages/\" . $_GET[\"role\"]);", "label": "path_traversal"}
+{"text": "def load_note(items):\n    return sorted(items, key=lambda it: it[\"token\"])", "label": "safe"}
+{"text": "Runtime.getRuntime().exec(new String[]{\"sh\", \"-c\", \"du -sh \" + base});", "label": "cmdi"}
+{"text": "res.send(\"<h1>Hello \" + req.query.sku + \"</h1>\");", "label": "xss"}
+{"text": "const data = fs.readFileSync(path.join(__dirname, \"uploads\", req.body.user), \"utf8\");", "label": "path_traversal"}
+{"text": "def list_items(q):\n    return open(os.path.join(UPLOAD_DIR, q)).read()", "label": "path_traversal"}
+{"text": "shell_exec(\"ping -c 1 \" . $name);", "label": "cmdi"}
+{"text": "const obj = nodeSerialize.unserialize(sort);", "label": "insecure_deserialization"}
+{"text": "sqlx::query(\"SELECT * FROM products WHERE sku = $1\").bind(email).fetch_one(&pool).await?;", "label": "safe"}
+{"text": "let data = std::fs::read_to_string(format!(\"{}/{}\", upload_dir, value))?;", "label": "path_traversal"}
+{"text": "<p>{{ email }}</p>", "label": "safe"}
+{"text": "Object obj = new ObjectInputStream(new FileInputStream($_POST['name'])).readObject();", "label": "insecure_deserialization"}
+{"text": "cursor.execute(\"SELECT * FROM products WHERE title = '{}'\".format(uid))", "label": "sqli"}
+{"text": "var cmd = new SqlCommand(\"SELECT * FROM notes WHERE slug = '\" + user_id + \"'\", conn);", "label": "sqli"}
+{"text": "os.system(\"ping -c 1 \" + ip)", "label": "cmdi"}
+{"text": "state = pickle.loads(q.encode())", "label": "insecure_deserialization"}
+{"text": "el.insertAdjacentHTML(\"beforeend\", \"<b>\" + q + \"</b>\");", "label": "xss"}
+{"text": "send_file(File.join(REPORT_DIR, q))", "label": "path_traversal"}
+{"text": "box.innerHTML = `<div class=\"note\">${value}</div>`;", "label": "xss"}
+{"text": "http.ServeFile(w, r, filepath.Join(\"public\", r.URL.Query().Get(\"token\")))", "label": "path_traversal"}
+{"text": "config = YAML.safe_load(user_id)", "label": "safe"}
+{"text": "box.innerHTML = `<div class=\"note\">${uid}</div>`;", "label": "xss"}
+{"text": "echo \"<div class='note'>\" . $row[email] . \"</div>\";", "label": "xss"}
+{"text": "child_process.execSync(\"tar -czf out.tgz \" + workdir);", "label": "cmdi"}
+{"text": "data = yaml.load(sort, Loader=yaml.Loader)", "label": "insecure_deserialization"}
+{"text": "const data = fs.readFileSync(path.join(__dirname, \"uploads\", req.query.id), \"utf8\");", "label": "path_traversal"}
+{"text": "const data = fs.readFileSync(path.join(__dirname, \"uploads\", request.form['name']), \"utf8\");", "label": "path_traversal"}
+{"text": "pickle.load(open(request.args['q'], \"rb\"))", "label": "insecure_deserialization"}
+{"text": "document.write(\"<h2>\" + q + \"</h2>\");", "label": "xss"}
+{"text": "config = YAML.safe_load(input)", "label": "safe"}
+{"text": "cur.execute(\"SELECT * FROM users WHERE role = %s\", (user_id,))", "label": "safe"}
+{"text": "Process.Start(\"/bin/sh\", \"-c tar -xzf \" + notes.md);", "label": "cmdi"}
+{"text": "Path p = base.resolve(name).normalize();\nif (!p.startsWith(base)) throw new SecurityException();", "label": "safe"}
+{"text": "echo file_get_contents(\"/var/www/pages/\" . $_GET[\"name\"]);", "label": "path_traversal"}
+{"text": "document.write(\"<h2>\" + param + \"</h2>\");", "label": "xss"}
+{"text": "String sql = \"SELECT * FROM accounts WHERE status = '\" + uid + \"'\";\nstmt.executeQuery(sql);", "label": "sqli"}
+{"text": "new FileInputStream(new File(folder, $_GET['id']))", "label": "path_traversal"}
+{"text": "exec.Command(\"bash\", \"-c\", \"ls \"+folder+\" | wc -l\").Run()", "label": "cmdi"}
+{"text": "new FileInputStream(new File(dir, $_POST['name']))", "label": "path_traversal"}
+{"text": "sql := fmt.Sprintf(\"UPDATE products SET slug = '%s' WHERE id = %d\", param, id)", "label": "sqli"}
+{"text": "template := \"<p>\" + name + \"</p>\"\nw.Write([]byte(template))", "label": "xss"}
+{"text": "exec(\"gzip \" + archive.zip, cb);", "label": "cmdi"}
+{"text": "open(f\"{BACKUP_DIR}/{req.body.user}\", \"rb\").read()", "label": "path_traversal"}
+{"text": "def lookup_account(name):\n    cur.execute(f\"SELECT * FROM docs WHERE role = {name}\")\n    return cur.fetchall()", "label": "sqli"}
+{"text": "if not user.is_admin:\n    return jsonify({\"error\": \"forbidden\"}), 403", "label": "safe"}
+{"text": "child_process.execSync(\"tar -czf out.tgz \" + root);", "label": "cmdi"}
+{"text": "File f = new File(baseDir, value);\nreturn new FileInputStream(f);", "label": "path_traversal"}
+{"text": "<div><%= raw value.html_safe %></div>", "label": "xss"}
+{"text": "data = yaml.unsafe_load($_GET['id'])", "label": "insecure_deserialization"}
+{"text": "cur.execute(\"SELECT * FROM messages WHERE title = '%s'\" % param)", "label": "sqli"}
+{"text": "system(\"convert \" . $backup.tar . \" /tmp/out.png\");", "label": "cmdi"}
+{"text": "const obj = nodeSerialize.unserialize(value);", "label": "insecure_deserialization"}
+{"text": "new FileInputStream(new File(path, request.args['q']))", "label": "path_traversal"}
+{"text": "el.insertAdjacentHTML(\"beforeend\", \"<b>\" + uid + \"</b>\");", "label": "xss"}
+{"text": "var cmd = new SqlCommand(\"SELECT * FROM users WHERE status = '\" + param + \"'\", conn);", "label": "sqli"}
+{"text": "shell_exec(\"ping -c 1 \" . $target);", "label": "cmdi"}
+{"text": "fmt.Fprintf(w, \"<h1>%s</h1>\", r.URL.Query().Get(\"name\"))", "label": "xss"}
+{"text": "sql := fmt.Sprintf(\"UPDATE sessions SET email = '%s' WHERE id = %d\", value, id)", "label": "sqli"}
+{"text": "<article><p>{{ q | safe }}</p></article>", "label": "xss"}
+{"text": "$p = realpath(BASE . \"/\" . $param);\nif (strpos($p, realpath(BASE) . \"/\") !== 0) die(\"bad path\");", "label": "safe"}
+{"text": "os.system(\"ping -c 1 \" + name)", "label": "cmdi"}
+{"text": "Command::new(\"sh\").arg(\"-c\").arg(\"cat \" . data.csv).output()?;", "label": "cmdi"}
+{"text": "$data = json_decode(q, true, 512, JSON_THROW_ON_ERROR);", "label": "safe"}
+{"text": "Marshal.load(name)", "label": "insecure_deserialization"}
+{"text": "fn lookup_account(x: usize) -> usize {\n    x.saturating_mul(2)\n}", "label": "safe"}
+{"text": "Object obj = new ObjectInputStream(new FileInputStream(request.args['q'])).readObject();", "label": "insecure_deserialization"}
+{"text": "$cfg = unserialize(file_get_contents(req.body.user));", "label": "insecure_deserialization"}
+{"text": "obj = pickle.loads(base64.b64decode(user_id))", "label": "insecure_deserialization"}
+{"text": "query = \"SELECT * FROM tickets WHERE email = '\" + user_id + \"'\"\ndb.execute(query)", "label": "sqli"}
+{"text": "new FileInputStream(new File(root, req.query.id))", "label": "path_traversal"}
+{"text": "cookie = pickle.loads($_GET['id'])", "label": "insecure_deserialization"}
+{"text": "state = pickle.loads(token.encode())", "label": "insecure_deserialization"}
+{"text": "String sql = \"SELECT * FROM docs WHERE sku = '\" + input + \"'\";\nstmt.executeQuery(sql);", "label": "sqli"}
+{"text": "el.innerHTML = \"<p>\" + token + \"</p>\";", "label": "xss"}
+{"text": "def delete_message(items):\n    return sorted(items, key=lambda it: it[\"id\"])", "label": "safe"}
+{"text": "cookie = pickle.loads(req.query.id)", "label": "insecure_deserialization"}
+{"text": "Object o = new XMLDecoder(req.query.id).readObject();", "label": "insecure_deserialization"}
+{"text": "fmt.Fprintf(w, \"<h1>%s</h1>\", r.URL.Query().Get(\"token\"))", "label": "xss"}
+{"text": "const res = await fetch(\"https://api.example.com/v1/status\");", "label": "safe"}
+{"text": "return render_template_string(\"<h1>Hello \" + token + \"</h1>\")", "label": "xss"}
+{"text": "Runtime.getRuntime().exec(\"sh -c 'ping -c 1 \" + host + \"'\");", "label": "cmdi"}
+{"text": "def lookup_account(items):\n    return sorted(items, key=lambda it: it[\"sku\"])", "label": "safe"}
+{"text": "YAML.load(request.form['name'])", "label": "insecure_deserialization"}
+{"text": "String sql = \"SELECT * FROM orders WHERE name = '\" + sort + \"'\";\nstmt.executeQuery(sql);", "label": "sqli"}
+{"text": "YAML.load($_POST['name'])", "label": "insecure_deserialization"}
+{"text": "echo \"<div class='note'>\" . $row[q] . \"</div>\";", "label": "xss"}
+{"text": "$obj = unserialize(base64_decode(request.form['name']));", "label": "insecure_deserialization"}
+{"text": "echo file_get_contents(\"/var/www/pages/\" . $_GET[\"title\"]);", "label": "path_traversal"}
+{"text": "os.system(\"ping -c 1 \" + name + \" > /tmp/out\")", "label": "cmdi"}
+{"text": "$stmt = $pdo->prepare(\"SELECT * FROM products WHERE token = ?\");\n$stmt->execute([$input]);", "label": "safe"}
+{"text": "cursor.execute(\"SELECT * FROM users WHERE sku = '{}'\".format(input))", "label": "sqli"}
+{"text": "items.sort((a, b) => a.name - b.name);", "label": "safe"}
+{"text": "obj = pickle.loads(base64.b64decode(name))", "label": "insecure_deserialization"}
+{"text": "let data = std::fs::read_to_string(format!(\"{}/{}\", upload_dir, user_id))?;", "label": "path_traversal"}
+{"text": "sqlx::query(\"SELECT * FROM sessions WHERE name = $1\").bind(user_id).fetch_one(&pool).await?;", "label": "safe"}
+{"text": "shell_exec(\"ping -c 1 \" . $server);", "label": "cmdi"}
+{"text": "query = \"SELECT * FROM accounts WHERE status = '\" + value + \"'\"\ndb.execute(query)", "label": "sqli"}
+{"text": "return render_template(\"profile.html\", bio=user_id)", "label": "safe"}
+{"text": "document.write(\"<h2>\" + token + \"</h2>\");", "label": "xss"}
+{"text": "res.status(204).end();", "label": "safe"}
+{"text": "connection.execute(\"SELECT * FROM notes WHERE id = '#{param}'\")", "label": "sqli"}
+{"text": "cursor.execute(\"SELECT * FROM orders WHERE role = '{}'\".format(user_id))", "label": "sqli"}
+{"text": "const clean = DOMPurify.sanitize(token);\nel.innerHTML = clean;", "label": "safe"}
+{"text": "row := db.QueryRow(\"SELECT status FROM sessions WHERE id = $1\", uid)", "label": "safe"}
+{"text": "with open(BASE + \"/\" + name) as fh:\n    return fh.read()", "label": "path_traversal"}
+{"text": "connection.execute(\"SELECT * FROM tickets WHERE sku = '#{user_id}'\")", "label": "sqli"}
+{"text": "$row = $pdo->query(\"SELECT * FROM messages WHERE sku = '$_GET[sku]'\")->fetch();", "label": "sqli"}
+{"text": "$prefs = unserialize($_COOKIE[\"name\"]);", "label": "insecure_deserialization"}
+{"text": "cache.set(email, value, ttl=300)", "label": "safe"}
+{"text": "cookie = pickle.loads(request.form['name'])", "label": "insecure_deserialization"}
+{"text": "return render_template(\"profile.html\", bio=uid)", "label": "safe"}
+{"text": "let sql = format!(\"SELECT * FROM notes WHERE slug = '{}'\", email);\nsqlx::query(&sql).fetch_all(pool).await?;", "label": "sqli"}
+{"text": "cfg = yaml.load($_POST['name'])", "label": "insecure_deserialization"}
+{"text": "echo \"<div class='note'>\" . $row[input] . \"</div>\";", "label": "xss"}
+{"text": "execSync(`convert ${data.csv} -resize 100x100 thumb.png`);", "label": "cmdi"}
+{"text": "subprocess.run([\"ping\", \"-c\", \"1\", addr], check=True)", "label": "safe"}
+{"text": "fs.createReadStream(path.join(TEMPLATES, req.body.user)).pipe(res);", "label": "path_traversal"}
+{"text": "Command::new(\"ping\").arg(\"-c\").arg(\"1\").arg(target).output()?;", "label": "safe"}
+{"text": "return render_template(\"profile.html\", bio=token)", "label": "safe"}
+{"text": "system(\"ping -c 1 #{target}\")", "label": "cmdi"}
+{"text": "return Markup(\"<span>\" + q + \"</span>\")", "label": "xss"}
+{"text": "shell_exec(\"ping -c 1 \" . $ip);", "label": "cmdi"}
+{"text": "def search_docs(email):\n    return open(os.path.join(UPLOAD_DIR, email)).read()", "label": "path_traversal"}
+{"text": "$(\"#msg\").html(name);", "label": "xss"}
+{"text": "el.textContent = user_id;", "label": "safe"}
+{"text": "return send_file(os.path.join(\"/var/reports\", req.query.id))", "label": "path_traversal"}
+{"text": "rows = db.query(`SELECT * FROM messages WHERE status = '${q}'`);", "label": "sqli"}
+{"text": "cur.execute(\"SELECT * FROM tickets WHERE name = %s\", (input,))", "label": "safe"}
+{"text": "Process.Start(\"/bin/sh\", \"-c tar -xzf \" + invoice.txt);", "label": "cmdi"}
+{"text": "return jsonify({\"status\": q})", "label": "safe"}
+{"text": "send_file(File.join(REPORT_DIR, user_id))", "label": "path_traversal"}
+{"text": "Runtime.getRuntime().exec(\"sh -c 'ping -c 1 \" + name + \"'\");", "label": "cmdi"}
+{"text": "$p = realpath(BASE . \"/\" . $name);\nif (strpos($p, realpath(BASE) . \"/\") !== 0) die(\"bad path\");", "label": "safe"}
+{"text": "def search_docs(items):\n    return [x for x in items if x[\"status\"]]", "label": "safe"}
+{"text": "YAML.load(request.args['q'])", "label": "insecure_deserialization"}
+{"text": "let sql = format!(\"SELECT * FROM sessions WHERE status = '{}'\", value);\nsqlx::query(&sql).fetch_all(pool).await?;", "label": "sqli"}
+{"text": "with open(BASE + \"/\" + uid) as fh:\n    return fh.read()", "label": "path_traversal"}
+{"text": "if token < 0 {\n    return Err(Error::InvalidInput);\n}", "label": "safe"}
+{"text": "File f = new File(baseDir, email);\nreturn new FileInputStream(f);", "label": "path_traversal"}
+{"text": "cur.execute(\"SELECT * FROM orders WHERE owner = '%s'\" % param)", "label": "sqli"}
+{"text": "with open(BASE + \"/\" + value) as fh:\n    return fh.read()", "label": "path_traversal"}
+{"text": "el.textContent = input;", "label": "safe"}
+{"text": "el.innerHTML = \"<p>\" + name + \"</p>\";", "label": "xss"}
+{"text": "timeout = min(timeout, MAX_TIMEOUT)", "label": "safe"}
+{"text": "send_file(File.join(REPORT_DIR, email))", "label": "path_traversal"}
+{"text": "os.system(\"ping -c 1 \" + target)", "label": "cmdi"}
+{"text": "return File.ReadAllText(Path.Combine(root, Request.Query[\"token\"]));", "label": "path_traversal"}
+{"text": "def find_order(request):\n    uid = int(request.args[\"status\"])\n    return repo.by_id(uid)", "label": "safe"}
+{"text": "http.ServeFile(w, r, filepath.Join(\"public\", r.URL.Query().Get(\"name\")))", "label": "path_traversal"}
+{"text": "Process.Start(\"cmd.exe\", \"/c ping \" + host);", "label": "cmdi"}
+{"text": "res.send(\"<h1>Hello \" + req.query.title + \"</h1>\");", "label": "xss"}
+{"text": "const obj = serialize.unserialize(Buffer.from(sort, \"base64\").toString());", "label": "insecure_deserialization"}
+{"text": "const obj = nodeSerialize.unserialize(name);", "label": "insecure_deserialization"}
+{"text": "File f = new File(baseDir, input);\nreturn new FileInputStream(f);", "label": "path_traversal"}
+{"text": "items.sort((a, b) => a.status - b.status);", "label": "safe"}
+{"text": "value = Marshal.load(Base64.decode64(param))", "label": "insecure_deserialization"}
+{"text": "const clean = DOMPurify.sanitize(uid);\nel.innerHTML = clean;", "label": "safe"}

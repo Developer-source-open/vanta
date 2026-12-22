@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VANTA — authorized security AI</title>
+  <meta name="description" content="VANTA: an own-weight security model trained from scratch in Rust, a scope-guarded agent, and measured results with open limits.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="/" aria-label="VANTA home">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect x="1.25" y="1.25" width="29.5" height="29.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="16" cy="16" r="8" fill="currentColor"/>
+          <path class="sliver" d="M16 6.5a9.5 9.5 0 0 1 0 19z"/>
+        </svg>
+        <span class="wordmark">VANTA</span>
+      </a>
+      <div class="topbar-right">
+        <span id="model-state" class="state" data-state="pending">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="model-state-text">checking model</span>
+        </span>
+        <a class="toplink" href="#limits">Limits</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Authorized security only</p>
+          <h1 id="hero-title">Security AI that shows its <span class="hl">numbers.</span></h1>
+          <p class="lede">VANTA pairs a small own-weight model, trained from scratch in Rust, with a scope-guarded agent for code triage, security review, static reverse engineering and Rust coding. No refusal layer. No hidden benchmarks.</p>
+          <div class="actions">
+            <a class="btn" href="#live">Run the live model</a>
+            <a class="btn ghost" href="#model-card">Read the model card</a>
+          </div>
+        </div>
+        <aside class="plate" aria-label="VANTA-S1 design facts">
+          <div class="plate-head">
+            <span>VANTA-S1</span>
+            <span class="plate-tag">own weights</span>
+          </div>
+          <dl class="spec">
+            <div><dt>Tokenizer</dt><dd>byte-level, 256</dd></div>
+            <div><dt>Backbone</dt><dd>4 layers, 96 wide, 4 heads</dd></div>
+            <div><dt>Context</dt><dd>192 bytes</dd></div>
+            <div><dt>Triage classes</dt><dd>6</dd></div>
+            <div><dt>Refusal layer</dt><dd>none by design</dd></div>
+            <div><dt>Trainer</dt><dd>vanta-core, Rust</dd></div>
+          </dl>
+          <p class="plate-foot">A first own-weight release. Small on purpose. Read the <a href="#limits">limits</a> before trusting a number.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="live" class="section" aria-labelledby="live-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="live-title">Live model</h2>
+          <p>Inference runs on VANTA-S1 weights inside a Node function. Nothing on this page calls another model.</p>
+        </div>
+        <div class="console">
+          <article class="panel" aria-labelledby="triage-title">
+            <header class="panel-head">
+              <h3 id="triage-title">Code triage</h3>
+              <span class="panel-meta">POST /api/triage</span>
+            </header>
+            <label class="field-label" for="triage-code">Code snippet</label>
+            <textarea id="triage-code" rows="7" spellcheck="false" maxlength="2000">def find_user(cur, name):
+    cur.execute("SELECT * FROM users WHERE name = '" + name + "'")
+    return cur.fetchone()</textarea>
+            <div class="panel-actions">
+              <button type="button" id="triage-run" class="btn">Triage snippet</button>
+              <span id="triage-status" class="status" role="status" aria-live="polite"></span>
+            </div>
+            <div id="triage-result" class="result" hidden>
+              <div class="result-top">
+                <span id="triage-label" class="verdict">—</span>
+                <span id="triage-conf" class="conf"></span>
+              </div>
+              <ul id="triage-bars" class="bars" aria-label="Class probabilities"></ul>
+            </div>
+          </article>
+
+          <article class="panel" aria-labelledby="gen-title">
+            <header class="panel-head">
+              <h3 id="gen-title">Raw completion</h3>
+              <span class="panel-meta">POST /api/generate</span>
+            </header>
+            <label class="field-label" for="gen-prompt">Prompt</label>
+            <input id="gen-prompt" type="text" value="Security review finding: " maxlength="4000" autocomplete="off" spellcheck="false">
+            <div class="controls">
+              <label class="control" for="gen-tokens">Tokens
+                <select id="gen-tokens">
+                  <option value="16">16</option>
+                  <option value="32" selected>32</option>
+                  <option value="64">64</option>
+                </select>
+              </label>
+              <label class="control control-wide" for="gen-temp">Temperature
+                <input id="gen-temp" type="range" min="0" max="1.2" step="0.1" value="0.7">
+                <span id="gen-temp-out" class="mono">0.7</span>
+              </label>
+            </div>
+            <div class="panel-actions">
+              <button type="button" id="gen-run" class="btn">Continue bytes</button>
+              <span id="gen-status" class="status" role="status" aria-live="polite"></span>
+            </div>
+            <pre id="gen-out" class="output" aria-live="polite" tabindex="0">Run the model to see raw bytes.</pre>
+            <p id="gen-meta" class="meta mono"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="model-card" class="section" aria-labelledby="card-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="card-title">Model card</h2>
+          <p>VANTA-S1 is one byte-level transformer with two heads: a language model and a six-class triage classifier. Weights start from random init, never from a pretrained base.</p>
+        </div>
+        <div class="grid-two">
+          <div class="card">
+            <h3>Measured training run</h3>
+            <dl id="metric-list" class="kv">
+              <div><dt>Status</dt><dd>Loading measured run…</dd></div>
+            </dl>
+          </div>
+          <div class="card">
+            <h3>Architecture</h3>
+            <dl class="kv">
+              <div><dt>Tokenizer</dt><dd>byte-level, 256 tokens</dd></div>
+              <div><dt>Layers</dt><dd>4 pre-norm blocks</dd></div>
+              <div><dt>Width and heads</dt><dd>d_model 96, 4 heads, d_ff 256</dd></div>
+              <div><dt>Context</dt><dd>192 bytes; language model trained at 128</dd></div>
+              <div><dt>Heads</dt><dd>tied LM head plus 6-class triage head</dd></div>
+              <div><dt>Class order</dt><dd class="mono">sqli, xss, cmdi, path_traversal, insecure_deserialization, safe</dd></div>
+              <div><dt>Safety layer</dt><dd>none; the base model is uncensored by construction</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="section" aria-labelledby="results-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="results-title">Measured results</h2>
+          <p>Every number below comes from a run stored in this repository. Missing data shows as pending, never as a placeholder score.</p>
+        </div>
+        <div id="results-body" class="results">
+          <p class="empty">Loading measured results…</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="published" class="section" aria-labelledby="published-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="published-title">Published numbers elsewhere</h2>
+          <p>Public benchmark scores for released models, copied from their sources with links. Tasks and scales differ, so these rows are context only. Unreleased models have no public data and are not listed.</p>
+        </div>
+        <div id="published-body">
+          <p class="empty">Loading published comparison rows…</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="scope" class="section" aria-labelledby="scope-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="scope-title">Authorized scope</h2>
+          <p>VANTA works on systems you own or are authorized to test.</p>
+        </div>
+        <div class="grid-two">
+          <div class="card">
+            <h3>Allowed</h3>
+            <ul class="list">
+              <li>Own systems and labs</li>
+              <li>Capture-the-flag targets</li>
+              <li>Bug bounty scopes</li>
+              <li>Defensive audits</li>
+              <li>Static reverse engineering of local artifacts</li>
+              <li>Rust coding with tests</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Not built</h3>
+            <ul class="list">
+              <li>Unauthorized access tools</li>
+              <li>Credential theft</li>
+              <li>Malware</li>
+              <li>Third-party data exfiltration</li>
+            </ul>
+            <p class="fine">Every agent run needs <code>.vanta/scope.json</code> with <code>authorized: true</code> and explicit targets. Tool calls go to <code>.vanta/audit.log</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="limits" class="section" aria-labelledby="limits-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="limits-title">Limits</h2>
+        </div>
+        <div class="limits-box">
+          <p class="limits-lead">VANTA-S1 is small (~0.4M parameters) and trained from scratch on CPU in hours. It cannot compete with frontier models.</p>
+          <ul class="list">
+            <li>"Top 1 forever" is not a reachable claim, and this project does not make it.</li>
+            <li>Unreleased models have no public benchmark data; none is shown here as fact.</li>
+            <li>Hard reasoning in the agent comes from routed models, not from VANTA-S1.</li>
+            <li>Raw completions are unpolished byte continuations. Treat them as a demo of the weights, not a chatbot.</li>
+            <li>This is a first own-weight release built in one day on free cloud runners.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <span>VANTA · own weights trained in Rust · authorized security only</span>
+      <span class="footer-links">
+        <a href="https://github.com/Developer-source-open/vanta" rel="noopener noreferrer">Source</a>
+        <span>MIT</span>
+      </span>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

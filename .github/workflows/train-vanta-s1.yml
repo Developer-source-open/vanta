@@ -1,0 +1,188 @@
+name: train-vanta-s1
+
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: "LM training steps"
+        required: true
+        default: "1500"
+      cls_epochs:
+        description: "Triage classifier epochs"
+        required: true
+        default: "20"
+      cls_lr:
+        description: "Triage classifier learning rate"
+        required: true
+        default: "0.002"
+      seed:
+        description: "Random seed"
+        required: true
+        default: "1337"
+      threads:
+        description: "Training threads (0 = auto)"
+        required: true
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: train-vanta-s1
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      STEPS: ${{ inputs.steps }}
+      CLS_EPOCHS: ${{ inputs.cls_epochs }}
+      CLS_LR: ${{ inputs.cls_lr }}
+      SEED: ${{ inputs.seed }}
+      THREADS: ${{ inputs.threads }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Lint and test core
+        working-directory: crates
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets --offline -- -D warnings
+          cargo test --workspace --offline
+
+      - name: Build release binary
+        working-directory: crates
+        run: cargo build --release --offline
+
+      - name: Record run metadata
+        run: |
+          mkdir -p artifacts
+          node -e '
+            const fs = require("fs");
+            const e = process.env;
+            const meta = {
+              runner: `github-actions ${e.RUNNER_OS} ${e.RUNNER_ARCH} (${e.RUNNER_NAME})`,
+              started_at: new Date().toISOString(),
+              completed_at: null,
+              commit: e.GITHUB_SHA,
+              run_url: `${e.GITHUB_SERVER_URL}/${e.GITHUB_REPOSITORY}/actions/runs/${e.GITHUB_RUN_ID}`,
+              workflow: "train-vanta-s1",
+              inputs: { steps: e.STEPS, cls_epochs: e.CLS_EPOCHS, cls_lr: e.CLS_LR, seed: e.SEED, threads: e.THREADS }
+            };
+            fs.writeFileSync("artifacts/run.json", JSON.stringify(meta, null, 2) + "\n");
+          '
+
+      - name: Train language model
+        run: |
+          ./crates/target/release/vanta train \
+            --corpus data/corpus/train.txt --val data/corpus/val.txt \
+            --out artifacts/vanta-s1-lm.bin \
+            --steps "$STEPS" --seed "$SEED" --threads "$THREADS" \
+            --log-every 100 --metrics artifacts/lm_metrics.json
+
+      - name: Train triage head
+        run: |
+          ./crates/target/release/vanta train-cls \
+            --model artifacts/vanta-s1-lm.bin \
+            --train data/triage/train.jsonl --test data/triage/test.jsonl \
+            --out artifacts/vanta-s1.bin \
+            --epochs "$CLS_EPOCHS" --lr "$CLS_LR" --seed "$SEED" --threads "$THREADS" \
+            --metrics artifacts/cls_metrics.json
+
+      - name: Export JS weights and Rust parity vectors
+        run: |
+          ./crates/target/release/vanta export-js --model artifacts/vanta-s1.bin --out artifacts/weights.json
+          ./crates/target/release/vanta parity --model artifacts/vanta-s1.bin --test data/triage/test.jsonl --out artifacts/parity.json
+          ./crates/target/release/vanta model-info --model artifacts/vanta-s1.bin
+
+      - name: Merge metrics and record completion time
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "artifacts/run.json";
+            const meta = JSON.parse(fs.readFileSync(p, "utf8"));
+            meta.completed_at = new Date().toISOString();
+            fs.writeFileSync(p, JSON.stringify(meta, null, 2) + "\n");
+          '
+          node scripts/merge_metrics.mjs --lm artifacts/lm_metrics.json --cls artifacts/cls_metrics.json --run artifacts/run.json --out artifacts/metrics.json
+
+      - name: LM eval baselines
+        run: node bench/run_lm_eval.mjs --metrics artifacts/metrics.json --val data/corpus/val.txt --out bench/results/lm.json
+
+      - name: JS parity and test suites
+        env:
+          VANTA_WEIGHTS: artifacts/weights.json
+          VANTA_PARITY: artifacts/parity.json
+        run: |
+          node --test cloud/test/*.test.mjs
+          node --test agent/test/*.test.mjs
+          node --test bench/test/*.test.mjs
+
+      - name: Publish data for cloud
+        run: |
+          cp artifacts/weights.json cloud/data/weights.json
+          cp artifacts/metrics.json cloud/data/metrics.json
+          cp artifacts/parity.json cloud/data/parity.json
+          ls -la artifacts cloud/data bench/results
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanta-s1-cloud-run
+          path: |
+            artifacts/vanta-s1.bin
+            artifacts/vanta-s1-lm.bin
+            artifacts/weights.json
+            artifacts/parity.json
+            artifacts/metrics.json
+            artifacts/lm_metrics.json
+            artifacts/cls_metrics.json
+            artifacts/run.json
+            bench/results/lm.json
+          if-no-files-found: error
+
+      - name: Commit and push results
+        run: |
+          git config user.name "vanta-cloud-trainer"
+          git config user.email "vanta-cloud-trainer@users.noreply.github.com"
+          git add artifacts cloud/data bench/results/lm.json
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            VAL_BPB=$(node -p 'require("./artifacts/metrics.json").lm.val_bpb')
+            git commit -m "Cloud train VANTA-S1: steps=${STEPS}, val_bpb=${VAL_BPB}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## VANTA-S1 cloud training"
+            echo
+            if [ -f artifacts/metrics.json ]; then
+              node -e '
+                const m = require("./artifacts/metrics.json");
+                console.log("| metric | value |");
+                console.log("| --- | --- |");
+                console.log(`| params | ${m.params} |`);
+                console.log(`| steps | ${m.lm.steps} |`);
+                console.log(`| tokens seen | ${m.lm.tokens_seen} |`);
+                console.log(`| train seconds | ${m.lm.elapsed_sec} |`);
+                console.log(`| train loss | ${m.lm.train_loss} |`);
+                console.log(`| val bpb | ${m.lm.val_bpb} |`);
+                console.log(`| val bytes | ${m.lm.val_bytes} |`);
+                console.log(`| triage test accuracy | ${m.triage.test_accuracy} |`);
+                console.log(`| triage macro F1 | ${m.triage.macro_f1} |`);
+                console.log(`| runner | ${m.cloud.runner} |`);
+              '
+            else
+              echo "training did not finish; see logs above"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

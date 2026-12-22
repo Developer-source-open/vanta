@@ -1,0 +1,8 @@
+{
+  "id": "review-04-py-deser-ssrf",
+  "title": "Python service: insecure deserialization and SSRF",
+  "findings": [
+    { "file": "loader.py", "line": 10, "cwe": "CWE-502", "summary": "pickle.loads on request body" },
+    { "file": "loader.py", "line": 16, "cwe": "CWE-918", "summary": "requests.get on user-controlled URL" }
+  ]
+}

@@ -1,0 +1,15 @@
+# Rust build output
+crates/target/
+
+# Node
+node_modules/
+
+# Local agent state
+.vanta/
+.vanta-scratch/
+
+# Local smoke-run outputs (real artifacts are committed deliberately by the cloud workflow)
+artifacts/smoke*
+
+# OS noise
+.DS_Store

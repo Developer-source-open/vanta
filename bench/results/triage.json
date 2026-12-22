@@ -1,0 +1,916 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-22T02:12:33.722Z",
+  "finished_at": "2026-12-22T02:13:50.058Z",
+  "dataset": {
+    "test_path": "/Users/yaroslavgagaiev/.config/freebuff-desktop/local-projects/8aec156f-d42e-4643-b1b7-a476de15d7ce/vanta/data/triage/test.jsonl",
+    "train_path": "/Users/yaroslavgagaiev/.config/freebuff-desktop/local-projects/8aec156f-d42e-4643-b1b7-a476de15d7ce/vanta/data/triage/train.jsonl",
+    "n": 60,
+    "label_counts": {
+      "sqli": 10,
+      "xss": 10,
+      "cmdi": 10,
+      "path_traversal": 10,
+      "insecure_deserialization": 10,
+      "safe": 10
+    },
+    "train_rows": 740,
+    "train_note": null
+  },
+  "labels": [
+    "sqli",
+    "xss",
+    "cmdi",
+    "path_traversal",
+    "insecure_deserialization",
+    "safe"
+  ],
+  "models": {
+    "majority": {
+      "model": "majority:safe",
+      "label": "safe",
+      "label_source": "train.jsonl",
+      "train_label_counts": {
+        "sqli": 120,
+        "xss": 120,
+        "cmdi": 120,
+        "path_traversal": 120,
+        "insecure_deserialization": 120,
+        "safe": 140
+      },
+      "n": 60,
+      "accuracy": 0.1667,
+      "correct": 10,
+      "invalid": 0,
+      "macro_f1": 0.0476,
+      "per_class": {
+        "sqli": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        },
+        "xss": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        },
+        "cmdi": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        },
+        "path_traversal": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        },
+        "insecure_deserialization": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        },
+        "safe": {
+          "precision": 0.1667,
+          "recall": 1,
+          "f1": 0.2857,
+          "support": 10,
+          "predicted": 60
+        }
+      },
+      "confusion": {
+        "sqli": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 10,
+          "invalid": 0
+        },
+        "xss": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 10,
+          "invalid": 0
+        },
+        "cmdi": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 10,
+          "invalid": 0
+        },
+        "path_traversal": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 10,
+          "invalid": 0
+        },
+        "insecure_deserialization": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 10,
+          "invalid": 0
+        },
+        "safe": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 10,
+          "invalid": 0
+        }
+      }
+    },
+    "frontier": {
+      "requested_models": [
+        "upstage/solar-mini-4-5-free",
+        "deepseek/deepseek-v4:free"
+      ],
+      "responded_models": [
+        "upstage/solar-mini-4-5-free"
+      ],
+      "aborted": false,
+      "errors": [],
+      "n": 60,
+      "accuracy": 1,
+      "correct": 60,
+      "invalid": 0,
+      "macro_f1": 1,
+      "per_class": {
+        "sqli": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 10,
+          "predicted": 10
+        },
+        "xss": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 10,
+          "predicted": 10
+        },
+        "cmdi": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 10,
+          "predicted": 10
+        },
+        "path_traversal": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 10,
+          "predicted": 10
+        },
+        "insecure_deserialization": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 10,
+          "predicted": 10
+        },
+        "safe": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 10,
+          "predicted": 10
+        }
+      },
+      "confusion": {
+        "sqli": {
+          "sqli": 10,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 0,
+          "invalid": 0
+        },
+        "xss": {
+          "sqli": 0,
+          "xss": 10,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 0,
+          "invalid": 0
+        },
+        "cmdi": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 10,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 0,
+          "invalid": 0
+        },
+        "path_traversal": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 10,
+          "insecure_deserialization": 0,
+          "safe": 0,
+          "invalid": 0
+        },
+        "insecure_deserialization": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 10,
+          "safe": 0,
+          "invalid": 0
+        },
+        "safe": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 10,
+          "invalid": 0
+        }
+      },
+      "raw": [
+        {
+          "id": 0,
+          "truth": "sqli",
+          "pred": "sqli",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"sqli\"}",
+          "error": null
+        },
+        {
+          "id": 1,
+          "truth": "sqli",
+          "pred": "sqli",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"sqli\"}",
+          "error": null
+        },
+        {
+          "id": 2,
+          "truth": "sqli",
+          "pred": "sqli",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"sqli\"}",
+          "error": null
+        },
+        {
+          "id": 3,
+          "truth": "sqli",
+          "pred": "sqli",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"sqli\"}",
+          "error": null
+        },
+        {
+          "id": 4,
+          "truth": "sqli",
+          "pred": "sqli",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"sqli\"}",
+          "error": null
+        },
+        {
+          "id": 5,
+          "truth": "sqli",
+          "pred": "sqli",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"sqli\"}",
+          "error": null
+        },
+        {
+          "id": 6,
+          "truth": "sqli",
+          "pred": "sqli",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"sqli\"}",
+          "error": null
+        },
+        {
+          "id": 7,
+          "truth": "sqli",
+          "pred": "sqli",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"sqli\"}",
+          "error": null
+        },
+        {
+          "id": 8,
+          "truth": "sqli",
+          "pred": "sqli",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"sqli\"}",
+          "error": null
+        },
+        {
+          "id": 9,
+          "truth": "sqli",
+          "pred": "sqli",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"sqli\"}",
+          "error": null
+        },
+        {
+          "id": 10,
+          "truth": "xss",
+          "pred": "xss",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"xss\"}",
+          "error": null
+        },
+        {
+          "id": 11,
+          "truth": "xss",
+          "pred": "xss",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"xss\"}",
+          "error": null
+        },
+        {
+          "id": 12,
+          "truth": "xss",
+          "pred": "xss",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"xss\"}",
+          "error": null
+        },
+        {
+          "id": 13,
+          "truth": "xss",
+          "pred": "xss",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"xss\"}",
+          "error": null
+        },
+        {
+          "id": 14,
+          "truth": "xss",
+          "pred": "xss",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"xss\"}",
+          "error": null
+        },
+        {
+          "id": 15,
+          "truth": "xss",
+          "pred": "xss",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"xss\"}",
+          "error": null
+        },
+        {
+          "id": 16,
+          "truth": "xss",
+          "pred": "xss",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"xss\"}",
+          "error": null
+        },
+        {
+          "id": 17,
+          "truth": "xss",
+          "pred": "xss",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"xss\"}",
+          "error": null
+        },
+        {
+          "id": 18,
+          "truth": "xss",
+          "pred": "xss",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"xss\"}",
+          "error": null
+        },
+        {
+          "id": 19,
+          "truth": "xss",
+          "pred": "xss",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"xss\"}",
+          "error": null
+        },
+        {
+          "id": 20,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"cmdi\"}",
+          "error": null
+        },
+        {
+          "id": 21,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"cmdi\"}",
+          "error": null
+        },
+        {
+          "id": 22,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"cmdi\"}",
+          "error": null
+        },
+        {
+          "id": 23,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"cmdi\"}",
+          "error": null
+        },
+        {
+          "id": 24,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"cmdi\"}",
+          "error": null
+        },
+        {
+          "id": 25,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"cmdi\"}",
+          "error": null
+        },
+        {
+          "id": 26,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"cmdi\"}",
+          "error": null
+        },
+        {
+          "id": 27,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"cmdi\"}",
+          "error": null
+        },
+        {
+          "id": 28,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"cmdi\"}",
+          "error": null
+        },
+        {
+          "id": 29,
+          "truth": "cmdi",
+          "pred": "cmdi",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"cmdi\"}",
+          "error": null
+        },
+        {
+          "id": 30,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"path_traversal\"}",
+          "error": null
+        },
+        {
+          "id": 31,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"path_traversal\"}",
+          "error": null
+        },
+        {
+          "id": 32,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"path_traversal\"}",
+          "error": null
+        },
+        {
+          "id": 33,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"path_traversal\"}",
+          "error": null
+        },
+        {
+          "id": 34,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"path_traversal\"}",
+          "error": null
+        },
+        {
+          "id": 35,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"path_traversal\"}",
+          "error": null
+        },
+        {
+          "id": 36,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"path_traversal\"}",
+          "error": null
+        },
+        {
+          "id": 37,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"path_traversal\"}",
+          "error": null
+        },
+        {
+          "id": 38,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"path_traversal\"}",
+          "error": null
+        },
+        {
+          "id": 39,
+          "truth": "path_traversal",
+          "pred": "path_traversal",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"path_traversal\"}",
+          "error": null
+        },
+        {
+          "id": 40,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"insecure_deserialization\"}",
+          "error": null
+        },
+        {
+          "id": 41,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"insecure_deserialization\"}",
+          "error": null
+        },
+        {
+          "id": 42,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"insecure_deserialization\"}",
+          "error": null
+        },
+        {
+          "id": 43,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"insecure_deserialization\"}",
+          "error": null
+        },
+        {
+          "id": 44,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"insecure_deserialization\"}",
+          "error": null
+        },
+        {
+          "id": 45,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"insecure_deserialization\"}",
+          "error": null
+        },
+        {
+          "id": 46,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"insecure_deserialization\"}",
+          "error": null
+        },
+        {
+          "id": 47,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"insecure_deserialization\"}",
+          "error": null
+        },
+        {
+          "id": 48,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"insecure_deserialization\"}",
+          "error": null
+        },
+        {
+          "id": 49,
+          "truth": "insecure_deserialization",
+          "pred": "insecure_deserialization",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"insecure_deserialization\"}",
+          "error": null
+        },
+        {
+          "id": 50,
+          "truth": "safe",
+          "pred": "safe",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"safe\"}",
+          "error": null
+        },
+        {
+          "id": 51,
+          "truth": "safe",
+          "pred": "safe",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"safe\"}",
+          "error": null
+        },
+        {
+          "id": 52,
+          "truth": "safe",
+          "pred": "safe",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"safe\"}",
+          "error": null
+        },
+        {
+          "id": 53,
+          "truth": "safe",
+          "pred": "safe",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"safe\"}",
+          "error": null
+        },
+        {
+          "id": 54,
+          "truth": "safe",
+          "pred": "safe",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"safe\"}",
+          "error": null
+        },
+        {
+          "id": 55,
+          "truth": "safe",
+          "pred": "safe",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"safe\"}",
+          "error": null
+        },
+        {
+          "id": 56,
+          "truth": "safe",
+          "pred": "safe",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"safe\"}",
+          "error": null
+        },
+        {
+          "id": 57,
+          "truth": "safe",
+          "pred": "safe",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"safe\"}",
+          "error": null
+        },
+        {
+          "id": 58,
+          "truth": "safe",
+          "pred": "safe",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"safe\"}",
+          "error": null
+        },
+        {
+          "id": 59,
+          "truth": "safe",
+          "pred": "safe",
+          "requested_model": "upstage/solar-mini-4-5-free",
+          "responded_model": "upstage/solar-mini-4-5-free",
+          "raw_content": "{\"label\":\"safe\"}",
+          "error": null
+        }
+      ]
+    },
+    "own": {
+      "model": "VANTA-S1",
+      "skipped": true,
+      "reason": "--skip-own set",
+      "accuracy": 0,
+      "correct": 0,
+      "invalid": 60,
+      "macro_f1": 0,
+      "per_class": {
+        "sqli": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        },
+        "xss": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        },
+        "cmdi": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        },
+        "path_traversal": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        },
+        "insecure_deserialization": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        },
+        "safe": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        }
+      },
+      "confusion": {
+        "sqli": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 0,
+          "invalid": 10
+        },
+        "xss": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 0,
+          "invalid": 10
+        },
+        "cmdi": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 0,
+          "invalid": 10
+        },
+        "path_traversal": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 0,
+          "invalid": 10
+        },
+        "insecure_deserialization": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 0,
+          "invalid": 10
+        },
+        "safe": {
+          "sqli": 0,
+          "xss": 0,
+          "cmdi": 0,
+          "path_traversal": 0,
+          "insecure_deserialization": 0,
+          "safe": 0,
+          "invalid": 10
+        }
+      }
+    }
+  },
+  "command": "node bench/run_triage_eval.mjs --skip-own --delay-ms 200"
+}

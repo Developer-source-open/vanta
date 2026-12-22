@@ -1,0 +1,11 @@
+[triage] n=60 data=/Users/yaroslavgagaiev/.config/freebuff-desktop/local-projects/8aec156f-d42e-4643-b1b7-a476de15d7ce/vanta/data/triage/test.jsonl
+[triage] majority (safe) accuracy=0.1667
+[triage] frontier 10/60 running_accuracy=1.000
+[triage] frontier 20/60 running_accuracy=1.000
+[triage] frontier 30/60 running_accuracy=1.000
+[triage] frontier 40/60 running_accuracy=1.000
+[triage] frontier 50/60 running_accuracy=1.000
+[triage] frontier 60/60 running_accuracy=1.000
+[triage] frontier accuracy=1 macro_f1=1 responded=upstage/solar-mini-4-5-free
+[triage] wrote /Users/yaroslavgagaiev/.config/freebuff-desktop/local-projects/8aec156f-d42e-4643-b1b7-a476de15d7ce/vanta/bench/results/triage.json
+{"majority":{"accuracy":0.1667,"macro_f1":0.0476},"frontier":{"accuracy":1,"macro_f1":1},"own":{"accuracy":0,"macro_f1":0}}

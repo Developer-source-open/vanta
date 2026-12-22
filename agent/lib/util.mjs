@@ -1,0 +1,97 @@
+import path from "node:path";
+
+export function truncate(text, max = 12000) {
+  const s = String(text ?? "");
+  if (s.length <= max) return s;
+  return `${s.slice(0, max)}\n...[truncated ${s.length - max} chars]`;
+}
+
+export class UsageError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "UsageError";
+  }
+}
+
+function matchBrace(text, start) {
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === "{") {
+      depth++;
+    } else if (ch === "}") {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Pull the first JSON object out of a model reply that may wrap it in prose
+ * or markdown fences. Returns null when nothing parses.
+ */
+export function extractJsonObject(text) {
+  if (typeof text !== "string") return null;
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  const candidates = [];
+  if (trimmed.startsWith("{")) candidates.push(trimmed);
+  for (const match of trimmed.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)) {
+    candidates.push(match[1].trim());
+  }
+  let scanned = 0;
+  for (let i = 0; i < text.length && scanned < 40; i++) {
+    if (text[i] !== "{") continue;
+    scanned++;
+    const end = matchBrace(text, i);
+    if (end !== -1) candidates.push(text.slice(i, end + 1));
+  }
+  for (const candidate of candidates) {
+    try {
+      const obj = JSON.parse(candidate);
+      if (obj && typeof obj === "object" && !Array.isArray(obj)) return obj;
+    } catch {
+      // try the next candidate
+    }
+  }
+  return null;
+}
+
+/** Normalize a parsed reply into a final answer, an action, or invalid. */
+export function parseAgentReply(obj) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { kind: "invalid" };
+  if (typeof obj.final === "string") {
+    return { kind: "final", thought: typeof obj.thought === "string" ? obj.thought : "", final: obj.final };
+  }
+  const rawAction = obj.action && typeof obj.action === "object" && !Array.isArray(obj.action)
+    ? obj.action
+    : typeof obj.tool === "string"
+      ? { tool: obj.tool, args: obj.args }
+      : null;
+  if (rawAction && typeof rawAction.tool === "string" && rawAction.tool.trim()) {
+    const args = rawAction.args && typeof rawAction.args === "object" && !Array.isArray(rawAction.args) ? rawAction.args : {};
+    return {
+      kind: "action",
+      thought: typeof obj.thought === "string" ? obj.thought : "",
+      tool: rawAction.tool.trim(),
+      args,
+    };
+  }
+  return { kind: "invalid" };
+}
+
+export function relativeTo(root, target) {
+  const rel = path.relative(root, target).split(path.sep).join("/");
+  return rel === "" ? "." : rel;
+}

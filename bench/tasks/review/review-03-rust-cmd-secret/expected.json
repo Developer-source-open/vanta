@@ -1,0 +1,8 @@
+{
+  "id": "review-03-rust-cmd-secret",
+  "title": "Rust ping helper: command injection and hardcoded credential",
+  "findings": [
+    { "file": "main.rs", "line": 3, "cwe": "CWE-798", "summary": "Hardcoded API key in source" },
+    { "file": "main.rs", "line": 8, "cwe": "CWE-78", "summary": "Host interpolated into a shell command" }
+  ]
+}

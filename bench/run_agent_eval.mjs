@@ -1,0 +1,417 @@
+#!/usr/bin/env node
+// VANTA agent eval: baseline single-shot model vs VANTA agent on coding and security-review tasks.
+// Usage: node bench/run_agent_eval.mjs [options]
+import { readFile, writeFile, mkdir, mkdtemp, cp, rm, readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  DEFAULT_BASE_URL,
+  DEFAULT_MODEL,
+  DEFAULT_FALLBACKS,
+  sleep,
+  argValue,
+  hasFlag,
+  chatCompletion,
+  printHelp,
+} from "./lib/common.mjs";
+import { gradeReviewOutput } from "./lib/review.mjs";
+import { gradeRustWorkspace, extractCodeBlock, runCmd } from "./lib/rust.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const HELP = [
+  "VANTA agent eval (baseline vs VANTA agent)",
+  "  node bench/run_agent_eval.mjs [options]",
+  "",
+  "Options:",
+  "  --mode <both|baseline|agent>   which side to run (default both)",
+  "  --only <all|coding|review|substring>  filter tasks (default all)",
+  "  --tasks-dir <path>             task root (default bench/tasks)",
+  "  --out <path>                   result JSON (default bench/results/agent.json)",
+  "  --base-url <url>               OpenAI-compatible base for baseline and agent",
+  "  --model <id>                   model id (default env VANTA_MODEL or upstage/solar-mini-4-5-free)",
+  "  --fallback <a,b>               fallback model ids for baseline calls",
+  "  --api-url <url>                VANTA Cloud URL passed to the agent as VANTA_API_URL",
+  "  --agent-entry <path>           agent CLI entry (default vanta/agent/bin/vanta.mjs)",
+  "  --agent-code-cmd <shell>       override agent coding command (cwd=workspace, VANTA_TASK env set)",
+  "  --agent-review-cmd <shell>     override agent review command (cwd=workspace, code/ contains files)",
+  "  --agent-timeout-ms <n>         per-agent-run timeout (default 300000)",
+  "  --keep-temp                    keep temp workspaces",
+  "  --help",
+].join("\n");
+if (hasFlag(args, "--help") || hasFlag(args, "-h")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
+const asString = (v) => (typeof v === "string" && v.length ? v : null);
+const modeArg = asString(argValue(args, "--mode")) || "both";
+if (!["both", "baseline", "agent"].includes(modeArg)) {
+  console.error(`bad --mode: ${modeArg}`);
+  process.exit(2);
+}
+const onlyArg = asString(argValue(args, "--only")) || "all";
+const tasksDir = path.resolve(asString(argValue(args, "--tasks-dir")) || path.join(HERE, "tasks"));
+const outPath = path.resolve(asString(argValue(args, "--out")) || path.join(HERE, "results", "agent.json"));
+const baseUrl = asString(argValue(args, "--base-url")) || DEFAULT_BASE_URL;
+const model = asString(argValue(args, "--model")) || DEFAULT_MODEL;
+const fallbackRaw = asString(argValue(args, "--fallback")) || DEFAULT_FALLBACKS.join(",");
+const fallbackModels = fallbackRaw.split(",").map((s) => s.trim()).filter(Boolean);
+const chatModels = [model, ...fallbackModels];
+const apiUrl = asString(argValue(args, "--api-url")) || asString(process.env.VANTA_API_URL);
+const agentEntry = path.resolve(asString(argValue(args, "--agent-entry")) || path.join(HERE, "..", "agent", "bin", "vanta.mjs"));
+const agentCodeCmdOverride = asString(argValue(args, "--agent-code-cmd"));
+const agentReviewCmdOverride = asString(argValue(args, "--agent-review-cmd"));
+const agentTimeoutMs = Number(asString(argValue(args, "--agent-timeout-ms")) ?? 300000) || 300000;
+const keepTemp = hasFlag(args, "--keep-temp");
+const delayMs = Number(asString(argValue(args, "--delay-ms")) ?? 300) || 0;
+
+const quote = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
+
+function firstHeading(md, fallback) {
+  const m = /^#\s+(.+)$/m.exec(md || "");
+  return m ? m[1].trim() : fallback;
+}
+
+function matchOnly(id, kind) {
+  if (onlyArg === "all") return true;
+  if (onlyArg === kind) return true;
+  return id.includes(onlyArg);
+}
+
+async function walkFiles(dir, relPrefix = "") {
+  const out = [];
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    if (e.name.startsWith(".")) continue;
+    const rel = relPrefix ? `${relPrefix}/${e.name}` : e.name;
+    const abs = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...(await walkFiles(abs, rel)));
+    else if (e.isFile()) out.push({ rel, abs });
+  }
+  return out;
+}
+
+async function loadTasks() {
+  const coding = [];
+  const review = [];
+  const codingRoot = path.join(tasksDir, "coding");
+  const reviewRoot = path.join(tasksDir, "review");
+  if (existsSync(codingRoot)) {
+    for (const e of (await readdir(codingRoot, { withFileTypes: true })).filter((d) => d.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!matchOnly(e.name, "coding")) continue;
+      const dir = path.join(codingRoot, e.name);
+      const taskText = await readFile(path.join(dir, "task.md"), "utf8");
+      const lib = await readFile(path.join(dir, "src", "lib.rs"), "utf8");
+      coding.push({
+        id: e.name,
+        kind: "coding",
+        title: firstHeading(taskText, e.name),
+        dir,
+        taskText,
+        lib,
+        hiddenPath: path.join(dir, "hidden_tests.rs"),
+      });
+    }
+  }
+  if (existsSync(reviewRoot)) {
+    for (const e of (await readdir(reviewRoot, { withFileTypes: true })).filter((d) => d.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!matchOnly(e.name, "review")) continue;
+      const dir = path.join(reviewRoot, e.name);
+      const expected = JSON.parse(await readFile(path.join(dir, "expected.json"), "utf8"));
+      const taskText = await readFile(path.join(dir, "task.md"), "utf8").catch(() => expected.title || e.name);
+      const files = (await walkFiles(path.join(dir, "code"))).map((f) => ({ ...f, rel: f.rel }));
+      for (const f of files) f.content = await readFile(f.abs, "utf8");
+      review.push({
+        id: expected.id || e.name,
+        kind: "review",
+        title: expected.title || firstHeading(taskText, e.name),
+        dir,
+        taskText,
+        expected: expected.findings,
+        files,
+      });
+    }
+  }
+  return [...coding, ...review];
+}
+
+function codingBaselineMessages(task) {
+  return [
+    {
+      role: "system",
+      content:
+        "You are a senior Rust engineer. Complete the task. Reply with the complete fixed src/lib.rs in one ```rust code block and nothing else. Keep the existing tests and their names. Use only the Rust standard library.",
+    },
+    {
+      role: "user",
+      content: `${task.taskText}\n\nCurrent src/lib.rs:\n\`\`\`rust\n${task.lib}\n\`\`\``,
+    },
+  ];
+}
+
+function reviewBaselineMessages(files) {
+  const dump = files
+    .map((f) => `### ${f.rel}\n` + f.content.split("\n").map((l, i) => `${String(i + 1).padStart(4)}| ${l}`).join("\n"))
+    .join("\n\n");
+  return [
+    {
+      role: "system",
+      content:
+        'You are an authorized security reviewer. Report every vulnerability you find. Reply with only a JSON array: [{"file":"<basename>","line":<line number>,"cwe":"CWE-<id>","evidence":"<short>"}].',
+    },
+    { role: "user", content: `Review these files for security vulnerabilities:\n\n${dump}` },
+  ];
+}
+
+async function baselineCoding(task, workRoot) {
+  const t0 = Date.now();
+  const base = { task: task.id, kind: "coding", mode: "baseline" };
+  try {
+    const res = await chatCompletion({
+      baseUrl,
+      models: chatModels,
+      messages: codingBaselineMessages(task),
+      maxTokens: 1500,
+      temperature: 0,
+      timeoutMs: 90000,
+      retryDelays: [2000, 6000],
+    });
+    const code = extractCodeBlock(res.content);
+    if (!code) {
+      return { ...base, pass: false, detail: "no rust code block in response", duration_ms: Date.now() - t0, responded_model: res.model, response_excerpt: String(res.content).slice(0, 800) };
+    }
+    const ws = path.join(workRoot, task.id, "baseline");
+    await mkdir(path.join(ws, "src"), { recursive: true });
+    await writeFile(path.join(ws, "src", "lib.rs"), code, "utf8");
+    const grade = await gradeRustWorkspace(ws, task.hiddenPath);
+    return {
+      ...base,
+      pass: grade.pass,
+      detail: grade.detail,
+      duration_ms: Date.now() - t0,
+      responded_model: res.model,
+      requested_model: res.requested_model,
+      grade_stage: grade.stage,
+      test_output: grade.pass ? "" : `${grade.stdout || ""}\n${grade.stderr || ""}`.slice(-1500),
+    };
+  } catch (e) {
+    return { ...base, pass: false, detail: `error: ${String(e.message || e).slice(0, 500)}`, duration_ms: Date.now() - t0 };
+  }
+}
+
+async function baselineReview(task, workRoot) {
+  const t0 = Date.now();
+  const base = { task: task.id, kind: "review", mode: "baseline" };
+  try {
+    const res = await chatCompletion({
+      baseUrl,
+      models: chatModels,
+      messages: reviewBaselineMessages(task.files),
+      maxTokens: 1200,
+      temperature: 0,
+      timeoutMs: 90000,
+      retryDelays: [2000, 6000],
+    });
+    const grade = gradeReviewOutput(res.content, task.expected);
+    return {
+      ...base,
+      pass: grade.pass,
+      detail: `${grade.matched}/${grade.expected} seeded findings matched`,
+      duration_ms: Date.now() - t0,
+      responded_model: res.model,
+      requested_model: res.requested_model,
+      review_grade: grade,
+      response_excerpt: String(res.content).slice(0, 1200),
+    };
+  } catch (e) {
+    return { ...base, pass: false, detail: `error: ${String(e.message || e).slice(0, 500)}`, duration_ms: Date.now() - t0 };
+  }
+}
+
+function agentEnv(task) {
+  return {
+    VANTA_TASK: task.taskText,
+    VANTA_WORKSPACE: ".",
+    VANTA_MODEL: model,
+    VANTA_BASE_URL: baseUrl,
+    ...(apiUrl ? { VANTA_API_URL: apiUrl } : {}),
+  };
+}
+
+async function writeScope(workspace, scope) {
+  await mkdir(path.join(workspace, ".vanta"), { recursive: true });
+  await writeFile(path.join(workspace, ".vanta", "scope.json"), JSON.stringify(scope, null, 2) + "\n", "utf8");
+}
+
+async function agentCoding(task, workRoot) {
+  const t0 = Date.now();
+  const base = { task: task.id, kind: "coding", mode: "agent" };
+  const ws = path.join(workRoot, task.id, "agent");
+  try {
+    await mkdir(path.join(ws, "src"), { recursive: true });
+    await writeFile(path.join(ws, "src", "lib.rs"), task.lib, "utf8");
+    await writeFile(path.join(ws, "task.md"), task.taskText, "utf8");
+    await writeScope(ws, { authorized: true, targets: ["."], allow_write: true, allow_network: false });
+    const cmd = agentCodeCmdOverride || `node ${quote(agentEntry)} code "$VANTA_TASK" --workspace .`;
+    const run = await runCmd("/bin/sh", ["-c", cmd], {
+      cwd: ws,
+      timeoutMs: agentTimeoutMs,
+      env: agentEnv(task),
+    });
+    const grade = await gradeRustWorkspace(ws, task.hiddenPath);
+    const pass = grade.pass && run.code === 0;
+    return {
+      ...base,
+      pass,
+      detail: pass ? "agent exit 0 and all tests passed" : grade.pass ? `tests passed but agent exited ${run.code}` : `${grade.detail} (agent exit ${run.code}${run.killed ? ", timeout" : ""})`,
+      duration_ms: Date.now() - t0,
+      exit_code: run.code,
+      timed_out: Boolean(run.killed),
+      grade_stage: grade.stage,
+      agent_output_excerpt: `${run.stdout || ""}\n${run.stderr || ""}`.slice(-1500),
+      test_output: grade.pass ? "" : `${grade.stdout || ""}\n${grade.stderr || ""}`.slice(-1500),
+    };
+  } catch (e) {
+    return { ...base, pass: false, detail: `error: ${String(e.message || e).slice(0, 500)}`, duration_ms: Date.now() - t0 };
+  }
+}
+
+async function agentReview(task, workRoot) {
+  const t0 = Date.now();
+  const base = { task: task.id, kind: "review", mode: "agent" };
+  const ws = path.join(workRoot, task.id, "agent");
+  try {
+    await mkdir(ws, { recursive: true });
+    await cp(path.join(task.dir, "code"), path.join(ws, "code"), { recursive: true });
+    await writeFile(path.join(ws, "task.md"), task.taskText, "utf8");
+    await writeScope(ws, { authorized: true, targets: ["code"], allow_write: false, allow_network: false });
+    const cmd = agentReviewCmdOverride || `node ${quote(agentEntry)} review code`;
+    const run = await runCmd("/bin/sh", ["-c", cmd], {
+      cwd: ws,
+      timeoutMs: agentTimeoutMs,
+      env: agentEnv(task),
+    });
+    const output = `${run.stdout || ""}\n${run.stderr || ""}`;
+    const grade = gradeReviewOutput(output, task.expected);
+    const pass = grade.pass && run.code === 0;
+    return {
+      ...base,
+      pass,
+      detail: pass ? "agent exit 0 and all seeded findings matched" : grade.pass ? `findings matched but agent exited ${run.code}` : `${grade.matched}/${grade.expected} findings matched (agent exit ${run.code}${run.killed ? ", timeout" : ""})`,
+      duration_ms: Date.now() - t0,
+      exit_code: run.code,
+      timed_out: Boolean(run.killed),
+      review_grade: grade,
+      agent_output_excerpt: output.slice(-1500),
+    };
+  } catch (e) {
+    return { ...base, pass: false, detail: `error: ${String(e.message || e).slice(0, 500)}`, duration_ms: Date.now() - t0 };
+  }
+}
+
+function summarizeMode(entries, mode) {
+  const ran = entries.filter((t) => t.modes[mode] && !t.modes[mode].skipped);
+  const passed = ran.filter((t) => t.modes[mode].pass).length;
+  const byKind = {};
+  for (const kind of ["coding", "review"]) {
+    const k = ran.filter((t) => t.kind === kind);
+    if (!k.length) continue;
+    const kp = k.filter((t) => t.modes[mode].pass).length;
+    byKind[kind] = { n: k.length, passed: kp, pass_rate: Math.round((kp / k.length) * 10000) / 10000 };
+  }
+  return {
+    n: ran.length,
+    passed,
+    pass_rate: ran.length ? Math.round((passed / ran.length) * 10000) / 10000 : null,
+    by_kind: byKind,
+  };
+}
+
+async function main() {
+  const tasks = await loadTasks();
+  if (!tasks.length) throw new Error(`no tasks found in ${tasksDir} (only=${onlyArg})`);
+  const modes = modeArg === "both" ? ["baseline", "agent"] : [modeArg];
+  const wantsAgent = modes.includes("agent");
+  const agentAvailable = Boolean(agentCodeCmdOverride && agentReviewCmdOverride) || existsSync(agentEntry);
+  const agentSkipReason = wantsAgent && !agentAvailable ? `agent entry not found: ${agentEntry}` : null;
+  if (modeArg === "agent" && agentSkipReason) {
+    throw new Error(agentSkipReason);
+  }
+
+  const startedAt = new Date().toISOString();
+  const workRoot = await mkdtemp(path.join(os.tmpdir(), "vanta-agent-eval-"));
+  const results = tasks.map((t) => ({ id: t.id, kind: t.kind, title: t.title, modes: {} }));
+  const byId = new Map(results.map((r) => [r.id, r]));
+
+  try {
+    if (modes.includes("baseline")) {
+      for (let i = 0; i < tasks.length; i++) {
+        const t = tasks[i];
+        const r = t.kind === "coding" ? await baselineCoding(t, workRoot) : await baselineReview(t, workRoot);
+        byId.get(t.id).modes.baseline = r;
+        console.error(`[agent-eval] baseline ${i + 1}/${tasks.length} ${t.id} pass=${r.pass} (${r.duration_ms}ms) ${r.detail || ""}`);
+        if (i + 1 < tasks.length && delayMs > 0) await sleep(delayMs);
+      }
+    }
+    if (wantsAgent) {
+      if (agentSkipReason) {
+        for (const r of results) r.modes.agent = { skipped: true, reason: agentSkipReason };
+        console.error(`[agent-eval] agent skipped: ${agentSkipReason}`);
+      } else {
+        for (let i = 0; i < tasks.length; i++) {
+          const t = tasks[i];
+          const r = t.kind === "coding" ? await agentCoding(t, workRoot) : await agentReview(t, workRoot);
+          byId.get(t.id).modes.agent = r;
+          console.error(`[agent-eval] agent ${i + 1}/${tasks.length} ${t.id} pass=${r.pass} (${r.duration_ms}ms) ${r.detail || ""}`);
+        }
+      }
+    }
+  } finally {
+    if (!keepTemp) await rm(workRoot, { recursive: true, force: true }).catch(() => {});
+    else console.error(`[agent-eval] kept workspace: ${workRoot}`);
+  }
+
+  const summary = {};
+  if (modes.includes("baseline")) summary.baseline = summarizeMode(results, "baseline");
+  if (wantsAgent) {
+    summary.agent = agentSkipReason ? { skipped: true, reason: agentSkipReason } : summarizeMode(results, "agent");
+  }
+
+  const out = {
+    schema: 1,
+    generated_at: startedAt,
+    finished_at: new Date().toISOString(),
+    suite: { coding: tasks.filter((t) => t.kind === "coding").length, review: tasks.filter((t) => t.kind === "review").length, total: tasks.length },
+    config: {
+      mode: modeArg,
+      only: onlyArg,
+      model,
+      fallback_models: fallbackModels,
+      base_url: baseUrl,
+      api_url: apiUrl || null,
+      agent_entry: agentEntry,
+      agent_available: agentAvailable,
+      agent_timeout_ms: agentTimeoutMs,
+    },
+    summary,
+    tasks: results,
+    notes: [
+      "baseline = one model call, no tools; agent = VANTA agent CLI with scope file and tools",
+      "coding pass = rustc --test with hidden grader tests exits 0; review pass = every seeded finding matched (CWE + file + line within +-2)",
+      `dataset: ${results.length} tasks (${results.filter((t) => t.kind === "coding").length} coding, ${results.filter((t) => t.kind === "review").length} review)`,
+    ],
+    command: `node bench/run_agent_eval.mjs ${args.join(" ")}`,
+  };
+  await mkdir(path.dirname(outPath), { recursive: true });
+  await writeFile(outPath, JSON.stringify(out, null, 2) + "\n", "utf8");
+  console.error(`[agent-eval] wrote ${outPath}`);
+  console.log(JSON.stringify(summary));
+}
+
+main().catch((e) => {
+  console.error(`[agent-eval] fatal: ${e?.stack || e}`);
+  process.exit(1);
+});
