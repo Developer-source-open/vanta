@@ -105,11 +105,49 @@ export function parseNativeToolCall(text) {
   return { kind: "action", thought: "", tool, args };
 }
 
+/**
+ * Recover a final answer from JSON that a token limit cut off before the closing
+ * brace, for example {"thought":"...","final":"partial answer...
+ */
+export function salvageFinalReply(text) {
+  if (typeof text !== "string") return null;
+  const match = /"final"\s*:\s*"/.exec(text);
+  if (!match) return null;
+  const start = match.index;
+  const before = text.slice(0, start).trim();
+  if (before && !before.startsWith("{") && !before.includes("```") && !before.endsWith(",")) return null;
+  let raw = "";
+  for (let i = match.index + match[0].length; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "\\") {
+      raw += ch;
+      if (i + 1 < text.length) raw += text[++i];
+      continue;
+    }
+    if (ch === '"') break;
+    raw += ch;
+  }
+  let final;
+  try {
+    final = JSON.parse(`"${raw}"`);
+  } catch {
+    final = raw.replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+  }
+  if (typeof final !== "string" || !final.trim()) return null;
+  return { kind: "final", thought: "", final: final.trim() };
+}
+
 /** Normalize a parsed reply into a final answer, an action, or invalid. */
 export function parseAgentReply(obj) {
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { kind: "invalid" };
   if (typeof obj.final === "string") {
     return { kind: "final", thought: typeof obj.thought === "string" ? obj.thought : "", final: obj.final };
+  }
+  if (obj.final && typeof obj.final === "object" && !Array.isArray(obj.final)) {
+    const inner = obj.final.final ?? obj.final.text ?? obj.final.thought;
+    if (typeof inner === "string" && inner.trim()) {
+      return { kind: "final", thought: typeof obj.thought === "string" ? obj.thought : "", final: inner };
+    }
   }
   const rawAction = obj.action && typeof obj.action === "object" && !Array.isArray(obj.action)
     ? obj.action

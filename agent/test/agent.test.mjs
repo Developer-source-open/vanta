@@ -206,6 +206,34 @@ test("transient provider errors are retried within the step", async (t) => {
   assert.equal(result.steps, 1);
 });
 
+test("truncated final JSON is salvaged and a plain-text finalization reply is accepted", async (t) => {
+  const { scope } = makeWorkspace(t);
+  const listing = JSON.stringify({ thought: "look", action: { tool: "list_files", args: {} } });
+  const truncated = '{"thought":"done","final":"Implemented slugify. Tests pass.';
+  const provider = scripted([
+    JSON.stringify({ thought: "read", action: { tool: "read_file", args: { path: "app.py" } } }),
+    "nope",
+    truncated,
+  ]);
+  const tools = createTools({ scope });
+  const result = await runAgent({ mode: "review", task: "t", workspace: scope.workspace, scope, provider, tools, maxSteps: 4 });
+  assert.equal(result.status, "completed");
+  assert.equal(result.final, "Implemented slugify. Tests pass.");
+
+  let calls = 0;
+  const wrapped = {
+    model: "mock-model",
+    async chat() {
+      calls++;
+      if (calls <= 2) return { text: listing, model: "mock-model" };
+      return { text: "Final report: no high-confidence vulnerabilities identified in app.py.", model: "mock-model" };
+    },
+  };
+  const prose = await runAgent({ mode: "review", task: "t", workspace: scope.workspace, scope, provider: wrapped, tools, allowedTools: READ_ONLY_TOOLS, maxSteps: 2 });
+  assert.equal(prose.status, "completed");
+  assert.match(prose.final, /Final report/);
+});
+
 test("a repeated identical tool call is not executed twice and triggers finalization", async (t) => {
   const { ws, scope } = makeWorkspace(t);
   const readApp = JSON.stringify({ thought: "read", action: { tool: "read_file", args: { path: "app.py" } } });

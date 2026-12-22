@@ -2,7 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ALL_TOOLS, describeTools } from "./tools.mjs";
-import { extractJsonObject, parseAgentReply, parseNativeToolCall, truncate } from "./util.mjs";
+import { extractJsonObject, parseAgentReply, parseNativeToolCall, salvageFinalReply, truncate } from "./util.mjs";
+
+function looksLikeFinalProse(text) {
+  const s = String(text || "").trim();
+  if (s.length < 40) return false;
+  if (/^[\[{`]/.test(s) || /<\|tool_call/.test(s) || /"action"\s*:/.test(s)) return false;
+  return true;
+}
 
 const LIB_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SKILLS_DIR = path.resolve(LIB_DIR, "../../skills");
@@ -228,6 +235,23 @@ export async function runAgent({
     parseFailures++;
     record.error = "invalid reply";
     if (parseFailures >= 2) {
+      const salvaged = salvageFinalReply(text);
+      if (salvaged) {
+        final = salvaged.final;
+        status = "completed";
+        record.reply = "final";
+        record.error = "salvaged truncated final JSON";
+        messages.push({ role: "assistant", content: text });
+        break;
+      }
+      if (looksLikeFinalProse(text)) {
+        final = text.trim();
+        status = "completed";
+        record.reply = "final";
+        record.error = "accepted plain-text final";
+        messages.push({ role: "assistant", content: text });
+        break;
+      }
       final = "Stopped: the model did not return a valid JSON action or final answer after two corrections.";
       status = "parse_failed";
       messages.push({ role: "assistant", content: text });
@@ -266,6 +290,19 @@ export async function runAgent({
       if (reply.kind === "final" && reply.final) {
         final = reply.final;
         status = "completed";
+      } else if (reply.kind === "invalid") {
+        const salvaged = salvageFinalReply(text);
+        if (salvaged) {
+          final = salvaged.final;
+          status = "completed";
+          stepsDetail[stepsDetail.length - 1].reply = "final";
+          stepsDetail[stepsDetail.length - 1].error = "salvaged truncated final JSON";
+        } else if (!obj && String(text).trim().length >= 20 && !/<\|tool_call/.test(text)) {
+          final = String(text).trim();
+          status = "completed";
+          stepsDetail[stepsDetail.length - 1].reply = "final";
+          stepsDetail[stepsDetail.length - 1].error = "accepted plain-text final";
+        }
       }
     } catch {
       // Keep the max_steps fallback below.
