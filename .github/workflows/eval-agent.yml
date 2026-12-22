@@ -12,9 +12,9 @@ on:
         required: true
         default: "https://ai-gateway.kilo.ai/api/v1"
       fallback:
-        description: "Comma-separated fallback model ids"
+        description: "Comma-separated fallback model ids, or none"
         required: true
-        default: "nvidia/nemotron-3-ultra-550b:free,deepseek/deepseek-v4:free"
+        default: "none"
       api_url:
         description: "VANTA Cloud base URL passed to the agent"
         required: true
@@ -24,14 +24,15 @@ on:
         required: true
         default: "both"
       only:
-        description: "all | coding | review | task id substring"
+        description: "all | coding | review | re | data | task id substring"
         required: true
         default: "all"
       out:
         description: "Result JSON path (default bench/results/agent.json)"
         required: true
         default: "bench/results/agent.json"
-      agent_delay_ms:
+      agent_delay_ms
+
         description: "Minimum ms between agent model calls"
         required: true
         default: "1500"
@@ -46,7 +47,7 @@ concurrency:
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       MODEL: ${{ inputs.model }}
       BASE_URL: ${{ inputs.base_url }}
@@ -107,7 +108,9 @@ jobs:
           else
             B=$(node -p 'require("./bench/results/agent.json").summary.baseline.passed')
             A=$(node -p 'require("./bench/results/agent.json").summary.agent.passed')
-            git commit -m "Agent eval: baseline ${B}/8, VANTA agent ${A}/8"
+            N=$(node -p 'require("./bench/results/agent.json").summary.agent.n')
+            git commit -m "Agent eval: baseline ${B}/${N}, VANTA agent ${A}/${N}"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
