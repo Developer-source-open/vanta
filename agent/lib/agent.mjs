@@ -210,6 +210,23 @@ export async function runAgent({
     stepsDetail.push(record);
 
     if (reply.kind === "final") {
+      const longReviewWithoutFindings =
+        mode === "review" &&
+        !reviewSchemaReminderSent &&
+        !Array.isArray(reply.findings) &&
+        String(reply.final || "").trim().length > 140;
+      if (longReviewWithoutFindings) {
+        reviewSchemaReminderSent = true;
+        record.reply = "invalid";
+        record.error = "review final missing findings JSON; schema reminder sent";
+        messages.push({ role: "assistant", content: text });
+        messages.push({
+          role: "user",
+          content:
+            'Your answer is missing the required findings array. Reply with exactly one JSON object: {"thought":"...","findings":[{"file":"<basename>","line":<exact line number>,"cwe":"CWE-<id>","evidence":"<short>","fix":"<short>"}],"final":"<short report>"}. Use an empty findings array if there are no findings. Send no text outside the JSON.',
+        });
+        continue;
+      }
       final = formatFinalAnswer(reply.final, reply.findings);
       status = "completed";
       messages.push({ role: "assistant", content: text });

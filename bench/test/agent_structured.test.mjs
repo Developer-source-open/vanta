@@ -48,9 +48,12 @@ function startServer() {
       const system = messages[0]?.content || "";
       const firstUser = messages[1]?.content || "";
       let content;
+      const wrongHash = req.url.startsWith("/wrong/");
       if (system.includes("You have no tools")) {
         const id = taskIdFor(firstUser);
-        content = JSON.stringify(answerFor(id));
+        const ans = answerFor(id);
+        if (wrongHash) ans.sha256 = "0".repeat(64);
+        content = JSON.stringify(ans);
       } else {
         const id = taskIdFor(firstUser);
         if (messages.length <= 2) {
@@ -110,12 +113,14 @@ test("run_agent_eval re and data tasks: baseline and agent pass with mock model"
       "--mode", "baseline",
       "--only", "data-01-token-leak",
       "--out", dataOut,
-      "--base-url", `http://127.0.0.1:${mock.port}/v1`,
+      "--base-url", `http://127.0.0.1:${mock.port}/wrong/v1`,
       "--delay-ms", "0",
     ]);
     assert.equal(wrong.code, 0, wrong.stderr);
     const w = JSON.parse(await readFile(dataOut, "utf8"));
-    assert.equal(w.tasks[0].modes.baseline.pass, true);
+    assert.equal(w.tasks[0].modes.baseline.pass, false);
+    assert.equal(w.tasks[0].modes.baseline.checks_grade.matched, 3);
+    assert.equal(w.tasks[0].modes.baseline.checks_grade.fields.sha256.found, false);
   } finally {
     mock.server.close();
     await rm(dir, { recursive: true, force: true });

@@ -278,6 +278,23 @@ test("review prose final gets one schema reminder before acceptance", async (t) 
   assert.match(provider.calls[2].at(-1).content, /plain prose/);
 });
 
+test("review JSON final missing findings gets one schema reminder", async (t) => {
+  const { scope } = makeWorkspace(t);
+  const longReport = "## Security review of app.py\n\nThis JSON final has a long markdown report body but no findings array at all, so review mode asks once for the structured findings.";
+  const noFindings = JSON.stringify({ thought: "done", final: longReport });
+  const withFindings = JSON.stringify({
+    thought: "done",
+    findings: [{ file: "app.py", line: 4, cwe: "CWE-78", evidence: "shell=True", fix: "argv list" }],
+    final: "Report.",
+  });
+  const provider = scripted([noFindings, withFindings]);
+  const tools = createTools({ scope });
+  const result = await runAgent({ mode: "review", task: "t", workspace: scope.workspace, scope, provider, tools, maxSteps: 4 });
+  assert.equal(result.status, "completed");
+  assert.match(result.final, /app\.py:4 CWE-78/);
+  assert.match(provider.calls[1].at(-1).content, /missing the required findings array/);
+});
+
 test("a repeated identical tool call is not executed twice and triggers finalization", async (t) => {
   const { ws, scope } = makeWorkspace(t);
   const readApp = JSON.stringify({ thought: "read", action: { tool: "read_file", args: { path: "app.py" } } });

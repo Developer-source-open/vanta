@@ -3,7 +3,14 @@
   "title": "ELF-like artifact: static inspection, hash, embedded URL and token",
   "fields": {
     "kind": {
-      "contains_ci": "elf"
+      "equals_ci_any": [
+        "ELF",
+        "elf64",
+        "elf32",
+        "ELF executable",
+        "ELF binary",
+        "ELF-like"
+      ]
     },
     "sha256": {
       "equals_ci": "51d2e3647eba860e6ba91efdc88d7e5fa48b5b88aac5ee671bdf7c05f94a613e"

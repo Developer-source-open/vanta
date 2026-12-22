@@ -3,7 +3,15 @@
   "title": "PE-like artifact: static inspection, hash, embedded URL and token",
   "fields": {
     "kind": {
-      "contains_ci": "pe"
+      "equals_ci_any": [
+        "PE",
+        "pe32",
+        "pe32+",
+        "PE executable",
+        "PE file",
+        "PE-like",
+        "portable executable"
+      ]
     },
     "sha256": {
       "equals_ci": "28d46ce84f37cf250facba3bf61f86ddf124822f9c9134defa0286e737c51f87"
