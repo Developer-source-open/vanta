@@ -1,7 +1,7 @@
 // Unit tests for the model comparison merge, ranking and markdown rendering.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCompare, entryFromEvalResult, modelKey, renderMarkdown } from "../run_model_compare.mjs";
+import { buildCompare, entryFromEvalResult, isRankedModel, modelKey, renderMarkdown } from "../run_model_compare.mjs";
 
 const AGENT_REF = {
   config: { model: "upstage/solar-mini-4-5-free" },
@@ -175,6 +175,35 @@ test("buildCompare adds the shipped same-model baseline and ranks clean runs ahe
   const md = renderMarkdown(compare);
   assert.match(md, /\| 2 \| upstage\/solar-mini-4-5-free \(no tools, single prompt; same model as VANTA Agent\) \| 8\/13 \| 61\.5% \| 4\/5 \| 4\/4 \| 0\/2 \| 0\/2 \|/);
   assert.match(md, /\| 3 \| reflection\/beam-contributor \(no tools, single prompt, partial: 2 task errors\) \| 8\/13 \|/);
+});
+
+test("isRankedModel accepts ok and partial rows only", () => {
+  assert.equal(isRankedModel({ status: "ok" }), true);
+  assert.equal(isRankedModel({ status: "partial" }), true);
+  for (const status of ["timeout", "error", "rate_limited", undefined, null]) {
+    assert.equal(isRankedModel({ status }), false, `status ${status} must not be ranked`);
+  }
+  assert.equal(isRankedModel(null), false);
+});
+
+test("buildCompare orders equal scores by task-error count and keeps rate-limited rows out of the table", () => {
+  const clean = entryFromEvalResult({ id: "clean/model", baseUrl: "https://gw/v1", result: fakeEvalResult({ coding: 4, review: 4 }) });
+  const twoErrors = entryFromEvalResult({ id: "p2/model", baseUrl: "https://gw/v1", result: fakeEvalResult({ coding: 4, review: 4, errorTasks: ["re-1", "re-2"] }) });
+  const threeErrors = entryFromEvalResult({ id: "p3/model", baseUrl: "https://gw/v1", result: fakeEvalResult({ coding: 4, review: 4, errorTasks: ["re-1", "re-2", "data-1"] }) });
+  const rateLimited = { key: modelKey("rl/model", "https://gw/v1"), id: "rl/model", base_url: "https://gw/v1", status: "rate_limited", n: 0, passed: 0, pass_rate: null, error: "HTTP 429" };
+  const compare = buildCompare({ runs: [threeErrors, twoErrors, clean, rateLimited], agentRef: null, updated: "2026-12-22" });
+  assert.deepEqual(
+    compare.leaderboard.map((r) => [r.rank, r.entry, r.errors]),
+    [
+      [1, "clean/model (no tools, single prompt)", 0],
+      [2, "p2/model (no tools, single prompt, partial: 2 task errors)", 2],
+      [3, "p3/model (no tools, single prompt, partial: 3 task errors)", 3],
+    ],
+  );
+  const md = renderMarkdown(compare);
+  assert.match(md, /\| 1 \| clean\/model \(no tools, single prompt\) \| 8\/13 \|/);
+  assert.match(md, /Unranked \(not counted as a score\):\n- rl\/model @ https:\/\/gw\/v1: rate_limited/);
+  assert.doesNotMatch(md, /\| [0-9] \| rl\/model/);
 });
 
 test("renderMarkdown prints the ranked table and unranked notes", () => {

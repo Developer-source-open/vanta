@@ -117,13 +117,14 @@ Project root `cloud/`. Zero-dependency Node functions:
 - `POST /api/generate` `{prompt, tokens<=64, temperature<=1.2, seed}` -> `{text, tokens, latency_ms, model}`
 - `POST /api/triage` `{code}` -> `{label, confidence, probs, model}`
 - Both POST routes require `Content-Type: application/json` (else 415), bound bodies (16 KiB generate, 8 KiB triage, else 413) and validate input (400).
-Static scorecard at `/` (public/index.html, style.css, app.js): brand, what VANTA is, live demo, model card, benchmark numbers, published comparisons, limits. Read real numbers from `/api/stats` and `cloud/data/bench.json`. No invented claims.
+Static scorecard at `/` (public/index.html, style.css, app.js): brand, what VANTA is, live demo, model card, benchmark numbers, published comparisons, limits. Read real numbers from `/api/stats` and `cloud/data/bench.json`. No invented claims. `cloud/test/app.test.mjs` runs `cloud/public/app.js` in a Node `vm` with a stub DOM and checks the benchmark tables, comparison rows, and the unranked/paid-key note under the comparison table.
 
 ## Benchmarks and claims
 
 - `bench/results/lm.json`: held-out bpb, unigram bpb baseline, tokens, params, cloud/local train time.
 - `bench/results/triage.json`: VANTA-S1 classifier vs frontier-route prompt vs majority baseline on `data/triage/test.jsonl` (same 60 items).
 - `bench/results/agent.json`: baseline single-shot vs VANTA agent on the 13-task four-area suite (5 Rust TDD coding, 4 seeded security review, 2 static reverse engineering, 2 authorized data-breach incident dumps).
+- `bench/results/compare.json`: same no-tools baseline for other models on one OpenAI-compatible endpoint, merged by model id + base URL, with the shipped VANTA Agent row and same-model baseline row; rows with status `ok` or `partial` are ranked, others are listed as unranked.
 - `bench/published_benchmarks.md`: current public numbers for released models only, each with source URL and access date. Unreleased models: "no public data".
 - No invented numbers. Estimates only if clearly labeled and never presented as measurements.
 
