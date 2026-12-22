@@ -32,7 +32,7 @@ const HELP = [
   "  --out <path>                   result JSON (default bench/results/agent.json)",
   "  --base-url <url>               OpenAI-compatible base for baseline and agent",
   "  --model <id>                   model id (default env VANTA_MODEL or upstage/solar-mini-4-5-free)",
-  "  --fallback <a,b>               fallback model ids for baseline calls",
+  "  --fallback <a,b|none>          fallback model ids for baseline calls (none locks the primary model)",
   "  --api-url <url>                VANTA Cloud URL passed to the agent as VANTA_API_URL",
   "  --agent-entry <path>           agent CLI entry (default vanta/agent/bin/vanta.mjs)",
   "  --agent-code-cmd <shell>       override agent coding command (cwd=workspace, VANTA_TASK env set)",
@@ -58,7 +58,10 @@ const tasksDir = path.resolve(asString(argValue(args, "--tasks-dir")) || path.jo
 const outPath = path.resolve(asString(argValue(args, "--out")) || path.join(HERE, "results", "agent.json"));
 const baseUrl = asString(argValue(args, "--base-url")) || DEFAULT_BASE_URL;
 const model = asString(argValue(args, "--model")) || DEFAULT_MODEL;
-const fallbackRaw = asString(argValue(args, "--fallback")) || DEFAULT_FALLBACKS.join(",");
+const fallbackArg = argValue(args, "--fallback");
+const fallbackRaw = typeof fallbackArg === "string"
+  ? (fallbackArg.trim().toLowerCase() === "none" ? "" : fallbackArg)
+  : DEFAULT_FALLBACKS.join(",");
 const fallbackModels = fallbackRaw.split(",").map((s) => s.trim()).filter(Boolean);
 const chatModels = [model, ...fallbackModels];
 const apiUrl = asString(argValue(args, "--api-url")) || asString(process.env.VANTA_API_URL);
@@ -347,6 +350,15 @@ async function agentReview(task, workRoot) {
   }
 }
 
+const RATE_LIMIT_RE = /PROMOTION_MODEL_LIMIT_REACHED|provider returned 429|rate_limit|HTTP 429|rate limit exceeded/i;
+
+function rateLimitFailure(result) {
+  const blob = [result.detail, result.test_output, result.agent_output_excerpt, result.response_excerpt]
+    .filter(Boolean)
+    .join("\n");
+  return RATE_LIMIT_RE.test(blob);
+}
+
 function summarizeMode(entries, mode) {
   const ran = entries.filter((t) => t.modes[mode] && !t.modes[mode].skipped);
   const passed = ran.filter((t) => t.modes[mode].pass).length;
@@ -386,6 +398,9 @@ async function main() {
       for (let i = 0; i < tasks.length; i++) {
         const t = tasks[i];
         const r = t.kind === "coding" ? await baselineCoding(t, workRoot) : await baselineReview(t, workRoot);
+        if (rateLimitFailure(r)) {
+          throw new Error(`primary model rate limited during baseline ${t.id}: ${String(r.detail).slice(0, 200)}`);
+        }
         byId.get(t.id).modes.baseline = r;
         console.error(`[agent-eval] baseline ${i + 1}/${tasks.length} ${t.id} pass=${r.pass} (${r.duration_ms}ms) ${r.detail || ""}`);
         if (i + 1 < tasks.length && delayMs > 0) await sleep(delayMs);
@@ -399,6 +414,9 @@ async function main() {
         for (let i = 0; i < tasks.length; i++) {
           const t = tasks[i];
           const r = t.kind === "coding" ? await agentCoding(t, workRoot) : await agentReview(t, workRoot);
+          if (rateLimitFailure(r)) {
+            throw new Error(`primary model rate limited during agent ${t.id}: ${String(r.detail).slice(0, 200)}`);
+          }
           byId.get(t.id).modes.agent = r;
           console.error(`[agent-eval] agent ${i + 1}/${tasks.length} ${t.id} pass=${r.pass} (${r.duration_ms}ms) ${r.detail || ""}`);
         }
