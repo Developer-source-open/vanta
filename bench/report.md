@@ -35,16 +35,19 @@ Source: `bench/results/triage.json`, rerun against the deployed 2.17M-parameter 
 
 Per-class recall for the own classifier: `sqli` 1.00, `cmdi` 1.00, `safe` 0.90, `xss` 0.80, `insecure_deserialization` 0.80, `path_traversal` 0.60. It misses 4 of 10 `path_traversal` items (3 -> `safe`, 1 -> `sqli`), 2 `xss` (1 -> `cmdi`, 1 -> `safe`), 2 `insecure_deserialization` (both -> `safe`), and 1 `safe` (-> `insecure_deserialization`). The training run's confusion matrix and per-class table agree with this live rerun. The routed model prompt got 60/60 on this rerun.
 
-### 3. Agent harness (8 small tasks: 4 Rust TDD, 4 seeded security review)
+### 3. VANTA four-area agent benchmark (13 tasks: 5 Rust TDD coding, 4 security review, 2 reverse engineering, 2 data-breach response)
 
-Source: `bench/results/agent.json`. Model for both modes: `upstage/solar-mini-4-5-free` through the direct Kilo Gateway (`https://ai-gateway.kilo.ai/api/v1`) with `--fallback none`; agent got `VANTA_API_URL=https://vanta-security-gold.vercel.app`.
+Source: `bench/results/agent.json`, GitHub Actions run [51149090679](https://github.com/Developer-source-open/vanta/actions/runs/51149090679). Model for both modes: `upstage/solar-mini-4-5-free` through the direct Kilo Gateway (`https://ai-gateway.kilo.ai/api/v1`) with `--fallback none`; agent got `VANTA_API_URL=https://vanta-security-gold.vercel.app`.
 
-| Mode | Tasks passed | Pass rate | Coding | Review |
-| --- | --- | --- | --- | --- |
-| Baseline single-shot model | 8/8 | 1.000 | 4/4 | 4/4 |
-| VANTA agent (tools + scope) | 8/8 | 1.000 | 4/4 | 4/4 |
+| Area | Tasks | Baseline single prompt | VANTA agent |
+| --- | --- | --- | --- |
+| Agentic coding | 5 | 4/5 | **5/5** |
+| Security review | 4 | 4/4 | 4/4 |
+| Reverse engineering | 2 | 0/2 | **2/2** |
+| Data-breach response | 2 | 0/2 | **2/2** |
+| Total | 13 | 8/13 (0.615) | **13/13 (1.000)** |
 
-The agent **ties** the single-prompt baseline at 8/8 on the corrected suite; no win is claimed. An earlier run reported a 7/8 baseline because of a wrong hidden test in `coding-02-parse-duration`: `hidden_tests.rs` asserted `parse_duration("1m30m") == Some(5400)`, but `task.md` says unit groups are summed, so 1m + 30m = 31m = 1860 seconds. Both baseline and agent already returned 1860; the fixed expectation is `Some(1860)`. Earlier review-03/04 failures were upstream 429 rate limits on the shared Nitrogen Cloud route; the direct Kilo endpoint removed those. This is a small self-written suite and not comparable to SWE-bench, Cybench, Sec-ACE or CyberBench.
+The VANTA Agent ranks #1 overall on this self-written suite and passes every RE and data-breach task; it ties the baseline on security review. The baseline misses coding-05 and fails all RE/data tasks (2/4 or 3/4 required JSON fields matched; it does not compute a SHA-256). Coding grading compiles and runs hidden Rust tests; review grading requires the CWE id plus file and line within +-2; RE and data grading checks exact JSON fields (kind, sha256, url, token, path, line). RE artifacts and incident dumps are synthetic fixtures. Earlier runs of the same suite scored 12/13 for the agent (once failing coding-05 at 8 steps, once failing review-02 before the findings-JSON schema reminder). This is a small self-written suite and not comparable to SWE-bench, Cybench, Sec-ACE or CyberBench.
 
 ## Published comparisons for released models
 
@@ -61,6 +64,6 @@ Full table with sources, dates and caveats: [`published_benchmarks.md`](publishe
 
 - VANTA-S1 is small (2.17M parameters) and CPU-trained. It cannot compete with frontier models, and nothing here shows it is "top 1" or better than any frontier system.
 - The triage training set is template-generated (740 items); the 60-item test set is hand-written with no shared text. Both cover the same six textbook patterns in short snippets, so scores do not show real-world security reasoning.
-- The agent suite is 8 tasks, the review grader is a text heuristic, and the shared free route added rate-limit and refusal variance.
+- The agent suite is 13 self-written tasks with synthetic RE/data fixtures, the review grader is a text heuristic, and the free routed model added variance across reruns.
 - Published tables use different harnesses and splits; they are context, not a head-to-head comparison.
 - Unreleased models have no public benchmark numbers.

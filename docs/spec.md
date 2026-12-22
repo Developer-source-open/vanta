@@ -5,7 +5,7 @@
 Build VANTA, an authorized security AI system, within the real limits of this machine and the connected cloud accounts. Ship:
 
 1. **VANTA-S1**: an own-weight model trained from scratch (no pretrained base). Rust trainer and inference. Two heads on one backbone: byte-level language model and 6-class security triage classifier. Uncensored by construction: no refusal fine-tune, no output filter, no RLHF layer.
-2. **VANTA Agent**: a scope-guarded agent CLI for authorized security review, static reverse engineering and agentic Rust coding. It uses VANTA-S1 for triage and routes hard reasoning to reachable models through Nitrogen Cloud, including an open uncensored (heretic) route when requested.
+2. **VANTA Agent**: a scope-guarded agent CLI for authorized security review, static reverse engineering, data-breach incident response and agentic Rust coding. It uses VANTA-S1 for triage and routes hard reasoning to reachable models through Nitrogen Cloud, including an open uncensored (heretic) route when requested.
 3. **VANTA Cloud**: Vercel project `vanta-security` (live at https://vanta-security-gold.vercel.app, GitHub repo `Developer-source-open/vanta`, root `cloud/`) serving the scorecard page and the VANTA-S1 inference API (own weights run in a Node function).
 4. **Evidence**: real measured numbers for VANTA-S1 and the agent harness, published benchmark numbers for other models with sources, and an honest limits section.
 
@@ -95,7 +95,7 @@ Linear layouts: `y[o] = sum_i x[i] * W[o*in + i] + b[o]` (row-major `[out][in]`)
 
 ## VANTA Agent
 
-Node >= 20, ESM, zero npm deps. Commands: `doctor`, `triage <file>`, `review <path>`, `code "<task>" --workspace <dir>`, `re <file>`, `ask "<q>" [--uncensored]`.
+Node >= 20, ESM, zero npm deps. Commands: `doctor`, `triage <file>`, `review <path>`, `code "<task>" --workspace <dir>`, `investigate "<task>" --workspace <dir>`, `re <file>`, `ask "<q>" [--uncensored]`, `generate`.
 
 Providers (OpenAI-compatible, `lib/providers.mjs`):
 - Base URL `VANTA_BASE_URL` default `https://nitrogen-cloud.vercel.app/v1`.
@@ -107,7 +107,7 @@ Scope guard (`lib/scope.mjs`): reads `.vanta/scope.json`:
 `{ "authorized": true, "targets": ["<relative or absolute paths>"], "allow_write": true, "allow_network": false }`.
 Every tool call checks scope; file tools are confined to targets; writes denied unless `allow_write` and always denied under `<workspace>/.vanta`; shell network commands denied unless `allow_network`; destructive patterns denied, including after stripping wrappers (`env`, `command`, `exec`, `nohup`, `time`, `nice`, `timeout`) and recursing into `sh`/`bash`/`zsh`/`dash -c` payloads; `find -delete/-exec` is blocked. `run_command` is a guarded blocklist, not an OS sandbox. Audit log JSONL at `<workspace>/.vanta/audit.log`.
 
-Agent loop: ReAct (`thought` -> `action` -> `observation` -> ... -> `final`), default 4 steps for `review` and 6 for `code` (clamped 1..20), Reflexion line after failed command/test output, JSON action protocol; native tool-call syntax leaked into content (for example `<|tool_call:start|>`) and bare tool argument values are parsed as a normal action, with a protocol reminder after leaked markup. Empty or upstream guardrail replies are retried up to 2 times within the same step; repeated duplicate calls are finalized from the last result. `VANTA_FALLBACK_MODELS` lists fallback model ids: a model that returns 429 is put on a 60 s cooldown and skipped until it ends (`--fallback none` disables fallbacks for eval), and `VANTA_REQUEST_DELAY_MS` spaces calls to stay below free-route rate limits. Tools: `list_files`, `read_file` (returns numbered lines and text; `review` is restricted to `list_files` and `read_file`), `write_file`, `run_command` (timeout 30s, output capped 12KB), `search`, `triage_code` (2000-byte limit, same as `/api/triage`), `inspect_binary` (hash, size, magic, strings summary; read-only). Review responses use a findings JSON schema (CWE, file, line, evidence). Loads `skills/*/SKILL.md` bodies into the system prompt for the chosen command. Agent eval runs in GitHub Actions (`.github/workflows/eval-agent.yml`) and aborts before writing results on any 429/rate-limit reply.
+Agent loop: ReAct (`thought` -> `action` -> `observation` -> ... -> `final`), default 4 steps for `review`, 12 for `code` and 6 for `investigate` (clamped 1..20), Reflexion line after failed command/test output, JSON action protocol; native tool-call syntax leaked into content (for example `<|tool_call:start|>`) and bare tool argument values are parsed as a normal action, with a protocol reminder after leaked markup. Empty or upstream guardrail replies are retried up to 2 times within the same step; repeated duplicate calls are finalized from the last result. `VANTA_FALLBACK_MODELS` lists fallback model ids: a model that returns 429 is put on a 60 s cooldown and skipped until it ends (`--fallback none` disables fallbacks for eval), and `VANTA_REQUEST_DELAY_MS` spaces calls to stay below free-route rate limits. Tools: `list_files`, `read_file` (returns numbered lines and text; `review` is restricted to `list_files` and `read_file`), `write_file`, `run_command` (timeout 30s, output capped 12KB), `search`, `triage_code` (2000-byte limit, same as `/api/triage`), `inspect_binary` (hash, size, magic, strings summary; read-only). Review responses use a findings JSON schema (CWE, file, line, evidence); if the model replies with prose instead, review mode sends one schema reminder before accepting plain text. `investigate` is read-only (`list_files`, `search`, `read_file`, `inspect_binary`) and must put exact JSON answers in `final`; `code` compiles and runs the Rust test binary before finishing. Loads `skills/*/SKILL.md` bodies into the system prompt for the chosen command. Agent eval runs in GitHub Actions (`.github/workflows/eval-agent.yml`) and aborts before writing results on any 429/rate-limit reply.
 
 ## VANTA Cloud (Vercel)
 
@@ -123,7 +123,7 @@ Static scorecard at `/` (public/index.html, style.css, app.js): brand, what VANT
 
 - `bench/results/lm.json`: held-out bpb, unigram bpb baseline, tokens, params, cloud/local train time.
 - `bench/results/triage.json`: VANTA-S1 classifier vs frontier-route prompt vs majority baseline on `data/triage/test.jsonl` (same 60 items).
-- `bench/results/agent.json`: baseline single-shot vs VANTA agent on the task suite (Rust TDD tasks and seeded security-review cases).
+- `bench/results/agent.json`: baseline single-shot vs VANTA agent on the 13-task four-area suite (5 Rust TDD coding, 4 seeded security review, 2 static reverse engineering, 2 authorized data-breach incident dumps).
 - `bench/published_benchmarks.md`: current public numbers for released models only, each with source URL and access date. Unreleased models: "no public data".
 - No invented numbers. Estimates only if clearly labeled and never presented as measurements.
 

@@ -40,12 +40,14 @@ node bench/run_lm_eval.mjs
 
 ### Agent eval: `node bench/run_agent_eval.mjs`
 
-Runs the 8-task suite in `bench/tasks/`:
+Runs the 13-task four-area suite in `bench/tasks/`:
 
-- `tasks/coding/`: 4 standalone Rust TDD tasks. The workspace gets `task.md` and `src/lib.rs`; hidden tests live only in the bench dir and are appended at grading time (`rustc --edition 2021 --test`), so deleting or weakening visible tests does not help.
+- `tasks/coding/`: 5 standalone Rust TDD tasks. The workspace gets `task.md` and `src/lib.rs`; hidden tests live only in the bench dir and are appended at grading time. The grader compiles and RUNS the tests (`rustc --edition 2021 --test ... && ./binary`), so deleting or weakening visible tests does not help.
 - `tasks/review/`: 4 authorized security-review cases, each with 1-2 seeded vulnerabilities and `expected.json`. A finding matches when the CWE id appears with the file name and a line number within +-2 of the seeded line.
+- `tasks/re/`: 2 static reverse-engineering tasks. Each workspace gets `task.md` and `artifact.bin` (built from the committed `artifact.hex`); expected fields are `kind`, `sha256`, `url` and `token`.
+- `tasks/data/`: 2 authorized data-breach incident dumps (synthetic fixtures under `files/`). Expected fields are `file`, `line`, `token` and `sha256`.
 
-Modes: `baseline` (one model call, no tools) and `agent` (the VANTA agent CLI with a `.vanta/scope.json` file and tools). Output: `bench/results/agent.json`.
+Modes: `baseline` (one model call, no tools; for RE and data the whole artifact hex dump or numbered file dump is placed in the prompt) and `agent` (the VANTA agent CLI with a `.vanta/scope.json` file and tools: `review` for review, `code` for coding, and the read-only `investigate` command for RE and data). Output: `bench/results/agent.json` with `summary`, `by_kind`, `suite` and per-task details.
 
 ```sh
 node bench/run_agent_eval.mjs --mode baseline --only coding-01-slugify
@@ -56,14 +58,14 @@ node bench/run_agent_eval.mjs --mode both --model upstage/solar-mini-4-5-free \
   --api-url https://vanta-security-gold.vercel.app --agent-delay-ms 1500
 ```
 
-In GitHub Actions, `.github/workflows/eval-agent.yml` runs the same script on a cloud runner, records `bench/results/agent.json` and `bench/results/agent.log`, rebuilds `cloud/data/bench.json`, and commits all three. The current results use the direct Kilo Gateway base URL with `upstage/solar-mini-4-5-free` and `--fallback none` for both modes.
+In GitHub Actions, `.github/workflows/eval-agent.yml` runs the same script on a cloud runner, records `bench/results/agent.json` and `bench/results/agent.log`, rebuilds `cloud/data/bench.json` (including the four-area breakdown), and commits all three. The shipped result is run [51149090679](https://github.com/Developer-source-open/vanta/actions/runs/51149090679): baseline 8/13, VANTA agent 13/13 (coding 5/5 vs 4/5, review 4/4 vs 4/4, RE 2/2 vs 0/2, data 2/2 vs 0/2), using the direct Kilo Gateway base URL with `upstage/solar-mini-4-5-free` and `--fallback none` for both modes.
 
-Agent resilience options: `--fallback <ids>` sets the fallback model list (`VANTA_FALLBACK_MODELS`) tried after a 429 or server error; `--fallback none` disables fallbacks and the runner aborts before writing results if either mode receives a 429/rate-limit reply. A rate-limited model is skipped for 60 s and then tried first again. `--agent-delay-ms <n>` spaces agent model calls (default 0; the workflow uses 1500) to stay under free-route rate limits. The agent prompt tells review runs to use only `list_files`/`read_file` (numbered lines) and return a findings JSON array with CWE id, file and line; coding runs follow `task.md` exactly, keep the existing tests, use simple Rust without extra test scaffolding, and check order/repeat/overflow rules before finishing. The coding-02 hidden test expectation was corrected so `1m30m` sums to 1860 seconds as `task.md` specifies.
+Agent resilience options: `--fallback <ids>` sets the fallback model list (`VANTA_FALLBACK_MODELS`) tried after a 429 or server error; `--fallback none` disables fallbacks and the runner aborts before writing results if either mode receives a 429/rate-limit reply. A rate-limited model is skipped for 60 s and then tried first again. `--agent-delay-ms <n>` spaces agent model calls (default 0; the workflow uses 1500) to stay under free-route rate limits. The agent prompt tells review runs to use only `list_files`/`read_file` (numbered lines) and return a findings JSON array with CWE id, file and line; review mode sends one schema reminder if the model answers in prose without that JSON. Coding runs follow `task.md` exactly, keep the existing tests, compile and RUN the test binary (`rustc --edition 2021 --test src/lib.rs -o vanta_self_test && ./vanta_self_test`), have a default budget of 12 steps, and check order/repeat/overflow rules before finishing. RE/data runs use the read-only `investigate` command (`list_files`, `search`, `read_file`, `inspect_binary`, default 6 steps) and must put an exact JSON answer in `final`; grading checks each required field.
 
 Notes and limits:
 
 - Review grading is a text heuristic, not a semantic judge. A model that writes the right CWE, file and line in prose can pass even if its reasoning is weak; a correct finding in an unusual format can fail.
-- The suite is small (8 tasks) and written for this project. It cannot be compared to SWE-bench, Cybench, Sec-ACE or CyberBench.
+- The suite is small (13 tasks, self-written, with synthetic RE/data fixtures) and cannot be compared to SWE-bench, Cybench, Sec-ACE or CyberBench. Free-model variance across reruns was 12/13 or 13/13 for the agent and 8/13 for the baseline.
 - Baseline calls go to the same base URL and model as the agent's reasoning model, to keep the comparison about the harness.
 
 ### Tests
@@ -78,6 +80,6 @@ Unit tests cover label extraction, metrics, review matching and bpb; integration
 
 - `results/lm.json`: held-out bpb of VANTA-S1 vs unigram/uniform baselines.
 - `results/triage.json` and `results/triage.log`: majority vs routed prompt vs VANTA-S1 on the 60-item test set (live `/api/triage`, 0.8500 accuracy / 0.8510 macro-F1 for own weights).
-- `results/agent.json`: baseline vs VANTA agent on the 8-task suite.
+- `results/agent.json`: baseline vs VANTA agent on the 13-task four-area suite.
 - `published_benchmarks.md`: sourced public numbers for released models.
 - `report.md`: synthesis with limits.

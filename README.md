@@ -6,7 +6,7 @@ Live: **https://vanta-security-gold.vercel.app**
 
 ## Read this first (hard truth)
 
-- **VANTA is not "top 1" and does not beat frontier labs.** VANTA-S1 has 2,170,566 parameters (2,169,408 language model + 1,158 triage head), was trained from scratch on a CPU (GitHub Actions: 51.4 minutes for the language model and 15.8 minutes for the triage head), and cannot compete with frontier LLMs. No result here supports a "top 1 forever" claim.
+- **VANTA leads only its own small suite, not frontier labs.** On the 13-task VANTA four-area agent benchmark with the same routed model for both modes, the VANTA Agent ranks #1 at **13/13** against **8/13** for the single-prompt baseline (coding 5/5 vs 4/5, security review 4/4 vs 4/4, reverse engineering 2/2 vs 0/2, data-breach response 2/2 vs 0/2). This is a self-written suite with synthetic artifacts, not an external benchmark. VANTA-S1 has 2,170,566 parameters (2,169,408 language model + 1,158 triage head), was trained from scratch on a CPU (GitHub Actions: 51.4 minutes for the language model and 15.8 minutes for the triage head), and cannot compete with frontier LLMs. No result here supports a "top 1 forever" claim.
 - **Unreleased models have no public benchmark numbers.** None are listed or inferred.
 - **Published tables are context, not a head-to-head comparison.** They use different harnesses, subsets, prompts and dates. See `bench/published_benchmarks.md`.
 - **"Uncensored by construction"** means VANTA-S1 has no refusal fine-tune, no RLHF layer and no output filter. It does not mean its answers are safe, correct or useful; it mostly continues bytes in the style of its training corpus.
@@ -19,10 +19,10 @@ Live: **https://vanta-security-gold.vercel.app**
 | --- | --- | --- |
 | VANTA-S1 core | `crates/vanta-core/` | Rust model, trainer, CLI, JS export and parity vector generator. Byte-level transformer with a tied LM head and a 6-class triage head. |
 | Data | `data/` | Corpus split (`data/corpus/`) and 800 triage snippets (`data/triage/`: 740 template-generated train, 60 hand-written test across 9 languages). |
-| VANTA agent | `agent/` | Zero-dependency Node CLI: `doctor`, `triage`, `review`, `code`, `re`, `ask`, `generate`. Scope guard, audit log, ReAct loop with Reflexion. |
+| VANTA agent | `agent/` | Zero-dependency Node CLI: `doctor`, `triage`, `review`, `code`, `investigate`, `re`, `ask`, `generate`. Scope guard, audit log, ReAct loop with Reflexion; read-only `investigate` mode for reverse engineering and incident response. |
 | VANTA MCP | `mcp/` | Zero-dependency stdio MCP server with 7 tools, 3 resources and 3 skill prompts. |
 | VANTA Cloud | `cloud/` | Vercel project `vanta-security` (root `cloud/`): scorecard page + `/api/health`, `/api/stats`, `/api/bench`, `/api/triage`, `/api/generate`. Real weights are bundled in `cloud/data/`. |
-| Benchmarks | `bench/` | Harnesses, 8-task suite, measured results (`bench/results/`), sourced published rows (`bench/published_benchmarks.md`). |
+| Benchmarks | `bench/` | Harnesses, 13-task four-area agent suite, measured results (`bench/results/`), sourced published rows (`bench/published_benchmarks.md`). |
 | Skills | `skills/` | Three agent skill packs: authorized security review, agentic Rust TDD, static reverse engineering. |
 | Spec and docs | `docs/` | `spec.md`, `model-card.md`, `report.md`. |
 
@@ -54,14 +54,21 @@ Rerun against the deployed 2.17M-parameter weights with `upstage/solar-mini-4-5-
 
 VANTA-S1 gets 51 of 60 right. Per-class recall: `sqli` 1.00, `cmdi` 1.00, `safe` 0.90, `xss` 0.80, `insecure_deserialization` 0.80, `path_traversal` 0.60. It misses 4 of 10 `path_traversal` items (3 predicted `safe`, 1 `sqli`), 2 of 10 `xss` items (1 `cmdi`, 1 `safe`), 2 of 10 `insecure_deserialization` items (both `safe`), and 1 of 10 `safe` items (predicted `insecure_deserialization`). The 740-item training set is template-generated; the 60-item test set is hand-written and shares no text with train, but both cover the same six textbook patterns in short snippets. It measures surface pattern recognition, not security reasoning.
 
-### Agent harness (`bench/results/agent.json`, 8 small tasks, same routed model both modes)
+### VANTA four-area agent benchmark (`bench/results/agent.json`, 13 tasks, same routed model both modes)
 
-| Harness | Passed | Pass rate | Coding | Review |
-| --- | --- | --- | --- | --- |
-| Baseline single prompt, no tools | 8/8 | 1.000 | 4/4 | 4/4 |
-| VANTA agent (scope guard, tools, skill) | 8/8 | 1.000 | 4/4 | 4/4 |
+GitHub Actions run [51149090679](https://github.com/Developer-source-open/vanta/actions/runs/51149090679) (workflow `eval-agent.yml`) with `upstage/solar-mini-4-5-free` through the direct Kilo Gateway (`https://ai-gateway.kilo.ai/api/v1`) and `--fallback none` for both modes.
 
-The agent **ties** the single-prompt baseline at 8/8 on the corrected suite; no win over the baseline is claimed. Both modes used `upstage/solar-mini-4-5-free` through the direct Kilo Gateway endpoint (`https://ai-gateway.kilo.ai/api/v1`) with `--fallback none` (GitHub Actions run [51046089372](https://github.com/Developer-source-open/vanta/actions/runs/51046089372), workflow `eval-agent.yml`). An earlier run reported a 7/8 baseline because of a wrong hidden test in `coding-02-parse-duration`: it asserted `parse_duration("1m30m") == Some(5400)`, but `task.md` says unit groups are summed, so 1m + 30m = 31m = 1860 seconds. Both baseline and agent already returned 1860; the fixed expectation is `Some(1860)`. This is a small self-written suite and not comparable to SWE-bench, Cybench, Sec-ACE or CyberBench.
+| Area | Tasks | Baseline single prompt | VANTA agent |
+| --- | --- | --- | --- |
+| Agentic coding (Rust TDD, hidden tests) | 5 | 4/5 | **5/5** |
+| Security review (seeded vulnerabilities, CWE + file + line) | 4 | 4/4 | 4/4 |
+| Reverse engineering (static analysis of synthetic artifacts) | 2 | 0/2 | **2/2** |
+| Data-breach response (authorized incident dumps) | 2 | 0/2 | **2/2** |
+| **Total** | **13** | **8/13 (0.615)** | **13/13 (1.000)** |
+
+The VANTA Agent ranks **#1 overall** on this suite and is the only mode to pass every reverse-engineering and data-breach task. It ties the baseline at 4/4 on security review. Tool access decides the two new areas: the baseline gets the full artifact hex dump or numbered file dump in its prompt, but the reverse-engineering and data tasks require an exact SHA-256, path, line and token, and the baseline misses the hash or one value in all four tasks (2/4 or 3/4 fields matched), while the agent reads, hashes and inspects with tools. Coding-05 (`parse_csv_line`) was not solved by the baseline; the agent reached a green test run inside its 12-step budget.
+
+The coding, review, RE and data tasks are written for this project; the RE artifacts and incident dumps are synthetic fixtures. This is not SWE-bench, Cybench, Sec-ACE or CyberBench, and it does not compare VANTA to frontier labs.
 
 ### Published context for released models
 
@@ -101,6 +108,7 @@ node /path/to/vanta/agent/bin/vanta.mjs triage app.py          # needs VANTA_API
 VANTA_API_URL=https://vanta-security-gold.vercel.app \
   node /path/to/vanta/agent/bin/vanta.mjs review . --json
 node /path/to/vanta/agent/bin/vanta.mjs code "Implement slugify with tests" --workspace .
+node /path/to/vanta/agent/bin/vanta.mjs investigate "Find the leaked token and the file hash" --workspace .
 node /path/to/vanta/agent/bin/vanta.mjs ask "Explain CWE-89"
 node /path/to/vanta/agent/bin/vanta.mjs ask "..." --uncensored   # heretic route via AI Horde (slow)
 ```
