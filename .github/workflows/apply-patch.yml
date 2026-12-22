@@ -1,0 +1,26 @@
+name: apply-patch
+on:
+  push:
+    paths:
+      - "patch/**"
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch
+        run: |
+          set -euo pipefail
+          cat patch/fix-*.b64 | base64 -d | gunzip > /tmp/fix.patch
+          git apply --index --whitespace=nowarn /tmp/fix.patch
+          git rm -r --quiet patch
+          git config user.name "vanta-eval-bot"
+          git config user.email "vanta-eval-bot@users.noreply.github.com"
+          git commit -m "Harden review findings check and RE kind grading; fix docs"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
