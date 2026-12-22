@@ -234,9 +234,9 @@ async function baselineCoding(task, workRoot) {
       apiKey,
       models: chatModels,
       messages: codingBaselineMessages(task),
-      maxTokens: 1500,
+      maxTokens: 6144,
       temperature: 0,
-      timeoutMs: 90000,
+      timeoutMs: 240000,
       retryDelays: [2000, 6000],
     });
     const code = extractCodeBlock(res.content);
@@ -271,9 +271,9 @@ async function baselineReview(task, workRoot) {
       apiKey,
       models: chatModels,
       messages: reviewBaselineMessages(task.files),
-      maxTokens: 1200,
+      maxTokens: 4096,
       temperature: 0,
-      timeoutMs: 90000,
+      timeoutMs: 180000,
       retryDelays: [2000, 6000],
     });
     const grade = gradeReviewOutput(res.content, task.expected);
@@ -322,9 +322,9 @@ async function baselineStructured(task, workRoot) {
       apiKey,
       models: chatModels,
       messages: structuredBaselineMessages(task),
-      maxTokens: 4096,
+      maxTokens: 8192,
       temperature: 0,
-      timeoutMs: 90000,
+      timeoutMs: 300000,
       retryDelays: [2000, 6000],
     });
     const grade = gradeFields(res.content, task.expected.fields);

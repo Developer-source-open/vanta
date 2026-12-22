@@ -108,11 +108,14 @@ export function buildCompare({ existing = null, runs = [], agentRef = null, upda
     });
   }
   for (const m of models) {
-    if (m.status !== "ok") continue;
+    if (m.status !== "ok" && m.status !== "partial") continue;
     const responded = Array.isArray(m.responded_models) && m.responded_models.length ? m.responded_models.join(", ") : m.id;
+    const partialNote = m.status === "partial" ? `, partial: ${m.errors} task errors` : "";
     ranked.push({
-      entry: `${m.id} (no tools, single prompt)`,
+      entry: `${m.id} (no tools, single prompt${partialNote})`,
       kind: "baseline",
+      status: m.status,
+      errors: m.errors || 0,
       model: responded,
       passed: m.passed,
       n: m.n,
@@ -148,7 +151,7 @@ export function buildCompare({ existing = null, runs = [], agentRef = null, upda
     models,
     leaderboard,
     notes: [
-      "Only models with status ok are ranked; rate_limited, timeout, partial and error rows stay in models and are listed as unranked.",
+      "Models with status ok or partial are ranked; partial rows show how many tasks errored and count those tasks as not passed. rate_limited, timeout and error rows (no usable score) stay in models and are listed as unranked.",
       "Other entries use no tools. The VANTA Agent entry has a tool loop in coding mode and read-only tools in review and investigate modes, so this compares the shipped agent with strong single-prompt models, not with frontier-lab agent products.",
       "Frontier-lab flagship models need a paid API key: set the repository secret FRONTIER_API_KEY and dispatch .github/workflows/eval-compare.yml with the provider base URL and model ids to add rows.",
     ],
@@ -177,7 +180,7 @@ export function renderMarkdown(compare) {
       `| ${r.rank} | ${r.entry} | ${r.passed}/${r.n} | ${pctText(r.pass_rate)} | ${kindCell(r, "coding")} | ${kindCell(r, "review")} | ${kindCell(r, "re")} | ${kindCell(r, "data")} |`,
     );
   }
-  const unranked = (compare?.models || []).filter((m) => m.status !== "ok");
+  const unranked = (compare?.models || []).filter((m) => m.status !== "ok" && m.status !== "partial");
   if (unranked.length) {
     lines.push("", "Unranked (not counted as a score):");
     for (const m of unranked) {
@@ -244,7 +247,7 @@ async function runOneModel({ id, baseUrl, apiKeyEnv, delayMs, timeoutMs, dir, in
   }
   const blob = `${run.stderr}\n${run.stdout}`;
   const status = run.timedOut ? "timeout" : RATE_LIMIT_RE.test(blob) ? "rate_limited" : "error";
-  const tail = blob.trim().split("\n").slice(-4).join(" ").slice(0, 400) || `exit ${run.code}`;
+  const tail = run.timedOut ? `model run exceeded ${timeoutMs} ms` : blob.trim().split("\n").slice(-4).join(" ").slice(0, 400) || `exit ${run.code}`;
   console.error(`[compare] ${index + 1}/${total} done ${id} status=${status}`);
   return {
     key: modelKey(id, baseUrl),

@@ -106,6 +106,25 @@ test("buildCompare ranks the agent first, keeps existing rows and excludes unran
   assert.equal(compare.leaderboard.some((r) => /paid\/frontier/.test(r.entry)), false);
 });
 
+test("buildCompare ranks partial rows with their task-error count", () => {
+  const partial = entryFromEvalResult({
+    id: "partial/model",
+    baseUrl: "https://gw/v1",
+    result: fakeEvalResult({ coding: 5, review: 2, data: 1, errorTasks: ["review-3", "review-4", "re-1", "re-2"] }),
+  });
+  assert.equal(partial.status, "partial");
+  const compare = buildCompare({ runs: [partial], agentRef: AGENT_REF, updated: "2026-12-22" });
+  assert.equal(compare.leaderboard.length, 2);
+  assert.equal(compare.leaderboard[1].passed, 8);
+  assert.equal(compare.leaderboard[1].errors, 4);
+  assert.equal(compare.leaderboard[1].status, "partial");
+  assert.match(compare.leaderboard[1].entry, /partial: 4 task errors/);
+  assert.equal(compare.leaderboard[1].by_kind.data.passed, 1);
+  const md = renderMarkdown(compare);
+  assert.match(md, /partial\/model \(no tools, single prompt, partial: 4 task errors\) \| 8\/13 \|/);
+  assert.doesNotMatch(md, /Unranked/);
+});
+
 test("buildCompare replaces a row with the same model key and keeps different base URLs apart", () => {
   const base = { id: "m", base_url: "https://a/v1", status: "ok", n: 13, passed: 5, pass_rate: 0.3846, by_kind: {} };
   const existing = { models: [{ ...base, key: modelKey("m", "https://a/v1/") }, { ...base, base_url: "https://b/v1", passed: 7, key: modelKey("m", "https://b/v1") }] };

@@ -76,11 +76,12 @@ export async function chatCompletion({
   const list = (Array.isArray(models) ? models : [models]).filter(Boolean);
   const errors = [];
   for (const model of list) {
+    let budget = maxTokens;
     for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
       try {
         const { status, ok, json, text } = await postJson(
           `${baseUrl.replace(/\/$/, "")}/chat/completions`,
-          { model, messages, temperature, max_tokens: maxTokens },
+          { model, messages, temperature, max_tokens: budget },
           { timeoutMs, headers: apiKey ? { authorization: `Bearer ${apiKey}` } : {} },
         );
         const msg = json?.choices?.[0]?.message;
@@ -102,14 +103,19 @@ export async function chatCompletion({
             attempts: attempt + 1,
           };
         }
+        const finishReason = json?.choices?.[0]?.finish_reason ?? "unknown";
         const reason =
           errMsg ||
-          (ok
-            ? `empty content (finish_reason=${json?.choices?.[0]?.finish_reason ?? "unknown"})`
-            : `HTTP ${status}: ${String(text || "").slice(0, 200)}`);
+          (ok ? `empty content (finish_reason=${finishReason})` : `HTTP ${status}: ${String(text || "").slice(0, 200)}`);
         errors.push({ model, attempt, reason });
         if (onAttempt) onAttempt({ model, attempt, reason });
-        const retryable = status === 429 || status >= 500 || (ok && !errMsg && !content);
+        const emptyOk = ok && !errMsg && !content;
+        // Reasoning models can spend the whole completion budget on reasoning and return no
+        // visible content with finish_reason=length. Grow the budget and try again instead of
+        // repeating the same cap; stop once the cap (16384) is reached.
+        const lengthCut = emptyOk && finishReason === "length" && budget < 16384;
+        if (lengthCut) budget = Math.min(16384, budget * 2);
+        const retryable = status === 429 || status >= 500 || (emptyOk && (lengthCut || finishReason !== "length"));
         if (!retryable || attempt === retryDelays.length) break;
         await sleep(retryDelays[attempt]);
       } catch (error) {
