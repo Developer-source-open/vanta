@@ -71,7 +71,7 @@ const bench = {
     own: { model: "VANTA-S1 (own weights, live /api/triage)", accuracy: own.accuracy, macro_f1: own.macro_f1 },
     frontier: {
       model: responded.length ? responded[0] : (frontier.requested_models?.[0] || "unknown"),
-      requested_models: frontier.requested_models || [],
+      requested_models: [...new Set(frontier.requested_models || [])],
       accuracy: frontier.accuracy,
       macro_f1: frontier.macro_f1
     },

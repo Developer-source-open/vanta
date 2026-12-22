@@ -59,7 +59,7 @@ const outPath = path.resolve(asString(argValue(args, "--out")) || path.join(HERE
 const baseUrl = asString(argValue(args, "--base-url")) || DEFAULT_BASE_URL;
 const primaryModel = asString(argValue(args, "--model")) || DEFAULT_MODEL;
 const fallbackRaw = asString(argValue(args, "--fallback")) || DEFAULT_FALLBACKS.join(",");
-const frontierModels = [primaryModel, ...fallbackRaw.split(",").map((s) => s.trim()).filter(Boolean)];
+const frontierModels = [...new Set([primaryModel, ...fallbackRaw.split(",").map((s) => s.trim()).filter(Boolean)])];
 const delayMs = Number(asString(argValue(args, "--delay-ms")) ?? 300);
 const limitRaw = asString(argValue(args, "--limit"));
 const limit = limitRaw ? Number(limitRaw) : null;
